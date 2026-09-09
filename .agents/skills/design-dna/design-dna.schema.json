@@ -1,0 +1,223 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "Reconstructed from the illustrative shape and Step 3 field descriptions in PROMPT.md / the source Notion page. The source page states a fuller schema with descriptions lives at this exact path — this file is a best-effort rebuild from what was shown, not a copy of an original I had access to. Treat field descriptions here as inferred, not authoritative.",
+  "title": "Design DNA record (dna.json)",
+  "description": "The full, exhaustive record of a codified design. Never pasted into a prompt directly — PROMPT.md is the compiled, capped payload derived from this file.",
+  "type": "object",
+  "required": ["meta", "soul", "palette", "type", "space", "signatures", "weird_move", "bans", "tests"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "description": "Identity and provenance of the captured style.",
+      "required": ["name", "slug", "source", "captured"],
+      "properties": {
+        "name": { "type": "string" },
+        "slug": { "type": "string", "description": "Used as the emitted skill folder name." },
+        "source": { "type": "array", "items": { "type": "string" }, "description": "Source file(s) or reference(s) the style was captured from." },
+        "captured": { "type": "string", "format": "date", "description": "Capture date." },
+        "medium_of_origin": { "type": "string", "description": "The format the reference was originally in (poster, website, deck, etc.) — the format is an output, not the subject, so this need not constrain reuse." },
+        "not_copied": { "type": "array", "items": { "type": "string" }, "description": "Real logos, wordmarks, licensed photography, or proprietary typefaces excluded from reproduction. Reproduce the system, never the marks." }
+      }
+    },
+    "soul": {
+      "type": "object",
+      "description": "The compression key. Reading this section alone gets you most of the way to the style's identity.",
+      "required": ["one_line", "adjectives"],
+      "properties": {
+        "one_line": { "type": "string", "maxLength": 160, "description": "Concrete nouns, no marketing words." },
+        "adjectives": { "type": "array", "items": { "type": "string" }, "minItems": 3, "maxItems": 5 },
+        "lineage": { "type": "string", "description": "E.g. \"Swiss editorial\", \"90s flyer\", \"brutalist\"." },
+        "read_distance": { "type": "string", "enum": ["thumb", "arms-length", "desk", "room", "street"], "description": "Sets the minimum type size." },
+        "energy": {
+          "type": "object",
+          "properties": {
+            "density": { "type": "number", "minimum": 1, "maximum": 10 },
+            "variance": { "type": "number", "minimum": 1, "maximum": 10 },
+            "contrast": { "type": "number", "minimum": 1, "maximum": 10 },
+            "warmth": { "type": "number", "minimum": 1, "maximum": 10 }
+          }
+        }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "description": "Colour with coverage. Coverage is the most-skipped, most-decisive field in the whole document — the same hex codes at different coverage percentages are different designs.",
+      "required": ["colors", "coverage"],
+      "properties": {
+        "colors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["role", "hex", "name"],
+            "properties": {
+              "role": { "type": "string" },
+              "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+              "name": { "type": "string", "description": "Descriptive, not systematic — \"dusty plum\", never \"accent-500\". Image and video models cannot read token names." }
+            }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "description": "Percentage of canvas per role, summing to roughly 100.",
+          "additionalProperties": { "type": "number", "minimum": 0, "maximum": 100 }
+        },
+        "mode": { "type": "string", "description": "e.g. light, dark, mixed." },
+        "banned": { "type": "array", "items": { "type": "string" }, "description": "Colour behaviours forbidden, e.g. \"never two accents in one frame\"." }
+      }
+    },
+    "type": {
+      "type": "object",
+      "required": ["families", "scale"],
+      "properties": {
+        "families": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["role", "family", "fallback"],
+            "properties": {
+              "role": { "type": "string" },
+              "family": { "type": "string" },
+              "fallback": { "type": "string", "description": "Required. Silent Arial substitution is the most common way a reproduction dies quietly." },
+              "weights": { "type": "array", "items": { "type": "string" } },
+              "licence_risk": { "type": "string" }
+            }
+          }
+        },
+        "scale": {
+          "type": "object",
+          "required": ["display_to_body_ratio"],
+          "properties": {
+            "display_to_body_ratio": { "type": "number", "description": "The typographic signature on its own — 8:1 and 2:1 are different designs with identical fonts." },
+            "steps": { "type": "integer" },
+            "max_sizes_per_frame": { "type": "integer" }
+          }
+        },
+        "treatment": {
+          "type": "object",
+          "properties": {
+            "display_tracking": { "type": "string" },
+            "body_leading": { "type": "string" },
+            "case": { "type": "string" },
+            "measure": { "type": "string", "description": "Line length, e.g. \"under 65 characters\"." },
+            "numerals": { "type": "string" }
+          }
+        }
+      }
+    },
+    "space": {
+      "type": "object",
+      "description": "Written as percentages so one file drives a carousel and a slide with no rewrite.",
+      "properties": {
+        "grid": { "type": "string" },
+        "margin_pct": { "type": "number" },
+        "gutter_pct": { "type": "number" },
+        "alignment": { "type": "string" },
+        "rhythm": { "type": "string" },
+        "negative_space": { "type": "string", "description": "Where the emptiness sits and how big it is." },
+        "safe_area": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Per platform/format." }
+      }
+    },
+    "surface": {
+      "type": "object",
+      "description": "What the thing is physically made of.",
+      "properties": {
+        "texture": { "type": "string" },
+        "edges": { "type": "string" },
+        "elevation": { "type": "string" },
+        "imagery": { "type": "string" },
+        "iconography": { "type": "string" }
+      }
+    },
+    "signatures": {
+      "type": "array",
+      "description": "3-9 named moves, written as ratios. The payload — carry these and nothing else and it is still recognisable.",
+      "minItems": 3,
+      "maxItems": 9,
+      "items": {
+        "type": "object",
+        "required": ["move", "how"],
+        "properties": {
+          "move": { "type": "string", "description": "Named like a technique." },
+          "how": { "type": "string", "description": "As a ratio or relationship, not an absolute value." },
+          "when": { "type": "string" },
+          "never": { "type": "string", "description": "How this move gets used wrong." }
+        }
+      }
+    },
+    "weird_move": {
+      "type": "object",
+      "description": "The one deliberate break in the system. Its own top-level key so it can never get buried in the middle of the document.",
+      "required": ["what"],
+      "properties": {
+        "what": { "type": "string" },
+        "how": { "type": "string" },
+        "why": { "type": "string" }
+      }
+    },
+    "archetypes": {
+      "type": "array",
+      "description": "Named layouts. Without these, output #8 will not sit beside output #1 as a set.",
+      "items": {
+        "type": "object",
+        "required": ["id", "purpose"],
+        "properties": {
+          "id": { "type": "string" },
+          "purpose": { "type": "string" },
+          "anatomy": { "type": "string" },
+          "content_shape": { "type": "string" }
+        }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "description": "Omit entirely for static work. Restraint is a signature too.",
+      "properties": {
+        "easing": { "type": "string" },
+        "durations": { "type": "string" },
+        "entrances": { "type": "string" },
+        "never_moves": { "type": "string" },
+        "reduced_motion": { "type": "string" }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "description": "Copy is part of the design. Right layout, wrong sentence, broken look.",
+      "properties": {
+        "register": { "type": "string" },
+        "sentence_length": { "type": "string" },
+        "headline_shape": { "type": "string" },
+        "banned_words": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "bans": {
+      "type": "array",
+      "description": "Minimum 5, written as absolutes. A ban steers harder than a positive instruction and can rule out an entire space in one line.",
+      "minItems": 5,
+      "items": { "type": "string" }
+    },
+    "tests": {
+      "type": "array",
+      "description": "Minimum 8, binary and measurable. The difference between a system and a mood board. If two people could disagree on the answer, it is not a test.",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["id", "check"],
+        "properties": {
+          "id": { "type": "string" },
+          "check": { "type": "string" },
+          "fail_looks_like": { "type": "string" },
+          "auto": { "type": "boolean", "description": "Whether a script could decide this one automatically." }
+        }
+      }
+    },
+    "reconstruction": {
+      "type": "object",
+      "description": "Record of the mandatory Step 5 rebuild-and-diff. A spec that has never been used to rebuild its own source has never been tested.",
+      "properties": {
+        "attempted": { "type": "boolean" },
+        "gaps_found": { "type": "array", "items": { "type": "string" } },
+        "passes": { "type": "integer", "description": "Expect 2-3 passes." }
+      }
+    }
+  }
+}
