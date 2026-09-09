@@ -1,0 +1,27 @@
+Run in terminal:
+npm run dev
+
+How to log in right now:
+
+Log in with the pre-created parent account:
+Email: test@centsibility.com
+Password: password123
+
+puteriaura04@gmail.com
+Password@123
+This will let you log in instantly and bypass the email rate limit! You can start using, testing, and exploring the parent dashboard right away.
+
+How to log in as the Kid:
+Once you log in as the parent, you can view your kids, manage their wallets, and see their details. If you want to log in as the kid:
+
+Go to localhost:3000/login and click "Kid? Login with code" at the bottom.
+Enter the kid's username: aiman
+Enter the PIN: 123456
+
+npx 9router
+npx 9router --help
+sk-784357d58da300e9-ds2kc6-7ed91fcc
+whenever you want to test the app features again, you can simply run npx playwright test in your terminal
+
+open router
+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
