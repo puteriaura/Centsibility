@@ -106,85 +106,45 @@ Illustration style should remain clean, cute, colorful and slightly whimsical.
 
 ## 3. Color System
 
-### 3.1 Core palette
+### 3.1 Brand Palette (Source of Truth)
 
-The official AEON Bank logo color is publicly represented around **#B60081**. The application UI frequently uses a brighter, more energetic magenta/pink treatment than the logo itself.
+The brand palette consists of five immutable hex values:
 
-Use the following reconstructed system:
+| Token | Hex | Name | WCAG on White | Role & Rules |
+|---|---|---|---|---|
+| `--brand-mint` | `#F3FFE1` | Frosted Mint | 1.04:1 | Page or section tint. Dark neutral text on top. |
+| `--brand-raspberry` | `#DD2D4A` | Raspberry | 4.62:1 | Primary actions, links, active states, focus ring. White text on Raspberry is 4.62:1. Hover/pressed states go darker (#C5223D / #AA1B32), never lighter. On Mint, use only for large text (24px+, or 18.66px+ bold) or non-text UI (3:1). |
+| `--brand-bubblegum` | `#F26A8D` | Bubblegum Pink | 2.91:1 | Never text, never a white-text button background, never focus ring, never only state indicator, never active-nav label. Allowed: fills, illustrations, badges with dark neutral text on top. |
+| `--brand-mist` | `#F49CBB` | Pink Mist | 2.03:1 | Decoration and tinted surfaces only. Dark neutral text on top. |
+| `--brand-cyan` | `#CBEEF3` | Light Cyan | 1.23:1 | Decoration and tinted surfaces only. Dark neutral text on top. |
+
+### 3.2 Neutrals & Semantic Tokens
+
+Neutral grays are darkened to pass 4.5:1 on every surface they sit on, including Frosted Mint:
 
 | Token | Value | Role |
 |---|---|---|
-| `--aeon-pink` | `#B60081` | Brand identity, logo, deep brand accents |
-| `--primary` | `#EC008C` | Primary CTA and active interaction |
-| `--primary-hover` | `#D9007F` | Hover/pressed emphasis |
-| `--primary-soft` | `#FCE4F3` | Soft pink backgrounds |
-| `--primary-pale` | `#FFF4FA` | Subtle tinted surfaces |
-| `--ink` | `#111111` | Main headings and critical information |
-| `--text` | `#252525` | Body text |
-| `--text-secondary` | `#5F5F5F` | Supporting text |
-| `--text-muted` | `#8A8A8A` | Metadata and disabled text |
+| `--ink` | `#111111` | Main headings and critical information (18.9:1 on white, 18.2:1 on mint) |
+| `--text` | `#252525` | Body text (15.3:1 on white, 14.8:1 on mint) |
+| `--text-secondary` | `#525252` | Supporting text (7.3:1 on white, 7.0:1 on mint) |
+| `--text-muted` | `#646464` | Metadata, captions, disabled text (5.7:1 on white, 5.5:1 on mint) |
 | `--surface` | `#FFFFFF` | Primary surface |
 | `--surface-soft` | `#FAFAFA` | Secondary surface |
-| `--surface-pink` | `#FFF7FB` | Branded background |
-| `--border` | `#E9E9E9` | Default divider/border |
-| `--success` | `#17A673` | Successful transactions/profit |
-| `--success-soft` | `#E7F7F1` | Success backgrounds |
-| `--warning` | `#F5A623` | Warnings |
-| `--warning-soft` | `#FFF4DC` | Warning backgrounds |
-| `--error` | `#D92D20` | Errors/destructive states |
-| `--error-soft` | `#FDECEC` | Error backgrounds |
-| `--navy-illustration` | `#161A50` | Illustration/decorative dark blue |
-| `--lavender` | `#C9C4F3` | Savings/goal illustrations |
-| `--peach` | `#FFC27D` | Savings/education illustration accents |
-| `--pastel-pink` | `#F4B3CF` | Savings goal surfaces |
-| `--pastel-purple` | `#C7C2EF` | Savings goal surfaces |
+| `--border` | `#E5E7EB` | Default divider/border |
 
-**[INFERRED]** Values other than the publicly observable AEON brand color are implementation approximations intended to reproduce the visual language. Validate against current production screenshots before treating them as exact tokens.
+No violet, orange, or dark navy are used as brand colors. Semantic colors (error, success, warning) are not in the brand palette, must be visually distinct from Raspberry, and must never rely on color alone (icon plus text).
 
-### 3.2 Color hierarchy
+### 3.3 Color Hierarchy & Distribution
 
 Use this approximate distribution:
 
 - 65-75% white / near-white
-- 10-20% light pink and pastel surfaces
-- 5-10% AEON pink
-- small amounts of dark text
-- small amounts of semantic colors
+- 10-20% Frosted Mint, Pink Mist, and Light Cyan tinted surfaces (with dark neutral text)
+- 5-10% Raspberry primary actions and active states
+- Dark neutral text for all content
+- Semantic colors with accompanying icons for alerts and statuses
 
-The interface should never look like a page covered in pink.
-
-### 3.3 Pink intensity
-
-Three levels:
-
-**Brand pink**
-`#B60081`
-
-Use for:
-
-- logo
-- brand marks
-- deep selected states
-
-**Interaction pink**
-`#EC008C`
-
-Use for:
-
-- buttons
-- active navigation
-- progress
-- important highlights
-
-**Soft pink**
-`#FCE4F3`
-
-Use for:
-
-- cards
-- backgrounds
-- onboarding surfaces
-- secondary emphasis
+The interface should never look like a page covered in pink. Hover and pressed states for interactive Raspberry elements go darker, never lighter.
 
 ## 4. Typography
 
