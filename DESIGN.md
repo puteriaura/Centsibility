@@ -130,9 +130,25 @@ Neutral grays are darkened to pass 4.5:1 on every surface they sit on, including
 | `--text-muted` | `#646464` | Metadata, captions, disabled text (5.7:1 on white, 5.5:1 on mint) |
 | `--surface` | `#FFFFFF` | Primary surface |
 | `--surface-soft` | `#FAFAFA` | Secondary surface |
+| `--surface-pink` | `#FFF7FB` | Branded background |
 | `--border` | `#E5E7EB` | Default divider/border |
+| `--success` | `#15803D` | Successful transactions/profit (dark green for AA contrast) |
+| `--success-soft` | `#DCFCE7` | Success backgrounds |
+| `--warning` | `#92400E` | Warnings (dark amber for AA contrast) |
+| `--warning-soft` | `#FEF3C7` | Warning backgrounds |
+| `--error` | `#B91C1C` | Errors/destructive states (dark red for AA contrast) |
+| `--error-soft` | `#FEE2E2` | Error backgrounds |
+| `--navy-illustration` | `#161A50` | Illustration/decorative dark blue |
+| `--lavender` | `var(--brand-bubblegum)` | Savings/goal illustrations |
+| `--peach` | `var(--brand-bubblegum)` | Savings/education illustration accents |
+| `--pastel-pink` | `var(--brand-mist)` | Savings goal surfaces |
+| `--pastel-purple` | `var(--brand-mist)` | Savings goal surfaces |
+
+**[INFERRED]** Values other than the brand palette are implementation approximations intended to reproduce the visual language. Validate against current production screenshots before treating them as exact tokens.
 
 No violet, orange, or dark navy are used as brand colors. Semantic colors (error, success, warning) are not in the brand palette, must be visually distinct from Raspberry, and must never rely on color alone (icon plus text).
+
+**Dark-Surface Warning:** Never use dark navy or ink as a dominant page background. On dark surfaces (e.g. `--ink` cards or banners), ensure high-contrast text (pure white `#FFFFFF` achieves 16.1:1 on ink, passing WCAG AAA). Do not use low-contrast text on dark surfaces.
 
 ### 3.3 Color Hierarchy & Distribution
 
