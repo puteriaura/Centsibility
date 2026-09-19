@@ -1116,3 +1116,31 @@ The resulting interface should feel like:
 - Exact accessibility implementation details.
 
 This document intentionally separates observed design behavior from reconstructed implementation values so that it can be used as a practical design system without pretending that AEON Bank's private source design specifications are publicly available.
+
+## 25. Mobile Implementation Requirements
+
+### 25.1 Breakpoint Strategy
+- Mobile-first base styling (`< 768px`) defaults to a single-column layout.
+- Tablet breakpoint is `md: 768px` (two-column layouts, expanded cards).
+- Desktop breakpoint is `lg: 1024px` (constrained maximum width, intentional desktop layout, never stretched mobile).
+
+### 25.2 Safe Area Insets
+- Every full-bleed top or bottom surface (including landing navigation, public headers, sticky top bars, fixed bottom navigation, bottom sheets, and full-screen dialogs) must include CSS safe-area padding:
+  - Top: `padding-top: max(var(--header-pad, 16px), env(safe-area-inset-top))`
+  - Bottom: `padding-bottom: max(var(--nav-pad, 16px), env(safe-area-inset-bottom))`
+  - Left/Right: `env(safe-area-inset-left)` and `env(safe-area-inset-right)` where content bleeds to the screen edges.
+
+### 25.3 Virtual Keyboard & Viewport Height
+- Use dynamic viewport units (`dvh`) rather than `vh` for full-height modals, sheets, and overlay views to avoid layout shifts when the virtual keyboard appears.
+- Ensure active inputs in forms and bottom sheets remain scrolled into view above the virtual keyboard.
+- Modals and sheets must enforce `max-height: calc(100dvh - 32px)` or `max-height: 90dvh` with internal overflow scrolling.
+
+### 25.4 16px Minimum Input Font Rule
+- All editable text controls (`<input>`, `<select>`, `<textarea>`) on mobile viewports must use a font-size of at least 16px (1rem) to prevent automatic iOS Safari viewport zoom upon focus.
+- Minimum control height for form inputs must be 48px (recommended 48–56px).
+
+### 25.5 Target Size & Exceptions Policy
+- All interactive controls (buttons, navigation tabs, icon triggers, form toggles) must meet a minimum hit area of 44×44 CSS pixels.
+- When an icon or visual element is smaller than 44px (e.g. 24px or 32px), extend the clickable target using padding, pseudo-elements (`::after`), or an enclosing container of at least 44×44px.
+- Exceptions: Inline text links within running paragraphs are exempt from the 44×44px bounding box, but must maintain adequate line spacing and distinct visual affordance.
+
