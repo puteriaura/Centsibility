@@ -10,7 +10,7 @@ AEON Bank's interface is **friendly financial technology rather than traditional
 
 The visual identity combines:
 
-- lavender, violet and deep amethyst
+- a highly recognizable vivid AEON pink/magenta
 - very light, almost white surfaces
 - rounded cards and controls
 - playful illustrations
@@ -28,7 +28,7 @@ The central feeling is:
 
 Do not turn the interface into a generic fintech dashboard. Avoid excessive dark navy, glassmorphism, hard rectangular panels, dense tables, excessive gradients, or corporate enterprise styling.
 
-AEON's strongest visual signature is the contrast between **clean light UI and layered violet/amethyst financial actions**, supported by soft illustrations and occasional pastel scenes.
+AEON's strongest visual signature is the contrast between **clean white UI and energetic pink financial actions**, supported by soft illustrations and occasional pastel scenes.
 
 The current public app listing also describes the product as Malaysia's first Islamic digital bank and the interface continues to emphasize convenience, security, savings, rewards and AI assistance.
 
@@ -70,9 +70,9 @@ Use stronger typographic hierarchy for:
 4. account/product title
 5. supporting metadata
 
-### 2.3 Purple is an action and identity color
+### 2.3 Pink is an action and identity color
 
-Purple should immediately communicate identity and important interaction. The palette is intentionally shifted from AEON's original pink toward a sophisticated lavender, violet and amethyst system.
+Pink should immediately communicate AEON identity and important interaction.
 
 Use it for:
 
@@ -86,7 +86,7 @@ Use it for:
 - important interactive icons
 - promotional emphasis
 
-Do not flood every surface with purple. The contrast between pale lavender surfaces, white space and deep amethyst text is part of the hierarchy.
+Do not flood every surface with pink. The white-to-pink contrast is part of the hierarchy.
 
 ### 2.4 Illustration is functional
 
@@ -108,118 +108,83 @@ Illustration style should remain clean, cute, colorful and slightly whimsical.
 
 ### 3.1 Core palette
 
-This version intentionally replaces the original AEON pink/magenta treatment with the lavender-violet palette shown in the supplied reference.
+The official AEON Bank logo color is publicly represented around **#B60081**. The application UI frequently uses a brighter, more energetic magenta/pink treatment than the logo itself.
 
-The five visual anchors are:
-
-- **Lavender Mist** `#F4EFFA`
-- **Dark Amethyst** `#2F184B`
-- **Indigo Velvet** `#532B88`
-- **Lavender Purple** `#9B72CF`
-- **Wisteria** `#C8B1E4`
-
-The palette should feel elegant, calm and slightly mysterious while retaining enough contrast for a financial product.
+Use the following reconstructed system:
 
 | Token | Value | Role |
 |---|---|---|
-| `--lavender-mist` | `#F4EFFA` | Main tinted background, softest branded surface |
-| `--dark-amethyst` | `#2F184B` | Deep brand tone, headings, strong text |
-| `--indigo-velvet` | `#532B88` | Primary action and active interaction |
-| `--lavender-purple` | `#9B72CF` | Secondary accent, icons, charts |
-| `--wisteria` | `#C8B1E4` | Soft accent, cards, illustrations |
-| `--primary` | `#532B88` | Primary CTA and active interaction |
-| `--primary-hover` | `#472476` | Hover/pressed emphasis |
-| `--primary-soft` | `#C8B1E4` | Soft branded surfaces |
-| `--primary-pale` | `#F4EFFA` | Subtle tinted surfaces |
-| `--ink` | `#2F184B` | Main headings and critical information |
-| `--text` | `#241C2B` | Body text |
-| `--text-secondary` | `#625A68` | Supporting text |
-| `--text-muted` | `#8C8492` | Metadata and disabled text |
+| `--aeon-pink` | `#B60081` | Brand identity, logo, deep brand accents |
+| `--primary` | `#EC008C` | Primary CTA and active interaction |
+| `--primary-hover` | `#D9007F` | Hover/pressed emphasis |
+| `--primary-soft` | `#FCE4F3` | Soft pink backgrounds |
+| `--primary-pale` | `#FFF4FA` | Subtle tinted surfaces |
+| `--ink` | `#111111` | Main headings and critical information |
+| `--text` | `#252525` | Body text |
+| `--text-secondary` | `#5F5F5F` | Supporting text |
+| `--text-muted` | `#8A8A8A` | Metadata and disabled text |
 | `--surface` | `#FFFFFF` | Primary surface |
-| `--surface-soft` | `#FBFAFC` | Secondary neutral surface |
-| `--surface-lavender` | `#F4EFFA` | Branded background |
-| `--border` | `#E6DFEC` | Default divider/border |
-| `--success` | `#16805D` | Successful transactions/profit |
-| `--success-soft` | `#E5F5EF` | Success backgrounds |
-| `--warning` | `#B7791F` | Warnings |
-| `--warning-soft` | `#FFF5DF` | Warning backgrounds |
-| `--error` | `#C53030` | Errors/destructive states |
+| `--surface-soft` | `#FAFAFA` | Secondary surface |
+| `--surface-pink` | `#FFF7FB` | Branded background |
+| `--border` | `#E9E9E9` | Default divider/border |
+| `--success` | `#17A673` | Successful transactions/profit |
+| `--success-soft` | `#E7F7F1` | Success backgrounds |
+| `--warning` | `#F5A623` | Warnings |
+| `--warning-soft` | `#FFF4DC` | Warning backgrounds |
+| `--error` | `#D92D20` | Errors/destructive states |
 | `--error-soft` | `#FDECEC` | Error backgrounds |
-| `--illustration-dark` | `#2F184B` | Illustration/decorative dark tone |
-| `--illustration-purple` | `#9B72CF` | Illustration accents |
-| `--illustration-lavender` | `#C8B1E4` | Illustration soft accents |
+| `--navy-illustration` | `#161A50` | Illustration/decorative dark blue |
+| `--lavender` | `#C9C4F3` | Savings/goal illustrations |
+| `--peach` | `#FFC27D` | Savings/education illustration accents |
+| `--pastel-pink` | `#F4B3CF` | Savings goal surfaces |
+| `--pastel-purple` | `#C7C2EF` | Savings goal surfaces |
 
-**[ADAPTED]** The five named colors above come directly from the supplied visual reference. They are the target palette for this version of the design system, not claims about AEON Bank's private internal design tokens.
+**[INFERRED]** Values other than the publicly observable AEON brand color are implementation approximations intended to reproduce the visual language. Validate against current production screenshots before treating them as exact tokens.
 
 ### 3.2 Color hierarchy
 
 Use this approximate distribution:
 
-- 55-65% white / near-white
-- 15-25% Lavender Mist and other pale surfaces
-- 5-10% Wisteria / Lavender Purple
-- 3-8% Indigo Velvet / Dark Amethyst
+- 65-75% white / near-white
+- 10-20% light pink and pastel surfaces
+- 5-10% AEON pink
+- small amounts of dark text
 - small amounts of semantic colors
 
-The interface should feel **light and airy first**, with purple appearing strategically to establish hierarchy.
+The interface should never look like a page covered in pink.
 
-### 3.3 Purple intensity
+### 3.3 Pink intensity
 
-**Dark Amethyst**
-`#2F184B`
+Three levels:
 
-Use for:
-
-- primary headings
-- important financial figures
-- strong navigation states
-- high-contrast text
-- deep branded surfaces
-
-**Indigo Velvet**
-`#532B88`
+**Brand pink**
+`#B60081`
 
 Use for:
 
-- primary CTA
+- logo
+- brand marks
+- deep selected states
+
+**Interaction pink**
+`#EC008C`
+
+Use for:
+
+- buttons
 - active navigation
-- selected states
-- key account highlights
 - progress
-- important interactive icons
+- important highlights
 
-**Lavender Purple**
-`#9B72CF`
-
-Use for:
-
-- secondary accents
-- charts
-- icons
-- illustrations
-- hover/active decoration
-
-**Wisteria**
-`#C8B1E4`
+**Soft pink**
+`#FCE4F3`
 
 Use for:
 
-- soft cards
-- secondary highlights
-- savings goals
-- decorative surfaces
-- illustration backgrounds
-
-**Lavender Mist**
-`#F4EFFA`
-
-Use for:
-
-- page backgrounds
-- large section backgrounds
-- subtle cards
+- cards
+- backgrounds
 - onboarding surfaces
-- empty states
+- secondary emphasis
 
 ## 4. Typography
 
@@ -402,7 +367,7 @@ Do not overload the top bar.
 
 Appearance:
 
-- Indigo Velvet or Lavender Mist background
+- AEON pink background
 - white label
 - rounded pill/large radius
 - medium-to-bold label
@@ -432,7 +397,7 @@ horizontal padding: 20-24px
 Use:
 
 - white/light background
-- Indigo Velvet outline or Dark Amethyst text
+- pink outline or dark text
 - same radius system as primary
 
 Secondary buttons should never compete visually with the primary CTA.
@@ -455,7 +420,7 @@ Optional action
 
 The balance is the dominant visual element.
 
-Use a strong Indigo Velvet or Dark Amethyst branded card for high-level balance presentation when the screen calls for a prominent account summary.
+Use a strong pink branded card for high-level balance presentation when the screen calls for a prominent account summary.
 
 ### 9.4 Quick action grid
 
@@ -467,7 +432,7 @@ Characteristics:
 - centered icon
 - short label
 - generous tap area
-- Indigo Velvet or Lavender Purple line/icon treatment
+- pink line/icon treatment
 - minimal container chrome
 
 Examples include:
@@ -571,7 +536,7 @@ Use:
 - clean vector-like forms
 - thick/simple silhouettes
 - playful characters
-- bright violet
+- bright pink
 - lavender
 - peach
 - deep navy
@@ -834,7 +799,7 @@ radius: 12-16px
 padding: 14-16px
 ```
 
-Focus should use Indigo Velvet.
+Focus should use AEON pink.
 
 Errors should not rely only on red. Pair color with:
 
@@ -851,7 +816,7 @@ Preferred:
 - rounded bars
 - simple lines
 - pastel fills
-- Indigo Velvet as primary series
+- pink as primary series
 - dark navy/black for comparison
 - green for positive financial movement
 
@@ -880,7 +845,7 @@ primary CTA
 +
 phone/product visual
 +
-violet/lavender environment
+pink/pastel environment
 ```
 
 Marketing layouts can be more expressive than core banking screens.
@@ -898,7 +863,7 @@ But preserve the banking product's clean hierarchy.
 
 ## 16. Web Interface
 
-The public AEON Bank website uses a very light visual foundation with strong violet/amethyst branding, large section statements, product-focused hero areas, illustrations and clear CTAs.
+The public AEON Bank website uses a very light visual foundation with strong pink branding, large section statements, product-focused hero areas, illustrations and clear CTAs.
 
 Typical content hierarchy:
 
@@ -1016,7 +981,7 @@ The interface can use light personality, but financial instructions must remain 
 
 ## 20. Do
 
-- Use Indigo Velvet as the strongest interactive accent.
+- Use AEON pink as the strongest interactive accent.
 - Keep backgrounds predominantly white or near-white.
 - Use rounded cards and controls.
 - Make balances and monetary values visually dominant.
@@ -1031,7 +996,7 @@ The interface can use light personality, but financial instructions must remain 
 
 ## 21. Don't
 
-- Don't make every component purple.
+- Don't make every component pink.
 - Don't use heavy glassmorphism.
 - Don't use giant drop shadows everywhere.
 - Don't turn the product into a generic corporate banking dashboard.
@@ -1049,37 +1014,34 @@ The interface can use light personality, but financial instructions must remain 
 
 ```css
 :root {
-  --lavender-mist: #F4EFFA;
-  --dark-amethyst: #2F184B;
-  --indigo-velvet: #532B88;
-  --lavender-purple: #9B72CF;
-  --wisteria: #C8B1E4;
+  --aeon-pink: #B60081;
+  --primary: #EC008C;
+  --primary-hover: #D9007F;
+  --primary-soft: #FCE4F3;
+  --primary-pale: #FFF4FA;
 
-  --primary: #532B88;
-  --primary-hover: #472476;
-  --primary-soft: #C8B1E4;
-  --primary-pale: #F4EFFA;
-
-  --ink: #2F184B;
-  --text: #241C2B;
-  --text-secondary: #625A68;
-  --text-muted: #8C8492;
+  --ink: #111111;
+  --text: #252525;
+  --text-secondary: #5F5F5F;
+  --text-muted: #8A8A8A;
 
   --surface: #FFFFFF;
-  --surface-soft: #FBFAFC;
-  --surface-lavender: #F4EFFA;
-  --border: #E6DFEC;
+  --surface-soft: #FAFAFA;
+  --surface-pink: #FFF7FB;
+  --border: #E9E9E9;
 
-  --success: #16805D;
-  --success-soft: #E5F5EF;
-  --warning: #B7791F;
-  --warning-soft: #FFF5DF;
-  --error: #C53030;
+  --success: #17A673;
+  --success-soft: #E7F7F1;
+  --warning: #F5A623;
+  --warning-soft: #FFF4DC;
+  --error: #D92D20;
   --error-soft: #FDECEC;
 
-  --illustration-dark: #2F184B;
-  --illustration-purple: #9B72CF;
-  --illustration-lavender: #C8B1E4;
+  --navy-illustration: #161A50;
+  --lavender: #C9C4F3;
+  --peach: #FFC27D;
+  --pastel-pink: #F4B3CF;
+  --pastel-purple: #C7C2EF;
 
   --radius-xs: 8px;
   --radius-sm: 12px;
@@ -1112,7 +1074,7 @@ The interface can use light personality, but financial instructions must remain 
 
 If only five rules are remembered, use these:
 
-1. **White space + layered lavender, violet and amethyst**
+1. **White space + vivid AEON pink**
 2. **Rounded, friendly geometry**
 3. **Financial information gets serious hierarchy**
 4. **Illustration makes banking human**
@@ -1126,13 +1088,13 @@ The resulting interface should feel like:
 
 ### High confidence
 
-- AEON Bank Malaysia's original identity uses pink/magenta, but this adapted system intentionally shifts the interface into a lavender-violet-amethyst palette.
-- The mobile app uses white/light surfaces, rounded UI, violet interaction accents and illustrated promotional content.
+- AEON Bank Malaysia uses a strong pink/magenta identity.
+- The mobile app uses white/light surfaces, rounded UI, pink interaction accents and illustrated promotional content.
 - Savings Pots use colorful illustrated goal cards.
 - Neko is used as an AI financial companion.
 - The app emphasizes savings, rewards, security, budgeting and financial insights.
 - The public app was refreshed in late August / early September 2026.
-- AEON Bank's public website uses large section hierarchy, product-led layouts and strong violet visual branding.
+- AEON Bank's public website uses large section hierarchy, product-led layouts and strong pink visual branding.
 
 ### Medium confidence
 
