@@ -1,1122 +1,258 @@
-# AEON Bank Malaysia Interface Design System
+# Centsibility Design System
 
-> Reverse-engineered design specification based on publicly visible AEON Bank Malaysia web/app interfaces, current App Store/Google Play presentation, official website imagery, and publicly documented AEON Bank design work.
+> The design system for Centsibility, a Shariah-compliant savings app for children and their parents.
 >
-> **Important:** AEON Bank's internal production design tokens are not publicly published. Exact font files, spacing tokens, animation timings, component source code, and private Figma specifications therefore cannot be claimed as scraped facts. Where a value is reconstructed from visual evidence, it is marked **[INFERRED]** and should be treated as an implementation target rather than an official token.
+> **Visual reference.** The mobile look follows the structure of the AEON Bank Malaysia app: a pale neutral canvas, flat white cards, one strong brand colour for actions, a four-column icon grid and a bottom dock with one wide centre pill. Those relationships were **measured** from screenshots and are recorded in [`docs/design/aeon-bank-mobile-dna/dna.json`](docs/design/aeon-bank-mobile-dna/dna.json) (tests T01–T12). Where this document gives a number, it is either a live token in `src/styles.css` or a measured DNA value; anything inferred is marked **[INFERRED]**.
+>
+> **Take the structure, not the identity.** Centsibility keeps its own palette, name, mascot (Penny) and copy. Never reuse AEON marks, product names (for example "Sensei", "Personal Financing-i", "Savings Pot"), mascots, partner logos or promotional copy.
 
-## 1. Atmosphere & Identity
+## 1. Identity
 
-AEON Bank's interface is **friendly financial technology rather than traditional banking software**.
+Centsibility is **a friendly money app that is serious about the numbers**. Playfulness (Penny, stardust, missions) lives around the money, never on top of it.
 
-The visual identity combines:
+- Pale neutral canvas; white cards carry the content.
+- Cobalt marks the primary action, the selected state and the main balance. Aqua marks saving and growth. Amber marks rewards; Coral marks Penny and kid-only moments.
+- Rounded, geometric type and shapes.
+- One decorative exception: the assistant (Penny) may use a soft glow. Everything else is flat.
 
-- a highly recognizable vivid AEON pink/magenta
-- very light, almost white surfaces
-- rounded cards and controls
-- playful illustrations
-- soft pastel secondary colors
-- generous whitespace
-- concise, conversational copy
-- black or very dark text for hierarchy
-- financial information presented with strong visual clarity
-- cute character-driven moments, especially Neko
-- a strong preference for approachable rather than institutional UI
+## 2. Principles
 
-The central feeling is:
+1. **Money first.** Balance, amounts and dates are the most legible things on every screen.
+2. **Colour has meaning.** Cobalt = banking and primary actions. Aqua = saving, giving and growth. Amber = rewards and achievement. Coral = Penny and playful, kid-only moments. Red is reserved for errors and negative states, never decoration.
+3. **Foreground follows surface.** Text on a solid, saturated fill (the balance card, dark navy surfaces, the Zakat header) is pure white. Text on a pale tint or a light card is ink. Never tinted-white text.
+4. **Subtract before adding.** A home screen shows the balance, actions, one promotion and a short set of insights before anything else.
+5. **Plain words for kids.** No borrowed banking jargon where a child-friendly phrase exists ("Loan balance", not "Total Outstanding Balance").
 
-> **Banking should feel easy, safe, optimistic and human.**
+## 3. Colour
 
-Do not turn the interface into a generic fintech dashboard. Avoid excessive dark navy, glassmorphism, hard rectangular panels, dense tables, excessive gradients, or corporate enterprise styling.
+### 3.1 Brand palette (fixed)
 
-AEON's strongest visual signature is the contrast between **clean white UI and energetic pink financial actions**, supported by soft illustrations and occasional pastel scenes.
+| Token | Hex | Role |
+|---|---|---|
+| `--primary` (Cobalt) | `#3563E9` | Banking: primary fills, active nav, main balance card. White text on it is 5.1:1. |
+| `--primary-hover` (Deep Cobalt) | `#2448B8` | Pressed states, dark fills that need white text (7.8:1). Doubles as `--primary-text`. |
+| `--primary-soft` (Ice Blue) | `#DDEAFF` | Selected states, chips, the generic tinted card surface (`--surface-pink`). |
+| `--secondary` (Aqua) | `#27C7B8` | Saving, giving, growth. Fills and icons only — `#0D8478` (`--secondary-text`) for text. |
+| `--secondary-soft` (Pale Aqua) | `#DDF8F4` | Savings/growth card backgrounds (Growth Pot, the Sadaqah promo). |
+| `--accent-amber` | `#FFC857` | Rewards, achievements, streaks. Fills and icons only — `#A6650A` (`--accent-amber-text`) for text. |
+| `--accent-coral` | `#FF785A` | Penny and kid-only moments. Fills and icons only — `#C94420` (`--accent-coral-text`) for text. |
 
-The current public app listing also describes the product as Malaysia's first Islamic digital bank and the interface continues to emphasize convenience, security, savings, rewards and AI assistance.
+Every accent hue (Aqua, Amber, Coral) is too light to pass AA as small text or a white-on-fill button by itself (all under 2.6:1) — use the paired `-text` token, or the surface's own darker fill (e.g. `--brand-amber-deep` for the Zakat header), whenever the colour carries text.
 
-## 2. Visual Principles
-
-### 2.1 Friendly first
-
-Every important flow should feel approachable.
-
-Prefer:
-
-- plain-language labels
-- short instructions
-- familiar icons
-- rounded containers
-- visual confirmation
-- friendly illustrations
-- obvious primary actions
-
-Avoid:
-
-- jargon
-- overly formal copy
-- dense financial terminology
-- unnecessary confirmation steps
-- visually intimidating error states
-
-### 2.2 Financial information must remain serious
-
-Playfulness belongs around the financial information, not instead of it.
-
-Balances, transaction amounts, dates, rates and account status should remain highly legible and visually stable.
-
-Use stronger typographic hierarchy for:
-
-1. account balance
-2. transaction amount
-3. primary action
-4. account/product title
-5. supporting metadata
-
-### 2.3 Pink is an action and identity color
-
-Pink should immediately communicate AEON identity and important interaction.
-
-Use it for:
-
-- primary CTA buttons
-- active navigation
-- selected states
-- key account cards
-- important highlights
-- reward indicators
-- progress indicators
-- important interactive icons
-- promotional emphasis
-
-Do not flood every surface with pink. The white-to-pink contrast is part of the hierarchy.
-
-### 2.4 Illustration is functional
-
-Illustrations are not merely decoration.
-
-Use illustrations to:
-
-- explain financial concepts
-- make savings goals recognizable
-- soften onboarding
-- communicate success
-- make AI assistance approachable
-- turn empty states into useful moments
-- distinguish promotional sections
-
-Illustration style should remain clean, cute, colorful and slightly whimsical.
-
-## 3. Color System
-
-### 3.1 Brand Palette (Source of Truth)
-
-The brand palette consists of five immutable hex values:
-
-| Token | Hex | Name | WCAG on White | Role & Rules |
-|---|---|---|---|---|
-| `--brand-mint` | `#F3FFE1` | Frosted Mint | 1.04:1 | Page or section tint. Dark neutral text on top. |
-| `--brand-raspberry` | `#DD2D4A` | Raspberry | 4.62:1 | Primary actions, links, active states, focus ring. White text on Raspberry is 4.62:1. Hover/pressed states go darker (#C5223D / #AA1B32), never lighter. On Mint, use only for large text (24px+, or 18.66px+ bold) or non-text UI (3:1). |
-| `--brand-bubblegum` | `#F26A8D` | Bubblegum Pink | 2.91:1 | Never text, never a white-text button background, never focus ring, never only state indicator, never active-nav label. Allowed: fills, illustrations, badges with dark neutral text on top. |
-| `--brand-mist` | `#F49CBB` | Pink Mist | 2.03:1 | Decoration and tinted surfaces only. Dark neutral text on top. |
-| `--brand-cyan` | `#CBEEF3` | Light Cyan | 1.23:1 | Decoration and tinted surfaces only. Dark neutral text on top. |
-
-### 3.2 Neutrals & Semantic Tokens
-
-Neutral grays are darkened to pass 4.5:1 on every surface they sit on, including Frosted Mint:
+### 3.2 Neutrals and roles
 
 | Token | Value | Role |
 |---|---|---|
-| `--ink` | `#111111` | Main headings and critical information (18.9:1 on white, 18.2:1 on mint) |
-| `--text` | `#252525` | Body text (15.3:1 on white, 14.8:1 on mint) |
-| `--text-secondary` | `#525252` | Supporting text (7.3:1 on white, 7.0:1 on mint) |
-| `--text-muted` | `#646464` | Metadata, captions, disabled text (5.7:1 on white, 5.5:1 on mint) |
-| `--surface` | `#FFFFFF` | Primary surface |
-| `--surface-soft` | `#FAFAFA` | Secondary surface |
-| `--surface-pink` | `#FFF7FB` | Branded background |
-| `--border` | `#E5E7EB` | Default divider/border |
-| `--success` | `#15803D` | Successful transactions/profit (dark green for AA contrast) |
-| `--success-soft` | `#DCFCE7` | Success backgrounds |
-| `--warning` | `#92400E` | Warnings (dark amber for AA contrast) |
-| `--warning-soft` | `#FEF3C7` | Warning backgrounds |
-| `--error` | `#B91C1C` | Errors/destructive states (dark red for AA contrast) |
-| `--error-soft` | `#FEE2E2` | Error backgrounds |
-| `--navy-illustration` | `#161A50` | Illustration/decorative dark blue |
-| `--lavender` | `var(--brand-bubblegum)` | Savings/goal illustrations |
-| `--peach` | `var(--brand-bubblegum)` | Savings/education illustration accents |
-| `--pastel-pink` | `var(--brand-mist)` | Savings goal surfaces |
-| `--pastel-purple` | `var(--brand-mist)` | Savings goal surfaces |
+| `--canvas` | `#F6F9FF` | Cool White: app background behind every card. |
+| `--surface` | `#FFFFFF` | Cards, dock, sheets. |
+| `--ink` | `#17233C` | Ink Navy: headings and amounts. |
+| `--text-primary` | `#29344A` | Body text. |
+| `--text-secondary` | `#586475` | Slate: labels, descriptions, inactive nav. Passes AA on every card tint, including Ice Blue. |
+| `--text-muted` | `#657282` | Metadata and captions. Verified on white/canvas only — text sitting on a tinted card uses `--text-secondary` instead (see `kid.invest.tsx`'s risk-tier "rate" label). |
+| `--success` | `#20A779` fill / `#187D5A` text | Money in. |
+| `--error` | `#E5484D` | Fills, icons, borders (no text, 3.91:1 vs white). |
+| `--error-strong` | `#C23D41` | Destructive fills under white text: 5.2:1. |
+| `--error-strong-hover` | `#A33236` | Hover/pressed destructive fills under white text: 6.8:1. |
+| `--error-text` | `var(--error-strong)` (`#C23D41`) | Text: 5.2:1 against white. |
+| `--warning` | `#E9A23B` | Status warnings only (banners, borders) — not the same colour as the Amber accent. |
+| `#A36808` | deep amber | Zakat header only. White text 4.6:1 (the flat Amber accent fails at 1.5:1). |
 
-**[INFERRED]** Values other than the brand palette are implementation approximations intended to reproduce the visual language. Validate against current production screenshots before treating them as exact tokens.
+Rule: Flat `--error` only for icons, borders and dots; text uses `--error-text`; white text only on `--error-strong`.
 
-No violet, orange, or dark navy are used as brand colors. Semantic colors (error, success, warning) are not in the brand palette, must be visually distinct from Raspberry, and must never rely on color alone (icon plus text).
+Green means money in and red means money out. Do not use either as a decorative or chart-category colour.
 
-**Dark-Surface Warning:** Never use dark navy or ink as a dominant page background. On dark surfaces (e.g. `--ink` cards or banners), ensure high-contrast text (pure white `#FFFFFF` achieves 16.1:1 on ink, passing WCAG AAA). Do not use low-contrast text on dark surfaces.
+### 3.3 Distribution
 
-### 3.3 Color Hierarchy & Distribution
+Roughly 70% neutral, 20% Cobalt, 10% the Aqua/Amber/Coral accents combined. Utility screens are quieter; the deposit screen is the documented colour-heavy exception. A new module on home must remove colour somewhere else.
 
-Use this approximate distribution:
+### 3.4 Contrast is measured, not assumed
 
-- 65-75% white / near-white
-- 10-20% Frosted Mint, Pink Mist, and Light Cyan tinted surfaces (with dark neutral text)
-- 5-10% Raspberry primary actions and active states
-- Dark neutral text for all content
-- Semantic colors with accompanying icons for alerts and statuses
-
-The interface should never look like a page covered in pink. Hover and pressed states for interactive Raspberry elements go darker, never lighter.
+The reference app is not an accessibility specification: its white-on-magenta balance text is 3.75:1 and its income green is 2.62:1. Every text colour here is chosen to pass WCAG AA on the surface it sits on. Re-run the audit (section 16) after any colour change.
 
 ## 4. Typography
 
-### 4.1 Personality
+- **Family:** Outfit (Google Fonts), a rounded geometric sans chosen as the closest free match to the reference. Fallback `system-ui`. The reference typeface itself is unknown.
+- **Weights:** 400, 500, 600, 700 (800 only for the largest numbers).
+- **Section labels:** uppercase, 14px, 700, `letter-spacing: 0.15em` (`.section-tag`, `SectionTitle`). Write them in sentence case in code; CSS uppercases them.
+- **Quick-action labels:** 14px, 500, ink. Never below 11px anywhere, including 320px phones.
+- **Balance:** 28–30px bold. Amount-to-label ratio on home is about 1.7 (DNA T07: 1.5–1.8).
+- Tabular numerals on amounts.
 
-Typography is rounded, friendly and highly legible.
+## 5. Layout and spacing
 
-The visible product style uses:
+- **Side inset:** `--page-pad: clamp(20px, 6.4vw, 28px)`, 6.4% of width (DNA T01: 6–7%). Principal panels span about 87% of the width (T02).
+- **Base unit:** 4px; primary spacing on 8px steps. Section gap about 28px above a section label.
+- **Single column** on phones. Home order: header, greeting, balance card, 4 × 2 quick actions, one promotion, insights, missions, spending summary, then everything else.
 
-- large bold/semibold headings
-- compact navigation labels
-- regular body text
-- large numeric values
-- short supporting copy
+## 6. Shape
 
-**[INFERRED]** The exact production font cannot be reliably established from public screenshots alone. Use a rounded modern sans-serif with excellent mobile rendering.
+- Cards, balance card, promos, product cards: **16px** radius (4.1% of a 390px screen; DNA T03: 4–5%).
+- Pills: full radius. Sheets: 20–24px top corners.
+- Quick-action circles: 40–48px (about 11% of width, DNA T10).
 
-Preferred implementation stack:
+## 7. Surfaces and elevation
 
-```css
-font-family:
-  "Inter",
-  "Nunito Sans",
-  system-ui,
-  -apple-system,
-  BlinkMacSystemFont,
-  "Segoe UI",
-  sans-serif;
-```
-
-If the project has access to the actual AEON Bank brand font, use it instead.
-
-### 4.2 Hierarchy
-
-| Token | Size | Weight | Line height | Usage |
-|---|---:|---:|---:|---|
-| `display` | 36-44px | 700 | 1.05 | Hero statements |
-| `h1` | 30-36px | 700 | 1.1 | Page title |
-| `h2` | 24-30px | 700 | 1.15 | Section title |
-| `h3` | 20-24px | 700 | 1.2 | Card/product title |
-| `body-lg` | 17-18px | 400 | 1.45 | Important descriptions |
-| `body` | 15-16px | 400 | 1.45 | Normal copy |
-| `label` | 13-14px | 600 | 1.25 | Controls |
-| `caption` | 11-13px | 400 | 1.3 | Metadata |
-| `balance` | 28-40px | 700 | 1.05 | Account balance |
-| `amount` | 18-24px | 700 | 1.1 | Transaction amount |
-
-For financial numbers:
-
-- use tabular numerals where available
-- keep currency and amount visually grouped
-- never reduce contrast for important monetary values
-- align transaction amounts consistently
-
-## 5. Layout & Spacing
-
-### 5.1 Base unit
-
-**[INFERRED]** Use a 4px base grid.
-
-```text
-4   8   12   16   20   24   32   40   48   64   80
-```
-
-Primary spacing should usually fall on 8px multiples.
-
-### 5.2 Mobile page padding
-
-Recommended:
-
-```text
-small mobile: 16px
-normal mobile: 20px
-large mobile: 24px
-tablet: 24-32px
-desktop: 32-64px
-```
-
-### 5.3 Section rhythm
-
-Use:
-
-- 8-12px inside compact controls
-- 16px between related elements
-- 24px between component groups
-- 32px between sections
-- 48-64px between major sections
-
-Whitespace is a major part of the hierarchy.
-
-## 6. Shapes
-
-AEON Bank's visual language strongly favors rounded geometry.
-
-### Radius scale
-
-```text
-radius-xs: 8px
-radius-sm: 12px
-radius-md: 16px
-radius-lg: 20px
-radius-xl: 24px
-radius-pill: 999px
-```
-
-Use:
-
-- 12-16px for normal cards
-- 16-24px for feature cards
-- pill radius for compact controls and badges
-- large rounding for promotional surfaces
-
-Avoid sharp 0-4px corners unless a native platform element requires them.
-
-## 7. Surfaces & Elevation
-
-The interface should feel light rather than layered.
-
-Prefer:
-
-1. white base
-2. subtly tinted card
-3. stronger branded card
-4. modal/sheet
-
-Do not build depth primarily through heavy shadows.
-
-Recommended shadows:
-
-```css
---shadow-sm:
-  0 1px 3px rgba(0,0,0,.06);
-
---shadow-md:
-  0 6px 20px rgba(0,0,0,.08);
-
---shadow-lg:
-  0 14px 40px rgba(0,0,0,.12);
-```
-
-Use shadows sparingly.
-
-Cards should often be separated by:
-
-- whitespace
-- background tint
-- rounded geometry
-
-rather than thick borders.
+- Flat. Cards separate from the canvas by fill, not shadow. No shadow on cards, promos or product cards.
+- **Sheet over header:** coloured page headers (`.deposit-hero`) end in a canvas sheet with rounded top corners that rises over the colour.
+- **The one glow:** the Penny pill in the home header and the assistant screens (insights hero, chat) use a soft pink and cyan wash. Nothing else glows.
+- Recap cards: dark navy gradient with a bright Cobalt-to-Aqua gradient rim (`.insights-recap`).
 
 ## 8. Navigation
 
-### 8.1 Bottom navigation
+### 8.1 Bottom dock (kid app)
 
-The mobile experience uses a bottom navigation model with a small number of high-frequency destinations.
+Five slots: **Home, Deposit, Save, Loans, Card**. `Save` is the single wide filled Cobalt pill in the centre (about 21% of width × 52px, DNA T04/T05). It stays filled whatever tab is active. Other destinations are outline icons with labels; the active one turns Cobalt. The dock is white with 18px top corners and no border. The parent app keeps four slots and no pill.
 
-The active destination should be unmistakable through:
+### 8.2 Top bar
 
-- AEON pink
-- stronger icon weight
-- optional active pill/background
-- label emphasis
+- **Kid home:** avatar initial (left), the Penny assistant pill (centre), parent switch and sign out (right).
+- **Detail screens:** back button and title only. No extra toolbar icons.
+- The top bar sits on the canvas colour, with no divider.
 
-Inactive navigation should be quiet.
+## 9. Components
 
-### 8.2 Top navigation
+- **Balance card:** Cobalt, white text, eye toggle, round forward button, secondary balance and Hibah rate.
+- **Quick actions:** 4 × 2 grid of icon circles, each on a pale tint of its accent colour with a matching text-safe icon (see §3.1 and the "Colour has meaning" mapping table). Transfer, Secure and Loans are Cobalt; Goals and Sadaqah are Aqua; Zakat and Rewards are Amber; Penny is Coral. 14px labels, at most two lines.
+- **Promotion:** one tinted panel, headline left two thirds, art right third, one pill button. No pagination dots unless there is a real carousel.
+- **Product cards (deposit):** mostly pale surfaces with ink text and an accent badge — Main Wallet is Cobalt-tinted, Growth Pot is Aqua-tinted, Qard Hasan is neutral grey. Only the balance card and dark navy surfaces use white text.
+- **Segment tabs:** full-width underline in Cobalt, selected label in `--primary-text`.
+- **Transaction rows:** title, `DD Mon YYYY` date and type, amount right-aligned. Income `+RM25.00` in success green, outflow `−RM5.00` in ink.
+- **PIN entry:** six rounded slots, 3 × 4 keypad, outline close and help icons, a text link to the password route, a pale wash background. No biometric key: browsers can't do Face ID.
+- **Chat (Penny):** glow background, white prompt chips, 16px feedback icons in 44px buttons.
+- **Toasts:** white, 16px radius, soft shadow, positioned above the dock.
+- **Skeletons:** neutral grey (`#E8E8EB`), never brand pink.
 
-Use:
+## 10. Illustration and Penny
 
-- compact page title
-- left back button where applicable
-- right utility action where needed
-- generous horizontal padding
+Penny is Centsibility's money buddy. Use Penny for the assistant, insights, missions and empty states, and keep Penny away from balances. The current mark is a rocket glyph; a small original illustration family (saving, giving, learning) is still to be drawn. Never trace or imitate another brand's mascot.
 
-Do not overload the top bar.
+## 11. Motion [INFERRED]
 
-## 9. Primary Components
+The reference screenshots cannot show motion, so these are Centsibility's own choices: `--motion-fast` 140ms, `--motion-standard` 220ms, `--motion-emphasis` 320ms, easing `cubic-bezier(0.2, 0.8, 0.2, 1)`. Pressed buttons scale to 0.98. Respect `prefers-reduced-motion`.
 
-### 9.1 Primary button
+## 12. Interaction states
 
-Appearance:
-
-- AEON pink background
-- white label
-- rounded pill/large radius
-- medium-to-bold label
-- generous horizontal padding
-
-States:
-
-```text
-default
-hover
-pressed
-disabled
-loading
-success
-```
-
-Recommended dimensions:
-
-```text
-height: 44-52px
-radius: 999px or 16px
-horizontal padding: 20-24px
-```
-
-### 9.2 Secondary button
-
-Use:
-
-- white/light background
-- pink outline or dark text
-- same radius system as primary
-
-Secondary buttons should never compete visually with the primary CTA.
-
-### 9.3 Account balance card
-
-This is one of the strongest hierarchy components.
-
-Structure:
-
-```text
-Account label
-↓
-Balance
-↓
-Secondary account information
-↓
-Optional action
-```
-
-The balance is the dominant visual element.
-
-Use a strong pink branded card for high-level balance presentation when the screen calls for a prominent account summary.
-
-### 9.4 Quick action grid
-
-Common actions appear as compact icon + label items.
-
-Characteristics:
-
-- 2-4 columns
-- centered icon
-- short label
-- generous tap area
-- pink line/icon treatment
-- minimal container chrome
-
-Examples include:
-
-- Transfer
-- AEON Secure
-- Savings Pot
-- Refer a friend
-- Pay bills
-- Rewards
-- Insights
-- Budget Centre
-
-### 9.5 Savings Pot cards
-
-Savings Pots use a more playful visual language than ordinary banking controls.
-
-Each goal can have:
-
-- custom illustration
-- pastel background
-- goal name
-- balance
-- target amount
-- target date
-- progress
-
-Typical goal imagery:
-
-- umbrella for emergency
-- heart for family
-- house for home
-- graduation cap for education
-- travel/luggage imagery
-
-The visual goal should be understandable before reading the text.
-
-### 9.6 Transaction list
-
-Keep transactions highly scannable.
-
-Recommended structure:
-
-```text
-merchant / transaction name     amount
-secondary metadata              status/date
-```
-
-Use:
-
-- dark text for merchant
-- muted text for metadata
-- strong numeric alignment
-- semantic green for positive money movement
-- semantic red only when necessary
-
-Avoid huge cards around every transaction.
-
-### 9.7 Cards / debit card UI
-
-Debit card visuals can be highly saturated and branded.
-
-The card itself can be treated as a visual hero object.
-
-Supporting actions should be separated into small controls:
-
-- Settings
-- Limit
-- Lock
-- Report / Replace
-
-Security settings should use clear toggles and concise labels.
-
-### 9.8 Bottom sheets
-
-Use bottom sheets for:
-
-- settings
-- selection
-- contextual actions
-- confirmations
-- secondary information
-
-Visual treatment:
-
-- white sheet
-- large top radius
-- optional drag handle
-- strong title
-- concise body
-- clear primary action
-
-## 10. Illustration System
-
-Illustrations are a major differentiator.
-
-### Style
-
-Use:
-
-- clean vector-like forms
-- thick/simple silhouettes
-- playful characters
-- bright pink
-- lavender
-- peach
-- deep navy
-- white
-- subtle sparkle/star motifs
-
-Illustrations often combine:
-
-```text
-financial object
-+
-human/character emotion
-+
-soft environment
-+
-small decorative sparkles
-```
-
-### Neko
-
-Neko is a recurring AI/financial companion.
-
-Use Neko to make:
-
-- AI guidance
-- financial insights
-- budgeting
-- reward moments
-- onboarding
-- empty states
-
-feel approachable.
-
-Do not make Neko the dominant visual element on every screen.
-
-The character should support the task, not distract from financial information.
-
-## 11. Motion & Animation
-
-### 11.1 Motion philosophy
-
-Motion should communicate:
-
-- state
-- direction
-- confirmation
-- progress
-- personality
-
-Avoid animation for its own sake.
-
-The product's public promotional visuals show animated-feeling, playful compositions around the banking UI, savings goals, rewards and Neko. The public case study for AEON Bank also documents animation work associated with its Kakei-bu experience.
-
-Exact production timings are not publicly documented, so the following values are **[INFERRED]**.
-
-### 11.2 Timing
-
-```text
-micro:      120-160ms
-standard:   180-240ms
-emphasis:   280-360ms
-large:      400-600ms
-```
-
-Use:
-
-```css
-ease-out
-```
-
-for entrances and direct manipulation.
-
-Use:
-
-```css
-cubic-bezier(.2,.8,.2,1)
-```
-
-for polished UI movement.
-
-### 11.3 Page transitions
-
-Preferred:
-
-- fade + small vertical movement
-- horizontal slide for hierarchical navigation
-- shared-element movement where practical
-
-Avoid dramatic page wipes.
-
-### 11.4 Card entrance
-
-Use:
-
-```text
-opacity: 0 → 1
-translateY: 8px → 0
-```
-
-Duration:
-
-```text
-180-260ms
-```
-
-Stagger repeated cards by approximately:
-
-```text
-30-60ms
-```
-
-Do not over-stagger long lists.
-
-### 11.5 Balance updates
-
-When an account balance changes:
-
-- animate the number subtly
-- use a short highlight
-- do not bounce the entire card
-
-A monetary value should feel trustworthy, not gamified.
-
-### 11.6 Progress animations
-
-Savings progress can animate:
-
-```text
-0% → current progress
-```
-
-over roughly:
-
-```text
-500-800ms
-```
-
-Use an ease-out curve.
-
-### 11.7 Button feedback
-
-Pressed:
-
-```text
-scale: .98
-```
-
-Duration:
-
-```text
-80-120ms
-```
-
-Hover on desktop:
-
-- slightly darken pink
-- optionally raise 1px
-- never create a large glow
-
-### 11.8 Bottom sheet
-
-Entrance:
-
-```text
-translateY(100%) → translateY(0)
-```
-
-Duration:
-
-```text
-240-320ms
-```
-
-Backdrop:
-
-```text
-opacity: 0 → .35-.45
-```
-
-### 11.9 Success
-
-Successful transactions should use restrained confirmation:
-
-1. action completes
-2. success state appears
-3. amount/status receives emphasis
-4. optional small celebratory illustration
-
-Do not use casino-like confetti for normal banking actions.
-
-### 11.10 Neko motion
-
-Neko can use more personality than the rest of the interface.
-
-Allowed:
-
-- blink
-- subtle idle movement
-- small wave
-- head movement
-- reaction to financial insight
-- short celebratory movement
-
-Keep idle animations slow and low amplitude.
-
-## 12. Interaction States
-
-Every interactive component must define:
-
-```text
-default
-hover
-pressed
-focused
-disabled
-loading
-success
-error
-```
-
-### Focus
-
-Use a visible focus ring.
-
-Suggested:
-
-```css
-outline: 3px solid rgba(236,0,140,.25);
-outline-offset: 2px;
-```
-
-### Disabled
-
-Reduce:
-
-- opacity
-- contrast
-- interaction affordance
-
-Never make disabled content unreadable.
+Every interactive element defines default, hover, pressed, focused and disabled. Focus uses `--focus-ring` (Cobalt, 45% alpha). Disabled content stays readable: locked reward tiles keep full opacity and show a lock icon instead of fading.
 
 ## 13. Forms
 
-Forms should feel lightweight.
+Visible labels, 48–56px inputs, 16px minimum input text (prevents iOS zoom), numeric keypads for money, errors paired with an icon and a message.
 
-Use:
+## 14. Data visualisation
 
-- visible labels
-- large tap targets
-- short helper text
-- immediate validation
-- obvious errors
-- numeric keyboards for monetary input
+- Rings are thin: about 4% of the diameter (stroke 4 on a 100-unit ring), with the total in the centre.
+- Category colours: blue `#3B5BDB`, Cobalt, amber `#F5A623`, teal `#0F8FA3`, violet `#6E5FB8`. Never green or red for categories.
+- Area charts use a light fill (25% opacity) so a flat week does not render as a solid block.
 
-Input fields:
+## 15. Money, dates and voice
 
-```text
-height: 48-56px
-radius: 12-16px
-padding: 14-16px
-```
+- **Money:** always `formatRM()` from `src/lib/format.ts`: `RM1,536.29`, `−RM12.00`, `+RM25.00`.
+- **Dates:** always `formatDate()`: `05 Sep 2026`. Never print raw ISO timestamps or locale-dependent `toLocaleDateString()`.
+- **Voice:** friendly, direct, Malaysian, and short. Actions are one to three words. Titles in sentence case. No emoji in buttons.
 
-Focus should use AEON pink.
+## 16. Verification
 
-Errors should not rely only on red. Pair color with:
+The design is checked in the browser, not by eye alone. Run `node docs/design/aeon-comparison/gaps-tools/audit.mjs` against a dev server to measure WCAG contrast per text node, DNA geometry (margin, promo width, radius, grid, circle size, type ratio), 320px text floors and the 1440px phone frame. Unit tests cover the money and date formatters (`tests/unit/format.test.ts`).
 
-- icon
-- message
-- clear explanation
+## 17. Responsive behaviour
 
-## 14. Financial Data Visualization
+- Phones: full width, single column.
+- 700px and wider: the app renders inside a centred 480px phone frame on a grey page, and the dock is centred with it. This frame rule must come **after** the base shell and dock rules in `styles.css`, or the cascade undoes it.
+- The marketing site (`/`) has its own layout and does not use the phone frame.
 
-Charts should remain approachable.
+## 18. Cascade rules for contributors
 
-Preferred:
+- Element defaults (`button`, `p`, `strong`, headings, inputs, `img`) live in `@layer base`, and `.ui-card` lives in `@layer components`, so Tailwind utilities can override them. Unlayered element rules previously beat every utility and caused invisible text.
+- A bare `<button>` is neutral (transparent, no padding). Use `<Button>` or a component class for a filled button.
+- Colour text with `--primary-text`, fill with `--primary`.
 
-- rounded bars
-- simple lines
-- pastel fills
-- pink as primary series
-- dark navy/black for comparison
-- green for positive financial movement
+## 19. Do and don't
 
-Avoid:
+**Do** keep backgrounds on the canvas, keep cards flat and white, give money the strongest hierarchy, keep one filled pill in the dock, and test contrast on the real surface.
 
-- excessive grid lines
-- 3D charts
-- rainbow palettes
-- dense legends
-- tiny labels
+**Don't** add pagination dots without a carousel, fade locked or disabled content until it can't be read, put white text on a pale accent tint, use green or red decoratively, use the raw Aqua/Amber/Coral hue as text, add toolbar icons to detail screens, or copy another bank's names, marks or promotions.
 
-The chart should answer a question, not merely display data.
+## 20. Implementation tokens
 
-## 15. Promotional Design
-
-AEON Bank frequently combines product UI with colorful marketing compositions.
-
-A promotional hero can use:
-
-```text
-large statement
-+
-short supporting sentence
-+
-primary CTA
-+
-phone/product visual
-+
-pink/pastel environment
-```
-
-Marketing layouts can be more expressive than core banking screens.
-
-Use:
-
-- oversized typography
-- illustrated backgrounds
-- floating cards
-- product mockups
-- soft gradients
-- playful decorative elements
-
-But preserve the banking product's clean hierarchy.
-
-## 16. Web Interface
-
-The public AEON Bank website uses a very light visual foundation with strong pink branding, large section statements, product-focused hero areas, illustrations and clear CTAs.
-
-Typical content hierarchy:
-
-```text
-Announcement / promotional hero
-↓
-Major product proposition
-↓
-Product feature
-↓
-Trust / regulatory information
-↓
-Security
-↓
-Feature overview
-↓
-AI / Neko
-↓
-App download
-↓
-Support
-```
-
-Section headings should be visually distinct and short.
-
-The website uses large whitespace to separate conceptual groups.
-
-## 17. Responsive Behavior
-
-### Mobile
-
-Priority:
-
-1. account information
-2. primary actions
-3. important alerts
-4. recent activity
-5. secondary features
-
-Use one-column layouts unless a grid clearly improves scanning.
-
-### Tablet
-
-Allow:
-
-- 2-column feature layouts
-- larger cards
-- wider content areas
-
-### Desktop
-
-Use:
-
-- constrained content width
-- large visual areas
-- multi-column product sections
-- generous whitespace
-
-Do not simply stretch the mobile UI across a desktop screen.
-
-## 18. Accessibility
-
-Minimum targets:
-
-- WCAG AA contrast
-- 44px minimum touch target
-- visible focus states
-- screen-reader labels for icons
-- text alternatives for meaningful illustrations
-- reduced-motion support
-
-Respect:
-
-```css
-@media (prefers-reduced-motion: reduce) {
-  animation-duration: 0.01ms;
-  transition-duration: 0.01ms;
-}
-```
-
-Never communicate a financial state using color alone.
-
-## 19. Voice & Microcopy
-
-Voice should be:
-
-- friendly
-- direct
-- reassuring
-- concise
-- Malaysian
-- occasionally playful
-
-Avoid:
-
-> Your financial transaction has been successfully executed.
-
-Prefer:
-
-> Transfer successful
-
-Avoid:
-
-> Authentication failed due to invalid credentials.
-
-Prefer:
-
-> We couldn't verify you. Try again.
-
-Marketing language can be more playful:
-
-> Banking just got better.
-
-The interface can use light personality, but financial instructions must remain unambiguous.
-
-## 20. Do
-
-- Use AEON pink as the strongest interactive accent.
-- Keep backgrounds predominantly white or near-white.
-- Use rounded cards and controls.
-- Make balances and monetary values visually dominant.
-- Use playful illustrations around financial concepts.
-- Use Neko selectively for guidance and personality.
-- Give savings goals distinct visual identities.
-- Use whitespace to create hierarchy.
-- Keep actions obvious.
-- Animate state changes rather than decorating every interaction.
-- Keep financial information serious and legible.
-- Support English and Bahasa Melayu without changing the visual hierarchy.
-
-## 21. Don't
-
-- Don't make every component pink.
-- Don't use heavy glassmorphism.
-- Don't use giant drop shadows everywhere.
-- Don't turn the product into a generic corporate banking dashboard.
-- Don't use dark navy as the dominant background.
-- Don't use sharp rectangular cards everywhere.
-- Don't overuse gradients.
-- Don't use excessive bounce or elastic animation for financial actions.
-- Don't hide important financial information behind decorative UI.
-- Don't make Neko compete with balances, amounts or primary actions.
-- Don't use low-contrast text for critical financial information.
-- Don't rely on color alone for success/error.
-- Don't add decorative motion to security-critical confirmation steps.
-
-## 22. Implementation Tokens
+The source of truth is `:root` in `src/styles.css`. Key values:
 
 ```css
 :root {
-  --aeon-pink: #B60081;
-  --primary: #EC008C;
-  --primary-hover: #D9007F;
-  --primary-soft: #FCE4F3;
-  --primary-pale: #FFF4FA;
+  --brand-cobalt: #3563E9;
+  --brand-cobalt-deep: #2448B8;
+  --brand-cobalt-light: #DDEAFF;
+  --brand-aqua: #27C7B8;
+  --brand-aqua-light: #DDF8F4;
+  --brand-amber: #FFC857;
+  --brand-amber-deep: #A36808;
+  --brand-amber-light: #FFF3D6;
+  --brand-coral: #FF785A;
+  --brand-coral-light: #FFF0EC;
 
-  --ink: #111111;
-  --text: #252525;
-  --text-secondary: #5F5F5F;
-  --text-muted: #8A8A8A;
+  --primary: var(--brand-cobalt);
+  --primary-hover: var(--brand-cobalt-deep);
+  --primary-active: #1D3A96;
+  --primary-text: var(--brand-cobalt-deep);
+  --primary-soft: var(--brand-cobalt-light);
 
+  --secondary: var(--brand-aqua);
+  --secondary-text: #0D8478;
+  --accent-amber-text: #A6650A;
+  --accent-coral-text: #C94420;
+
+  --canvas: #F6F9FF;
   --surface: #FFFFFF;
-  --surface-soft: #FAFAFA;
-  --surface-pink: #FFF7FB;
-  --border: #E9E9E9;
+  --ink: #17233C;
+  --text-primary: #29344A;
+  --text-secondary: #586475;
+  --text-muted: #657282;
+  --border: #E6EAF2;
 
-  --success: #17A673;
-  --success-soft: #E7F7F1;
-  --warning: #F5A623;
-  --warning-soft: #FFF4DC;
-  --error: #D92D20;
-  --error-soft: #FDECEC;
+  --success: #20A779;
+  --success-text: #187D5A;
+  --error: #E5484D;
+  --error-strong: #C23D41;
+  --error-strong-hover: #A33236;
+  --error-text: var(--error-strong);
+  /* Flat --error only for icons, borders and dots; text uses --error-text; white text only on --error-strong. */
 
-  --navy-illustration: #161A50;
-  --lavender: #C9C4F3;
-  --peach: #FFC27D;
-  --pastel-pink: #F4B3CF;
-  --pastel-purple: #C7C2EF;
-
-  --radius-xs: 8px;
-  --radius-sm: 12px;
   --radius-md: 16px;
-  --radius-lg: 20px;
-  --radius-xl: 24px;
-  --radius-pill: 999px;
-
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
-  --space-16: 64px;
-
-  --motion-fast: 140ms;
-  --motion-standard: 220ms;
-  --motion-emphasis: 320ms;
-  --motion-large: 500ms;
-
-  --ease-standard: cubic-bezier(.2,.8,.2,1);
+  --page-pad: clamp(20px, 6.4vw, 28px);
+  --font-sans: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --focus-ring: 0 0 0 3px rgba(53, 99, 233, 0.45);
 }
 ```
 
-## 23. Design Signature
+## 21. Evidence and confidence
 
-If only five rules are remembered, use these:
+- **Measured from the reference screenshots (high confidence):** canvas colour and pixel distribution, side inset, panel widths, corner radius, grid counts, icon-circle size, dock proportions, type-size ratios. See `dna.json` and `analysis.md`.
+- **Measured in this app:** every contrast ratio quoted here, via the audit in section 16.
+- **Inferred or chosen:** typeface (Outfit), motion timings, category colours, the Save centre action.
+- **Unknown from screenshots:** the reference typeface, motion, pressed and error states, and exact logical point sizes.
 
-1. **White space + vivid AEON pink**
-2. **Rounded, friendly geometry**
-3. **Financial information gets serious hierarchy**
-4. **Illustration makes banking human**
-5. **Motion confirms actions and adds personality, never confusion**
+## 22. Mobile Implementation Requirements
 
-The resulting interface should feel like:
-
-> **A friendly digital bank that happens to be extremely competent, not a serious bank trying to look cute.**
-
-## 24. Evidence & Confidence
-
-### High confidence
-
-- AEON Bank Malaysia uses a strong pink/magenta identity.
-- The mobile app uses white/light surfaces, rounded UI, pink interaction accents and illustrated promotional content.
-- Savings Pots use colorful illustrated goal cards.
-- Neko is used as an AI financial companion.
-- The app emphasizes savings, rewards, security, budgeting and financial insights.
-- The public app was refreshed in late August / early September 2026.
-- AEON Bank's public website uses large section hierarchy, product-led layouts and strong pink visual branding.
-
-### Medium confidence
-
-- Exact radius families.
-- Exact spacing scale.
-- Typography scale.
-- Shadow values.
-- Component dimensions.
-- Motion durations.
-
-### Low confidence / must be validated
-
-- Exact production font family.
-- Exact animation curves and timings.
-- Exact internal color tokens.
-- Private component variants.
-- Internal Figma tokens.
-- Exact responsive breakpoints.
-- Exact accessibility implementation details.
-
-This document intentionally separates observed design behavior from reconstructed implementation values so that it can be used as a practical design system without pretending that AEON Bank's private source design specifications are publicly available.
-
-## 25. Mobile Implementation Requirements
-
-### 25.1 Breakpoint Strategy
+### 22.1 Breakpoint Strategy
 - Mobile-first base styling (`< 768px`) defaults to a single-column layout.
 - Tablet breakpoint is `md: 768px` (two-column layouts, expanded cards).
 - Desktop breakpoint is `lg: 1024px` (constrained maximum width, intentional desktop layout, never stretched mobile).
 
-### 25.2 Safe Area Insets
+### 22.2 Safe Area Insets
 - Every full-bleed top or bottom surface (including landing navigation, public headers, sticky top bars, fixed bottom navigation, bottom sheets, and full-screen dialogs) must include CSS safe-area padding:
   - Top: `padding-top: max(var(--header-pad, 16px), env(safe-area-inset-top))`
   - Bottom: `padding-bottom: max(var(--nav-pad, 16px), env(safe-area-inset-bottom))`
   - Left/Right: `env(safe-area-inset-left)` and `env(safe-area-inset-right)` where content bleeds to the screen edges.
 
-### 25.3 Virtual Keyboard & Viewport Height
+### 22.3 Virtual Keyboard & Viewport Height
 - Use dynamic viewport units (`dvh`) rather than `vh` for full-height modals, sheets, and overlay views to avoid layout shifts when the virtual keyboard appears.
 - Ensure active inputs in forms and bottom sheets remain scrolled into view above the virtual keyboard.
 - Modals and sheets must enforce `max-height: calc(100dvh - 32px)` or `max-height: 90dvh` with internal overflow scrolling.
 
-### 25.4 16px Minimum Input Font Rule
+### 22.4 16px Minimum Input Font Rule
 - All editable text controls (`<input>`, `<select>`, `<textarea>`) on mobile viewports must use a font-size of at least 16px (1rem) to prevent automatic iOS Safari viewport zoom upon focus.
 - Minimum control height for form inputs must be 48px (recommended 48–56px).
 
-### 25.5 Target Size & Exceptions Policy
+### 22.5 Target Size & Exceptions Policy
 - All interactive controls (buttons, navigation tabs, icon triggers, form toggles) must meet a minimum hit area of 44×44 CSS pixels.
 - When an icon or visual element is smaller than 44px (e.g. 24px or 32px), extend the clickable target using padding, pseudo-elements (`::after`), or an enclosing container of at least 44×44px.
 - Exceptions: Inline text links within running paragraphs are exempt from the 44×44px bounding box, but must maintain adequate line spacing and distinct visual affordance.
-
