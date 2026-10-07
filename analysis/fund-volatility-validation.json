@@ -1,0 +1,12 @@
+{
+  "paths_per_row": 200000,
+  "rows": 48,
+  "baseline_1x_match": "PASS",
+  "reserve": 1.5,
+  "bounds": [
+    8.5,
+    11.5
+  ],
+  "drift_changed": false,
+  "production_fund_code_changed": false
+}
