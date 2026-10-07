@@ -1,0 +1,15 @@
+# Market call monitoring and degraded presentation
+
+Implemented without schema changes. The existing `market_api_calls` records outbound provider attempts, including failures. Quote and daily-series requests share the existing application budgets: six attempts in a rolling 60 seconds and 700 in a UTC day. Structured telemetry records counts, limits and monitoring availability, never credentials. The catalogue displays these counts. These are application attempt counters, not a claim about the actual provider subscription or calls made outside this app.
+
+Quota denial keeps an existing quote and marks it stale; no quote remains unavailable. Both HTTP 429 and HTTP-200 error bodies with code 429 enter provider-quota degraded mode. Broken monitoring pauses provider refreshes requiring a new call and preserves stale cache fallback. Fresh 15-minute cached quotes remain usable. No entry-price fallback is introduced. Existing missing-quote financial guards remain unchanged.
+
+During a closed US core session the catalogue/detail default is “Market closed, showing last close” with the time that close was known. The display uses the cached provider's previous close when its last quote was intraday; a quote fetched outside a core session with the provider marking it closed can supply its closing value. Exceptional intraday closure cannot turn an intraday price into a last close. If no known close exists, the UI explicitly says last close unavailable and labels a saved quote, or says data unavailable. A known historical close can be stale and is never claimed to be tonight's newly completed close. New closing prices cannot be fetched while closed under the user's no-refresh rule.
+
+The closing display is separate from the saved trading quote used by the existing opening RPC. Confirmation names that saved trading quote. Position valuations and settlement rules have not been changed. US session calculation uses America/New_York, including DST, calendar closures and early closes; this correctly places sessions across Malaysian evenings/early mornings. Catalogue queries spend zero provider calls; refresh remains restricted to visible rows and a 15-minute cache.
+
+Verified: quota minute/day thresholds, both 429 forms, count-query exceptions, cache and absent-data behavior, MYT open/closed examples, closure/DST/holiday handling, 27-instrument search and nine existing helper tests. Frontend type checking passes. Tests use mocked provider/database transport against actual helpers; live quota and browser presentation are blocked by no runtime access.
+
+Known limit: the existing count-then-record budget guard is observational and can race across simultaneous requests. It does not promise exact concurrent credit enforcement. A separate atomic budget change would be needed for that promise.
+
+Provider behavior source: [Twelve Data credit documentation](https://support.twelvedata.com/en/articles/5615854-credits), checked 2026-10-08. A 429 indicates exhausted provider credits. Its documented subscription reset rules must not be confused with this app's conservative rolling-minute and UTC-day budgets.
