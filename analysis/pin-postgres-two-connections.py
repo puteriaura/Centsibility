@@ -1,10 +1,10 @@
-"""Real local Supabase Postgres only. Requires psycopg and LOCAL_SUPABASE_DB_URL."""
-import concurrent.futures, json, os, time, uuid
-from urllib.parse import urlparse
-url=os.environ.get('LOCAL_SUPABASE_DB_URL','')
-target=urlparse(url)
-if target.scheme not in ['postgres','postgresql'] or target.hostname not in ['localhost','127.0.0.1','::1']:
-    raise SystemExit('Set LOCAL_SUPABASE_DB_URL to local Supabase Postgres. No remote or PGlite fallback.')
+"""Real local Supabase Postgres only. Requires psycopg and LOCAL_POSTGRES_TEST_URL."""
+import concurrent.futures, json, time, uuid
+from local_postgres_target import local_postgres_test_url
+try:
+    url=local_postgres_test_url()
+except ValueError as error:
+    raise SystemExit(str(error)) from None
 import psycopg
 parent,kid=str(uuid.uuid4()),str(uuid.uuid4())
 hash_value='synthetic-concurrency-hash'

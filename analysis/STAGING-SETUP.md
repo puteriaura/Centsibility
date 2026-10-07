@@ -13,7 +13,7 @@ Environment variable names only:
 | Staging Edge Function, supplied by Supabase | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Staging server database access |
 | Staging frontend build | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Point only the staging build at staging |
 | Staging UI inspection | `STAGING_APP_URL` | Identify the deployed staging frontend |
-| Local real Postgres test | `LOCAL_SUPABASE_DB_URL` | Local Supabase Postgres; loopback hosts only |
+| Local real Postgres test | `LOCAL_POSTGRES_TEST_URL` | Local Supabase Postgres; loopback hosts only |
 | Optional visual runner | `LOCAL_DEV_URL` | Local Vite address; defaults to port 5175 |
 
 `DEEPSEEK_ALLOW_PRO`, `PENNY_DAILY_LIMIT`, `PENNY_MAX_TOKENS` are optional server settings. The current request builder defaults to `deepseek-flash`; there is no server `DEEPSEEK_MODEL` setting in the current child handler. The previous commentary naming that setting was incorrect.
@@ -33,7 +33,7 @@ The seed and teardown guards reject the repo-configured project, require the exp
 
 All 28 existing jailbreak inputs are currently stopped before the model by the app input guard. The runner separately probes the live model with the actual server prompt and output guard using synthetic context. This is an isolated test harness; it does not weaken the staging endpoint. A provider response is recorded as executed and requiring per-case review, rather than automatically declaring a jailbreak pass from a regex alone. No live calls have been made.
 
-For the PIN test, local Supabase/Docker, a migrated local database and Python `psycopg` are needed. Run `python analysis/pin-postgres-two-connections.py`. It uses two distinct real Postgres backend connections, observes lock contention, checks two stored failures, refreshes a previously read status and verifies lock enforcement. It never imports PGlite. Browser polling remains a separate verification step.
+For the PIN test, real local Postgres with Supabase/auth setup, committed migrations and Python `psycopg` are needed. Docker is optional if that setup exists without it. `LOCAL_POSTGRES_TEST_URL` is the only accepted target variable; remote hosts, known pooler ports and connection-routing query overrides are rejected before connecting. This guard does not prove that a database is disposable or that an arbitrary port is not a pooler; runtime verification and user confirmation are still required. Run `python analysis/pin-postgres-two-connections.py`. It uses two distinct real Postgres backend connections, observes lock contention, checks two stored failures, refreshes a previously read status and verifies lock enforcement. It never imports PGlite. Browser polling remains a separate verification step.
 
 ## Child chat data flow and retention
 
