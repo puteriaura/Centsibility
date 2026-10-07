@@ -1,0 +1,17 @@
+{
+  "date": "2026-10-08",
+  "paths_per_combination": 200000,
+  "principal_rm": 10.0,
+  "seed_scheme": "md5(phase0-path-i), i=0..199999; same seeds across tiers and frequencies",
+  "engine_uniform": "first 32 bits of md5(seed + colon + tick) / 2^32",
+  "sql_reference_checks": 42,
+  "limitations": [
+    "NumPy float64 valuation checked against SQL numeric at 42 reference ticks; not an exact money implementation.",
+    "Results describe new unprotected funds. Legacy protected funds use different stored rates and floors.",
+    "Current options expose quarterly only. The 36 combinations requested in the prompt are not the current product.",
+    "Quarterly actual settlement returns principal after 1-4 days because settlement omits the quarter interval.",
+    "Parent exposure columns describe unfunded app credits if balances are redeemed at face value; no parent debit or reserve exists.",
+    "These are baseline results, not a proposed financial model; no speed-independence claim is made."
+  ],
+  "source_sha256": "e23f99161c8a430b65d292089fabbe222988729711a7deec678b8208dca130c3"
+}

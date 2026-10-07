@@ -1,0 +1,44 @@
+[
+  {
+    "file": "public\\recap\\story-1.webp",
+    "width": 720,
+    "height": 1280,
+    "bytes": 36562,
+    "sha256": "46cc5595ac3c67a99d14e23ed490f2838b427c6dd485cd989a22a1677b8b4aeb"
+  },
+  {
+    "file": "public\\recap\\story-2.webp",
+    "width": 720,
+    "height": 1280,
+    "bytes": 60874,
+    "sha256": "d794485494bee9804b2bd5338c029fae0588ead48bfd551b408886dee411f3c1"
+  },
+  {
+    "file": "public\\recap\\story-3.webp",
+    "width": 720,
+    "height": 1280,
+    "bytes": 38678,
+    "sha256": "5fee0243f4a3bc1a41f40563c1be265c1445a68d88214fcf613f70af2a24a039"
+  },
+  {
+    "file": "public\\recap\\story-4.webp",
+    "width": 720,
+    "height": 1280,
+    "bytes": 68380,
+    "sha256": "57560bdd70b33a223715a10b03b259f3594ae123ed772bdc55436be3dd571800"
+  },
+  {
+    "file": "public\\recap\\story-5.webp",
+    "width": 720,
+    "height": 1280,
+    "bytes": 32900,
+    "sha256": "6b5362e542cbfc4b8c470ce011f5f55f2003325dd395fbf0adb6b6e00936e3e8"
+  },
+  {
+    "file": "public\\recap\\story-6.webp",
+    "width": 720,
+    "height": 1280,
+    "bytes": 45868,
+    "sha256": "b55efefd4bb2f858bc8c7b29b7b3c9d9c510e99eedd3c68582826a5b78d2876d"
+  }
+]

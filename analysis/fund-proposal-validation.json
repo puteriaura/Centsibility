@@ -1,0 +1,89 @@
+{
+  "paths_per_combination": 200000,
+  "combinations": 36,
+  "percentile_tolerance_rm_per_rm10": 0.05,
+  "comparisons": [
+    {
+      "tier": "low",
+      "weeks": 2,
+      "max_percentile_difference_rm": 0.009999999999999787,
+      "pass_tolerance": true
+    },
+    {
+      "tier": "low",
+      "weeks": 4,
+      "max_percentile_difference_rm": 0.009999999999999787,
+      "pass_tolerance": true
+    },
+    {
+      "tier": "low",
+      "weeks": 8,
+      "max_percentile_difference_rm": 0.019999999999999574,
+      "pass_tolerance": true
+    },
+    {
+      "tier": "low",
+      "weeks": 13,
+      "max_percentile_difference_rm": 0.010000000000001563,
+      "pass_tolerance": true
+    },
+    {
+      "tier": "medium",
+      "weeks": 2,
+      "max_percentile_difference_rm": 0.010000000000001563,
+      "pass_tolerance": true
+    },
+    {
+      "tier": "medium",
+      "weeks": 4,
+      "max_percentile_difference_rm": 0.009999999999999787,
+      "pass_tolerance": true
+    },
+    {
+      "tier": "medium",
+      "weeks": 8,
+      "max_percentile_difference_rm": 0.02999999999999936,
+      "pass_tolerance": true
+    },
+    {
+      "tier": "medium",
+      "weeks": 13,
+      "max_percentile_difference_rm": 0.03999999999999915,
+      "pass_tolerance": true
+    },
+    {
+      "tier": "high",
+      "weeks": 2,
+      "max_percentile_difference_rm": 0.019999999999999574,
+      "pass_tolerance": true
+    },
+    {
+      "tier": "high",
+      "weeks": 4,
+      "max_percentile_difference_rm": 0.030000000000001137,
+      "pass_tolerance": true
+    },
+    {
+      "tier": "high",
+      "weeks": 8,
+      "max_percentile_difference_rm": 0.010000000000000675,
+      "pass_tolerance": true
+    },
+    {
+      "tier": "high",
+      "weeks": 13,
+      "max_percentile_difference_rm": 0.010000000000000675,
+      "pass_tolerance": true
+    }
+  ],
+  "money_rounding": "Analysis: floor(positive RM * 100 + 0.5), then integer-sen clamp. Production design still requires Decimal/fixed-point implementation and exact rounding tests.",
+  "limitations": [
+    "Monte Carlo checks a proposed mathematical law, not an implemented production engine.",
+    "NumPy float64 is used only for analysis. Monetary conservation is a proposed ledger invariant, not an existing feature.",
+    "Minute demo is a distribution comparison, not a recommendation to ship real-money minute updates.",
+    "Only 12 of the requested 36 align with accepted current RPC durations; remaining before cells are unsupported.",
+    "13 weeks is 91 days, approximately three months, not exactly three calendar months."
+  ],
+  "law": "P * exp(-sigma_week^2 * weeks / 2 + sigma_week * sqrt(weeks) * Z), Z ~ Normal(0,1); round to sen and clamp to [0.6P,1.5P]",
+  "approved_for_production": false
+}

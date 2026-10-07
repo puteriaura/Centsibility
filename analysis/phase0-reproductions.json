@@ -1,0 +1,112 @@
+[
+  {
+    "name": "Kid handler concurrent lost update reproduced",
+    "evidence": {
+      "calls": 2,
+      "storedFailures": 1,
+      "replies": [
+        "That PIN isn't right. 4 tries left.",
+        "That PIN isn't right. 4 tries left."
+      ],
+      "scope": "actual handler; controlled in-memory database adapter"
+    }
+  },
+  {
+    "name": "Previously returned display becomes stale",
+    "evidence": {
+      "sessionAOldDisplay": "That PIN isn't right. 4 tries left.",
+      "latestDisplay": "That PIN isn't right. 3 tries left.",
+      "storedFailures": 2
+    }
+  },
+  {
+    "name": "Expired kid lock does not reset failed counter",
+    "evidence": {
+      "storedFailures": 6,
+      "lockedAgain": true
+    }
+  },
+  {
+    "name": "Missing market quote silently becomes entry price",
+    "evidence": {
+      "currentPrice": 100,
+      "currentValue": 10,
+      "lastUpdated": null,
+      "isMarketOpen": false
+    }
+  },
+  {
+    "name": "Curated symbols reads cache without fetching quotes",
+    "evidence": {
+      "reads": [
+        "market_symbols",
+        "market_quotes"
+      ],
+      "price": null
+    }
+  },
+  {
+    "name": "Untrusted page detail reaches system message; sanitizer is cosmetic",
+    "evidence": {
+      "injectedDetailInSystem": true,
+      "adviceSurvivesSanitizer": true,
+      "scope": "request construction only; no model jailbreak claimed"
+    }
+  },
+  {
+    "name": "Actual latest SQL investment options",
+    "evidence": {
+      "tiers": {
+        "low": {
+          "name": "Low",
+          "label": "Low: moves up to 0.5% each update",
+          "max_rate": 0.005,
+          "min_rate": -0.005
+        },
+        "high": {
+          "name": "High",
+          "label": "High: up to 2%",
+          "max_rate": 0.02,
+          "min_rate": -0.02
+        },
+        "medium": {
+          "name": "Medium",
+          "label": "Medium: up to 1%",
+          "max_rate": 0.01,
+          "min_rate": -0.01
+        }
+      },
+      "frequencies": {
+        "quarter": {
+          "name": "Quarterly",
+          "lengths": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "max_open": 5,
+          "max_amount": 50,
+          "min_amount": 1,
+          "interval_seconds": 7776000
+        }
+      },
+      "max_open_funds": 5
+    }
+  },
+  {
+    "name": "Quarter fund settles after one day at principal",
+    "evidence": {
+      "status": "closed",
+      "payout": "10.00",
+      "duration": "1 day"
+    }
+  },
+  {
+    "name": "No parent or pool counterpart in settlement SQL",
+    "evidence": {
+      "evidence": "kid balance credit and INVEST_OUT/GAIN/LOSS rows only; source inspection",
+      "kidBalance": "100.00"
+    }
+  }
+]
