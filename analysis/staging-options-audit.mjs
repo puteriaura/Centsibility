@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import {stagingTarget,stagingFixture} from './staging-target.mjs';
+const {ref,url,admin}=stagingTarget(),fixture=stagingFixture(ref);
+if(!process.env.STAGING_SUPABASE_ANON_KEY)throw new Error('Missing STAGING_SUPABASE_ANON_KEY. No deployed options read attempted.');
+const {data,error}=await admin.rpc('investment_fund_options');
+if(error)throw new Error('Staging options RPC failed.');
+const response=await fetch(`${url}/functions/v1/kid-finance`,{method:'POST',headers:{'content-type':'application/json',apikey:process.env.STAGING_SUPABASE_ANON_KEY,Authorization:`Bearer ${process.env.STAGING_SUPABASE_ANON_KEY}`},body:JSON.stringify({action:'invest-options',code:fixture.sessionToken})});
+if(!response.ok)throw new Error(`Staging child endpoint options read failed (${response.status}).`);
+const endpoint=await response.json();
+fs.writeFileSync('analysis/staging-options-results.json',JSON.stringify({project:ref,database_options:data,child_endpoint_options:endpoint,scope:'Read-only staging backend options. Frontend build identity still requires STAGING_APP_URL inspection.'},null,2));
+console.log('Saved staging database and child endpoint options. No production target was used.');

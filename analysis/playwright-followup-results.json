@@ -1,0 +1,142 @@
+{
+  "scope": "Sandboxed Playwright, synthetic development bypass only",
+  "screens": [
+    {
+      "screen": "Home",
+      "viewport": "360",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid"
+    },
+    {
+      "screen": "Market",
+      "viewport": "360",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid/invest"
+    },
+    {
+      "screen": "Card",
+      "viewport": "360",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid/card"
+    },
+    {
+      "screen": "Recap",
+      "viewport": "360",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid/insights"
+    },
+    {
+      "screen": "Chat",
+      "viewport": "360",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid/chat"
+    },
+    {
+      "screen": "Home",
+      "viewport": "390",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid"
+    },
+    {
+      "screen": "Market",
+      "viewport": "390",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid/invest"
+    },
+    {
+      "screen": "Card",
+      "viewport": "390",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid/card"
+    },
+    {
+      "screen": "Recap",
+      "viewport": "390",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid/insights"
+    },
+    {
+      "screen": "Chat",
+      "viewport": "390",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid/chat"
+    },
+    {
+      "screen": "Home",
+      "viewport": "desktop",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid"
+    },
+    {
+      "screen": "Market",
+      "viewport": "desktop",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid/invest"
+    },
+    {
+      "screen": "Card",
+      "viewport": "desktop",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid/card"
+    },
+    {
+      "screen": "Recap",
+      "viewport": "desktop",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid/insights"
+    },
+    {
+      "screen": "Chat",
+      "viewport": "desktop",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS",
+      "error": "page.goto: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:5175/kid/chat"
+    }
+  ],
+  "interactions": [
+    {
+      "viewport": "360",
+      "test": "recap tap, hold, previous",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS_OR_EARLIER_FAILURE"
+    },
+    {
+      "viewport": "360",
+      "test": "card reveal and 30-second timeout",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS_OR_EARLIER_FAILURE"
+    },
+    {
+      "viewport": "360",
+      "test": "chat grows, caps, shrinks",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS_OR_EARLIER_FAILURE"
+    },
+    {
+      "viewport": "390",
+      "test": "recap tap, hold, previous",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS_OR_EARLIER_FAILURE"
+    },
+    {
+      "viewport": "390",
+      "test": "card reveal and 30-second timeout",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS_OR_EARLIER_FAILURE"
+    },
+    {
+      "viewport": "390",
+      "test": "chat grows, caps, shrinks",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS_OR_EARLIER_FAILURE"
+    },
+    {
+      "viewport": "desktop",
+      "test": "recap tap, hold, previous",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS_OR_EARLIER_FAILURE"
+    },
+    {
+      "viewport": "desktop",
+      "test": "card reveal and 30-second timeout",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS_OR_EARLIER_FAILURE"
+    },
+    {
+      "viewport": "desktop",
+      "test": "chat grows, caps, shrinks",
+      "status": "BLOCKED_BY_NO_RUNTIME_ACCESS_OR_EARLIER_FAILURE"
+    }
+  ]
+}

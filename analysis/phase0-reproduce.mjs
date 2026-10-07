@@ -66,6 +66,11 @@ record('Untrusted page detail reaches system message; sanitizer is cosmetic', { 
 
 const db = await openDb();
 try {
+  // This script reproduces the historical audit. Restore only the original
+  // settlement function in this ephemeral test database after forward migrations.
+  const historicalSql = await fs.readFile('supabase/migrations/20261006100000_fund_ups_and_downs.sql', 'utf8');
+  const historicalGrant = 'grant execute on function public.kid_investments_settle(uuid) to service_role;';
+  await db.exec(historicalSql.slice(historicalSql.indexOf('create or replace function public.kid_investments_settle'), historicalSql.indexOf(historicalGrant) + historicalGrant.length));
   const options = (await db.query('select investment_fund_options() as data')).rows[0].data;
   record('Actual latest SQL investment options', options);
   const parent = await seedParent(db);
