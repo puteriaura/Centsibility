@@ -1,0 +1,66 @@
+{
+  "scope": "Actual Chat input in an offline Playwright fixture; minimal sizing CSS, not full app visual sign-off",
+  "providerCalls": 0,
+  "viewports": [
+    {
+      "width": 360,
+      "status": "PASS",
+      "heights": {
+        "empty": 71,
+        "expanded": 160,
+        "shrunk": 56
+      },
+      "checks": [
+        "grow",
+        "160px cap",
+        "scroll overflow",
+        "shrink",
+        "Shift+Enter newline",
+        "IME Enter ignored",
+        "duplicate-submit guard",
+        "busy disabled",
+        "clear after completion"
+      ]
+    },
+    {
+      "width": 390,
+      "status": "PASS",
+      "heights": {
+        "empty": 56,
+        "expanded": 160,
+        "shrunk": 56
+      },
+      "checks": [
+        "grow",
+        "160px cap",
+        "scroll overflow",
+        "shrink",
+        "Shift+Enter newline",
+        "IME Enter ignored",
+        "duplicate-submit guard",
+        "busy disabled",
+        "clear after completion"
+      ]
+    },
+    {
+      "width": 1440,
+      "status": "PASS",
+      "heights": {
+        "empty": 56,
+        "expanded": 160,
+        "shrunk": 56
+      },
+      "checks": [
+        "grow",
+        "160px cap",
+        "scroll overflow",
+        "shrink",
+        "Shift+Enter newline",
+        "IME Enter ignored",
+        "duplicate-submit guard",
+        "busy disabled",
+        "clear after completion"
+      ]
+    }
+  ]
+}
