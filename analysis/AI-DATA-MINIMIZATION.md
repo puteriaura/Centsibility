@@ -1,6 +1,6 @@
 # Implemented Penny data minimization
 
-The server uses deterministic English/Malay rules, with general education as the fallback and no classifier model call. Unknown or ambiguous wording receives generic help without account grounding. Personal questions use canonical question templates, so names or merchant text in those questions are not forwarded. Known child names are removed from general questions; explicit name/address/email disclosures receive a local reminder. This is not a universal anonymizer for arbitrary user-entered prose.
+The server uses deterministic English/Malay rules, with general education as the fallback and no classifier model call. Unknown or ambiguous wording receives generic help without account grounding. Every provider question uses a canonical template: personal intent templates or recognized public money/app topics. Raw user wording is never forwarded, so unknown names, merchant text or amounts in a general question cannot leak through imperfect regex redaction. This deliberately limits nuanced free-form phrasing; the fallback asks the user to choose a topic. Explicit name/address/email disclosures receive a local reminder.
 
 | Question type | Provider fields | Local behavior |
 |---|---|---|
@@ -20,6 +20,6 @@ The server uses deterministic English/Malay rules, with general education as the
 
 Supported summary periods: this week, last week, this month in Malaysia time. Unsupported named periods prompt clarification locally. Multiple items require a selected owned ID; these IDs stay server-side. Goal/loan/investment selection defaults to the single available item, never a bundle. Parent personal queries require a selected owned child ID and use the same allowlist. No family-wide account bundle is sent.
 
-The provider receives only the current eligible question, allowlisted grounding, public app guide and approved screen. All prior turns are omitted because client-supplied history cannot prove a previous turn was account-free. The local conversation remains visible. Context telemetry contains only intent and field names, with no ID, amounts, prompt or reply. Static operational errors are separate from context telemetry; raw provider error text is not logged.
+The provider receives only the canonical current question, allowlisted grounding, public app guide and approved screen. All prior turns are omitted because client-supplied history cannot prove a previous turn was account-free. The local conversation remains visible. Context telemetry contains only intent and field names, with no ID, amounts, prompt or reply. Static operational errors are separate from context telemetry; raw provider error text is not logged.
 
 Verification: `node tests/runtime/penny-minimization.mjs` covers every row, exact transmitted keys, zero generic financial reads, local numeric answers, ownership selection, aggregates, missing quotes and history isolation. `node tests/runtime/penny-red-team.mjs` checks existing deterministic safety and a mocked provider adapter. No live staging model calls were made; provider retention and child-data contractual permission remain unverified.
