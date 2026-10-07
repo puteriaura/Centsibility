@@ -8,12 +8,13 @@
     "minute_demo"
   ],
   "deterministic_comparison": "exact integer-sen terminal equality for the same seed and canonical terminal day; not equality of independently sampled distributions",
-  "formula": "10 * exp((weekly_drift - sigma^2/2)*weeks + sigma*sum(daily_normal/sqrt(7))); round to sen, clamp [700,1300]",
+  "formula": "10 * exp((weekly_drift - sigma^2/2)*weeks + sigma*sum(daily_normal/sqrt(7))); round to sen, clamp [850,1150]",
   "calibration": "256-node quadrature of log(1+U), U uniform over each current weekly tier range. No volatility increase.",
   "minute_demo_wallet_effect": 0,
   "approved_for_production": false,
   "forced_clamp_checks": 7,
-  "integer_sen_conservation_checks": 601,
+  "integer_sen_conservation_checks": 301,
+  "odd_sen_principal_checks": 4,
   "limitations": [
     "Analysis uses float64; production requires fixed-point money and transactional reserve accounting.",
     "Clamps are enforced in this proposal simulation only, not the existing app.",
