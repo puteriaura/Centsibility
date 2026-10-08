@@ -1,5 +1,7 @@
 # Wrap-up release candidate — 8 October 2026
 
+**Latest status:** the approved backend release completed on 9 October; see `RELEASE-20261009.md`. PIN/quarter/catalogue migrations shipped, Fund engine excluded, kid-finance v13 and parent-finance v9 active. Existing money rows and four Fund valuation paths are unchanged; catalogue has 27 entries including NVDA. Normal-login HTTP catalogue/quote verification and frontend release are still pending. No Git push occurred.
+
 ## Update — 9 October 2026
 
 The native production backup was successfully restored into real loopback PostgreSQL 17.11. The selected three-migration upgrade preserved all four active weekly Fund rows and their sampled value paths, preserved 22 other public tables, and expanded the catalogue to 27. The actual catalogue helper verified NVDA and screening metadata. The Fund engine migration remains excluded. Two simultaneous PostgreSQL connections reproduced lock waiting and verified atomic PIN attempts, lockout and an already-open session's next status read. These database checks are CONFIRMED; browser polling, Supabase HTTP runtime and live provider behavior are still unverified.

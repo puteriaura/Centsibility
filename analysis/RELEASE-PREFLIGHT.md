@@ -1,5 +1,7 @@
 # Approved release: preflight outcome
 
+**Latest outcome:** see `RELEASE-20261009.md`. The approved three migrations and both updated functions are now deployed. All 22 non-catalogue public tables and the four Fund valuation paths are unchanged. Catalogue is 27 with NVDA. Authenticated catalogue/quote and frontend release remain pending normal-login verification. The initial project-list visibility result in this round misread a wrapped response; successful direct linking superseded it.
+
 ## Current status — 9 October 2026, 01:03 Malaysia
 
 This section supersedes the historical attempts below. The owner approved the prepared backend-first release. No production migration, function deployment, maintenance endpoint, Git push or Vercel release has run.
