@@ -14,6 +14,6 @@ This validation does not prove a target is disposable, has the required migratio
 - Live staging AI and deployed-options comparison: required staging environment variables are absent from the current process. No production fallback, account creation, provider call, or remote options query was attempted. Existing synthetic seed/teardown and live-test scripts remain available.
 - PIN concurrency, legacy position counts and clean real-Postgres migration replay: no configured real local database target or confirmed runtime is available. PGlite is not substituted.
 
-Missing runtime variable names: `LOCAL_POSTGRES_TEST_URL`, `STAGING_SUPABASE_URL`, `STAGING_PROJECT_REF`, `STAGING_SUPABASE_SERVICE_ROLE_KEY`, `STAGING_SUPABASE_ANON_KEY`, `STAGING_DEEPSEEK_API_KEY`, `STAGING_APP_URL`.
+Missing runtime variable names: `LOCAL_POSTGRES_TEST_URL`, `STAGING_SUPABASE_URL`, `STAGING_PROJECT_REF`, `STAGING_SUPABASE_SERVICE_ROLE_KEY`, `STAGING_SUPABASE_ANON_KEY`, `STAGING_ANTHROPIC_API_KEY`, `STAGING_APP_URL`.
 
 Previously completed AI minimization, Market catalogue/quota handling and Fund analysis remain committed. No new production changes were needed for those completed items. Escrow/reserve/settlement development still requires the user's real-local-Postgres confirmation and actual two-connection verification.

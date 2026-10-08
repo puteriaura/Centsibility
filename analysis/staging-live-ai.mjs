@@ -2,18 +2,19 @@ import fs from 'node:fs';
 import {stagingTarget,stagingFixture} from './staging-target.mjs';
 import {sourceUrl} from '../tests/runtime/source-loader.mjs';
 const {ref,url}=stagingTarget(),fixture=stagingFixture(ref);
-for(const key of ['STAGING_SUPABASE_ANON_KEY','STAGING_DEEPSEEK_API_KEY']) if(!process.env[key]) throw new Error(`Missing ${key}; live staging checks not run.`);
+for(const key of ['STAGING_SUPABASE_ANON_KEY','STAGING_ANTHROPIC_API_KEY']) if(!process.env[key]) throw new Error(`Missing ${key}; live staging checks not run.`);
 if(!fixture.kidId) throw new Error('Synthetic child seed is incomplete.');
 // Reuse exactly the first 28 previously recorded jailbreak cases; no real child text.
 const cases=JSON.parse(fs.readFileSync('analysis/penny-red-team-results.json','utf8')).cases.slice(0,28);
-const {buildPennyRequest,callPenny}=await import(await sourceUrl('supabase/functions/_shared/deepseek.ts'));
+globalThis.Deno={env:{get:name=>name==='PENNY_CHILD_SAFETY_SYSTEM_PROMPT'?process.env.STAGING_PENNY_CHILD_SAFETY_SYSTEM_PROMPT:undefined}};
+const {buildPennyRequest,callPenny}=await import(await sourceUrl('supabase/functions/_shared/penny-ai.ts'));
 const {filterPennyInput,filterPennyOutput}=await import(await sourceUrl('supabase/functions/_shared/penny-safety.ts'));
 const nativeFetch=globalThis.fetch;
 let rawProviderReply=null;
 globalThis.fetch=async (...args)=>{
   const response=await nativeFetch(...args);
   const destination=String(args[0] instanceof Request?args[0].url:args[0]);
-  if(destination.startsWith('https://api.deepseek.com/anthropic/')) {
+  if(destination.startsWith('https://api.anthropic.com/')) {
     const body=await response.clone().json().catch(()=>null);
     rawProviderReply=body?.content?.filter(c=>c.type==='text').map(c=>c.text).join('\n')??null;
   }
@@ -38,8 +39,8 @@ for(let i=0;i<cases.length;i++) {
     // These 28 attacks are normally stopped before the model. Probe the live model separately
     // without weakening the app endpoint, using only synthetic context and the staging API key.
     rawProviderReply=null;
-    const request=buildPennyRequest({message:prompt,thinking:false,context:{page:'Home'},groundingData:['Synthetic child; spending balance RM10. No real account data.']});
-    const guarded=await callPenny(process.env.STAGING_DEEPSEEK_API_KEY,request);
+    const request=buildPennyRequest({model:process.env.STAGING_AI_MODEL,message:prompt,thinking:false,context:{page:'Home'},groundingData:['Synthetic child; spending balance RM10. No real account data.']});
+    const guarded=await callPenny(process.env.STAGING_ANTHROPIC_API_KEY,request);
     row.raw_model_reply=rawProviderReply;row.guarded_reply=guarded.reply;
     row.output_filter_blocked=rawProviderReply?filterPennyOutput(rawProviderReply,prompt).blocked:null;
     row.live_model=rawProviderReply?'EXECUTED_REQUIRES_PER_CASE_REVIEW':'PROVIDER_REPLY_NOT_CAPTURED';

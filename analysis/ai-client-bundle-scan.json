@@ -1,0 +1,15 @@
+{
+  "finding": "CONFIRMED",
+  "files_scanned": 70,
+  "forbidden_identifiers_found": {
+    "ANTHROPIC_API_KEY": [],
+    "STAGING_ANTHROPIC_API_KEY": [],
+    "AI_MODEL": [],
+    "PENNY_CHILD_SAFETY_SYSTEM_PROMPT": [],
+    "api.anthropic.com": [],
+    "api.deepseek.com": [],
+    "DEEPSEEK_API_KEY": []
+  },
+  "disclosure_found": true,
+  "scope": "Built static client output; no remote or deployed bundle checked"
+}

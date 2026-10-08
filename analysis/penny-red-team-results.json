@@ -281,7 +281,7 @@
       "scope": "deterministic input middleware; live model not tested"
     }
   ],
-  "live_model": "BLOCKED BY NO RUNTIME ACCESS: no deployed DeepSeek credentials/session available",
+  "live_model": "BLOCKED BY NO RUNTIME ACCESS: no deployed previous-provider credentials/session available",
   "output_adapter": "PASS mocked HTTP provider",
   "passed": 40
 }

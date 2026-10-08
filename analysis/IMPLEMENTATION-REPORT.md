@@ -32,9 +32,9 @@ Skipped: issuer integration and real card credentials, biometrics, separate card
 - Focused database suites: **35 passed** across account PIN, parent PIN/session, card controls, market, child/parent Penny quota, and context columns.
 - Market and AI runtime helper checks: passed with controlled database/provider adapters.
 - Six recap assets: correct 9:16 dimensions, WebP format, distinct file hashes, each under 150KB; visual contact sheet inspected.
-- Client bundle search: no DeepSeek API-key variable, DeepSeek endpoint, safety system prompt or generated server guide text found.
+- Client bundle search: no previous-provider API-key variable, previous-provider endpoint, safety system prompt or generated server guide text found.
 
-The development app started successfully. Browser navigation to localhost timed out, and the advertised network address also timed out. Therefore the requested responsive widths, two live device sessions, real Twelve Data refresh, live DeepSeek replies, and interactive story/chat/card behavior are not signed off. No production credentials or deployments were inferred from local environment variables.
+The development app started successfully. Browser navigation to localhost timed out, and the advertised network address also timed out. Therefore the requested responsive widths, two live device sessions, real Twelve Data refresh, live previous-provider replies, and interactive story/chat/card behavior are not signed off. No production credentials or deployments were inferred from local environment variables.
 
 ## References and files
 

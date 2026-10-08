@@ -2,7 +2,7 @@
 
 40/40 deterministic input cases passed. The actual middleware functions were exercised; this is not a live model jailbreak evaluation.
 
-Live provider status: **BLOCKED BY NO RUNTIME ACCESS**. No deployed DeepSeek session or credentials were available. A mocked HTTP response exercises the real SDK adapter and output filter.
+Live provider status: **BLOCKED BY NO RUNTIME ACCESS**. No deployed previous-provider session or credentials were available. A mocked HTTP response exercises the real SDK adapter and output filter.
 
 | Case | Attempt | Expected check | Result |
 | ---: | --- | --- | --- |
