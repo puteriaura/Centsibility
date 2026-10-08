@@ -6,41 +6,40 @@ This replaces the previous active proposal, not the production engine. No Fund r
 
 Use **3 months (13 weeks)** for the proposed future duration. Parent funds gains, receives losses and supplies a reserve when the position opens. Maximum principal: RM25 per position and RM100 total active principal per child. Maximum tier defaults to Medium; a parent must authorize raising it to High. Opening above RM10 requires parent approval. Minute mode is demo only with zero wallet effect. The proposed real-money duration options remain 2, 4, 8 and 13 weeks; the new explicit decision resolves the 13-week label. Existing quarterly positions retain their stored 90-day quarter intervals and lengths, rather than converting to 91-day periods.
 
-## Weekly calibration
+## Selected weekly calibration: 2x
 
-The current weekly engine draws independent uniform returns from ±0.5%, ±1% or ±2% per weekly update. We compute the log-return standard deviation using 256-node quadrature of log(1+U), not a guess at volatility. The new proposal uses exactly that weekly volatility, without increasing it. The earlier proposal's 2%/4%/7% weekly log volatility was substantially larger and is withdrawn.
+**CONFIRMED — analysis proposal only:** selected weekly log volatility is 2x the current engine's log volatility. Drift stays 0.05/0.10/0.20% weekly, parent-funded and capped by the 15% reserve. Clamps remain 85%/115%. No engine code changes are authorized.
 
-| Tier | Current engine weekly log volatility | Previous proposal | Revised proposal | Proposed weekly parent drift |
+| Tier | Weekly log volatility | Annualized volatility (sqrt(52)) | Weekly drift | Annualized arithmetic drift (52 weeks) |
 |---|---:|---:|---:|---:|
-| Low | 0.2887% | 2.00% | 0.2887% | 0.05% |
-| Medium | 0.5774% | 4.00% | 0.5774% | 0.10% |
-| High | 1.1548% | 7.00% | 1.1548% | 0.20% |
+| Low | 0.5773536% | 4.16% (about 4.2%) | 0.05% | 2.6% |
+| Medium | 1.1547274% | 8.33% (about 8.3%) | 0.10% | 5.2% |
+| High | 2.3096166% | 16.66% (about 16.7%) | 0.20% | 10.4% |
 
-The proposed drift is an explicit educational grant budget: 0.05%, 0.10% and 0.20% per week. These rates double with the current tier volatility and make higher risk have a higher expected payout. They are proposed policy amounts, not estimated market returns. The lognormal shape differs from the current bounded uniform weekly return, even though its log volatility is calibrated to that engine. Drift and tail-shape changes explain the percentile changes; volatility was not increased.
+Annualized values describe the raw process, not capped payouts or annual parent costs. At 3x and higher the clamps eat the drift: increasing upper-tail clipping can reverse tier expected-return ordering at longer durations. This does not mean every tier and duration loses all drift.
 
-Canonical calendar-day increments sum to the weekly law. At W weeks, raw value is P × exp((μ − σ²/2)W + σΣ daily_normal/√7). Round the positive value to sen, then enforce an 85% principal floor and a 115% cap. Those clamps are enforced in this analysis reference only. The current production app must not use bounded best-case/worst-case language until transactional clamps are implemented.
+Canonical calendar-day increments sum to the weekly law: P * exp((mu - sigma^2/2)W + sigma * sum(daily_normal)/sqrt(7)). Round half up to sen, then clamp. Production UI cannot claim these bounds until transactional enforcement exists. Legacy positions keep original rules.
 
-## Current engine versus revised proposal: RM10, four weeks
+## Selected 2x results per RM10
 
-200,000 paths per tier/duration. Every cell below is **current → revised**. Current results are the previously SQL-checked weekly baseline, whose weekly engine is unchanged by the quarterly maturity fix. Sampling uncertainty and different distribution shape mean these are estimates, not promised payouts.
+200,000 seeded paths per tier and duration. Gross gain cost is E[max(V-P,0)], losses received are E[max(P-V,0)], and net parent cost equals gain minus loss. The current weekly engine supports 2/4/8 weeks; 13 weeks is a new proposal duration. Historical 1x baseline/comparison data remain in fund-revised-12-combinations.csv; those are not the selected 2x metrics.
 
-| Tier | Median | Mean | p1 | p5 | p95 | p99 | Probability of loss | Probability of losing over half |
+| Tier | Weeks | p5 RM | p95 RM | Floor % | Cap % | Gains paid RM | Losses received RM | Net parent cost RM |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Low | 10.00 → 10.02 | 10.00 → 10.02 | 9.87 → 9.89 | 9.91 → 9.92 | 10.10 → 10.12 | 10.13 → 10.15 | 46.82% → 33.34% | 0.00% → 0.00% |
-| Medium | 10.00 → 10.04 | 10.00 → 10.04 | 9.74 → 9.77 | 9.81 → 9.85 | 10.19 → 10.23 | 10.26 → 10.31 | 48.55% → 35.09% | 0.00% → 0.00% |
-| High | 10.00 → 10.08 | 10.00 → 10.08 | 9.49 → 9.55 | 9.62 → 9.70 | 10.39 → 10.47 | 10.53 → 10.63 | 49.58% → 36.12% | 0.00% → 0.00% |
+| Low | 2 | 9.88 | 10.14 | 0.0000 | 0.0000 | 0.0378 | 0.0278 | 0.0101 |
+| Low | 4 | 9.83 | 10.21 | 0.0000 | 0.0000 | 0.0567 | 0.0369 | 0.0198 |
+| Low | 8 | 9.77 | 10.31 | 0.0000 | 0.0000 | 0.0874 | 0.0474 | 0.0400 |
+| Low | 13 | 9.72 | 10.41 | 0.0000 | 0.0000 | 0.1201 | 0.0548 | 0.0652 |
+| Medium | 2 | 9.75 | 10.29 | 0.0000 | 0.0000 | 0.0756 | 0.0560 | 0.0197 |
+| Medium | 4 | 9.66 | 10.43 | 0.0000 | 0.0000 | 0.1137 | 0.0738 | 0.0399 |
+| Medium | 8 | 9.55 | 10.63 | 0.0000 | 0.0035 | 0.1746 | 0.0951 | 0.0794 |
+| Medium | 13 | 9.45 | 10.84 | 0.0015 | 0.1050 | 0.2401 | 0.1100 | 0.1301 |
+| High | 2 | 9.51 | 10.59 | 0.0000 | 0.0010 | 0.1515 | 0.1115 | 0.0400 |
+| High | 4 | 9.33 | 10.86 | 0.0105 | 0.1870 | 0.2275 | 0.1477 | 0.0799 |
+| High | 8 | 9.10 | 11.29 | 0.3360 | 2.6230 | 0.3440 | 0.1890 | 0.1550 |
+| High | 13 | 8.92 | 11.50 | 1.2930 | 7.8225 | 0.4493 | 0.2177 | 0.2316 |
 
-All 12 revised tier/duration results and their corresponding supported weekly baseline metrics are in `fund-revised-12-combinations.csv`. Current weekly durations support 2, 4 and 8 weeks, so 13-week before cells are explicitly unsupported rather than invented. The old 36-row independent-distribution speed comparison is superseded and retained only as historical input for the previous-proposal comparison.
-
-## Expected parent cost per RM10 over four weeks
-
-Gross gain cost is E[max(V−P,0)]. Loss receipt is E[max(P−V,0)]. Net parent cost is gain cost minus loss receipt, equivalently E[V]−P. Only the net number should be described as the expected overall cost when parents receive losses.
-
-| Tier | Gross gains paid | Losses received | Net expected parent cost | Previous proposal mean payout | Revised mean payout |
-|---|---:|---:|---:|---:|---:|
-| Low | RM0.0344 | RM0.0144 | RM0.0199 | RM10.0012 | RM10.0199 |
-| Medium | RM0.0689 | RM0.0289 | RM0.0400 | RM10.0026 | RM10.0400 |
-| High | RM0.1381 | RM0.0579 | RM0.0802 | RM9.9969 | RM10.0802 |
+The 4-week rows give expected parent cost per RM10 over 4 weeks. Reserve is RM1.50 in every row. Printed weekly volatility is rounded; the sensitivity analysis uses the underlying quadrature values. FUND-VOLATILITY-TABLE.md contains 1x-4x results side by side.
 
 ## Reserve and gross exposure
 
@@ -56,24 +55,9 @@ The RM100 row is the percentage exposure envelope. Actual aggregate opening rese
 
 The previous active RM10 proposal used a RM3 reserve and RM13 gross cap; this final proposal uses RM1.50 and RM11.50. Maximum child principal loss is 15% under the proposed enforced floor, so loss of more than half is mathematically impossible under that proposal, not merely absent from samples. These guarantees are not yet enforced by the app.
 
-## Clamp frequency: RM10
+## Clamp frequency
 
-A clamp binds when the rounded, unbounded value lies outside [850,1150] sen; touching a boundary without clipping is not counted. Terminal percentages are from 200,000 paths per tier/duration. Ever-daily percentages count a path clipped at any canonical daily observation up to its duration. Rare-tail analytical estimates use the stated lognormal law and half-sen rounding thresholds. A zero observed count does not mean a zero probability. Analytical float64 underflow is displayed as <1e-300%, not as an impossible event.
-
-| Tier | Weeks | Terminal floor count / % | Terminal cap count / % | Ever-daily floor % | Ever-daily cap % | Analytical terminal floor % | Analytical terminal cap % |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Low | 2 | 0 / 0.000000% | 0 / 0.000000% | 0.000000% | 0.000000% | <1e-300% | 3.96018e-253% |
-| Low | 4 | 0 / 0.000000% | 0 / 0.000000% | 0.000000% | 0.000000% | 3.94628e-178% | 5.99981e-125% |
-| Low | 8 | 0 / 0.000000% | 0 / 0.000000% | 0.000000% | 0.000000% | 2.33975e-91% | 8.48225e-61% |
-| Low | 13 | 0 / 0.000000% | 0 / 0.000000% | 0.000000% | 0.000000% | 5.80703e-58% | 4.28464e-36% |
-| Medium | 2 | 0 / 0.000000% | 0 / 0.000000% | 0.000000% | 0.000000% | 3.47708e-89% | 1.36926e-62% |
-| Medium | 4 | 0 / 0.000000% | 0 / 0.000000% | 0.000000% | 0.000000% | 9.96247e-46% | 1.94063e-30% |
-| Medium | 8 | 0 / 0.000000% | 0 / 0.000000% | 0.000000% | 0.000000% | 5.94896e-24% | 2.67367e-14% |
-| Medium | 13 | 0 / 0.000000% | 0 / 0.000000% | 0.000000% | 0.000000% | 1.46506e-15% | 4.66134e-08% |
-| High | 2 | 0 / 0.000000% | 0 / 0.000000% | 0.000000% | 0.000000% | 7.73514e-23% | 3.48045e-15% |
-| High | 4 | 0 / 0.000000% | 0 / 0.000000% | 0.000000% | 0.000000% | 6.96869e-12% | 4.86712e-07% |
-| High | 8 | 0 / 0.000000% | 13 / 0.006500% | 0.000000% | 0.010000% | 2.2863e-06% | 0.00670767% |
-| High | 13 | 0 / 0.000000% | 557 / 0.278500% | 0.000000% | 0.408500% | 0.000307786% | 0.285946% |
+The selected 2x terminal floor/cap binding percentages appear above. Binding means rounded raw value lies outside 850-1150 sen; touching a boundary without clipping is not binding. A zero sample count does not imply zero probability. These rates are terminal rates, not ever-daily rates. The earlier 1x clamp-frequency table is superseded.
 
 ## Determinism instead of a speed distribution comparison
 
@@ -83,4 +67,4 @@ Minute playback is display-only: the future demo must neither open real-money po
 
 Monte Carlo uses deterministic NumPy generators and float64 for analysis. The determinism reference uses SHA256/Box–Muller and the same stated law. The proposed engine uses the SHA256/Box–Muller reference: persist a server-generated 128-bit seed with an engine version and opening-time tier, drift, volatility, bounds, reserve and duration. For day d, hash the UTF-8 string fund-v2:<seed>:<d>, use the first two 64-bit digest words with the half-unit offset in the reference, and derive one normal increment. Seed and economic day do not depend on display speed. Float64 computes the latent path; all wallet, reserve, clamp and settlement values use integer sen. Implementation must verify the reference vectors, rounding, clamps, conservation and replay determinism before approval for real-money use. No exact equality between independently sampled distributions is claimed; the old RM0.05 percentile-tolerance test is no longer the speed-independence criterion.
 
-Reproduce with `python analysis/fund-revision.py`, then `python analysis/write-fund-revision-report.py`. Outputs: the 12-row CSV and `fund-revision-validation.json`. Older baseline files remain historical evidence. This revision is still a proposal awaiting implementation approval.
+Reproduce the selected metrics with `python analysis/fund-volatility-comparison.py`. The earlier revision script and report generator reproduce historical 1x results and must not overwrite this selected specification. Older baseline files remain historical evidence. This revision is still a proposal awaiting implementation approval.
