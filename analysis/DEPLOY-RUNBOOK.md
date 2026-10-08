@@ -2,6 +2,41 @@
 
 No deployment is authorized or performed by this task. Worker B owns runtime checks; a human must separately authorize release. Commands below are for that approved operator in a reviewed clean checkout.
 
+## Wrap-up candidate: preserve the original Fund engine
+
+This section supersedes the blanket four-migration sequence below for the wrap-up requested by the owner. **CONFIRMED:** current source is consolidated in the project root on `codex/local-upgrade-rehearsal`. There has been no push, deployment, database reset or committed-migration edit.
+
+Do **not** run `supabase db push --linked` from the repository root: it includes `20261006100000_fund_ups_and_downs`, which backfills existing Funds and changes new-opening rules. Keep that migration unchanged and excluded from this release. The proposed 85%/115% engine and reserve remain unimplemented. Existing weekly positions keep the original database valuation and early-closure rules; the server display now interprets absent legacy protection metadata as the original principal floor. No position is rewritten.
+
+Prepare an isolated, git-ignored release directory locally:
+
+```powershell
+node analysis/prepare-wrapup-release.mjs --check
+$wrapupDir = node analysis/prepare-wrapup-release.mjs
+```
+
+The directory includes all committed migrations through the confirmed remote baseline `20261005120000`, then only `20261008010000_account_pin_attempts`, `20261008020000_fix_quarter_settlement` and `20261008030000_market_catalogue_expansion`, plus the current function sources/config. It does not include local function env files. **CONFIRMED:** catalogue verification comes from server metadata and needs no Fund columns. Quarter compatibility uses the existing Fund path and does not update positions when installed. **BLOCKED:** this selected upgrade has not been rehearsed on real Postgres. Do not treat package preparation as release approval.
+
+After real backend testing and explicit release approval, the approved operator must first complete the mandatory backup and confirm the project ref. Preview only this selected directory:
+
+```powershell
+supabase link --project-ref $env:RELEASE_PROJECT_REF --workdir $wrapupDir
+supabase migration list --linked --workdir $wrapupDir
+supabase db push --linked --dry-run --workdir $wrapupDir
+```
+
+The dry run must contain exactly the three selected pending migrations. Stop on any history mismatch or extra migration. In the coordinated PIN maintenance window, after separate release authorization:
+
+```powershell
+supabase db push --linked --workdir $wrapupDir
+supabase secrets set --project-ref $env:RELEASE_PROJECT_REF --env-file $env:RELEASE_SECRETS_FILE --workdir $wrapupDir
+supabase functions deploy kid-finance parent-finance --project-ref $env:RELEASE_PROJECT_REF --use-api --workdir $wrapupDir
+```
+
+Backend first, frontend last. Verify an authenticated `market-symbols` response has 27 rows, NVDA and `verified: true` with source/date; then test `market-quotes` separately with the server-only `TWELVEDATA_API_KEY`. Verify cached/closed/unavailable states, held MSFT valuation, existing Fund values at a fixed time, PIN counters and live synthetic AI. A passing catalogue does not prove quotes work. `DEEPSEEK_API_KEY` and optional `AI_MODEL` belong only in function secrets. No Docker is needed for API-bundled function deployment; real database concurrency tests still need real Postgres somewhere. A separately approved hosted synthetic test project is an alternative, not permission to test production children.
+
+Keep commits off the Vercel production branch until backend verification passes. **SUSPECTED:** selected CLI execution should use the reviewed subset; only local selection and installed CLI flags are verified here. The deliberately omitted older Fund version will remain pending and needs its own future migration-order review; do not repair migration history or apply it silently later. Database rollback remains forward-fix only and requires the backup described below.
+
 ## Findings and release contents
 
 **CONFIRMED:** the browsable catalogue comes from the active rows of the database table `market_symbols`, queried by `_shared/market.ts:getCuratedSymbols`. Code in `market-screening.ts` filters those rows against a dated verification registry and supplies source metadata. It does not manufacture missing database rows. The browser filters verified returned rows in `kid.invest.tsx`; `src/lib/market-search.ts` trims and lowercases the query, symbols and company names. An empty query returns every supplied row, irrespective of quote availability.
