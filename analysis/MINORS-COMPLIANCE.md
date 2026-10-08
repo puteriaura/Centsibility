@@ -1,6 +1,6 @@
 # Minors compliance — incomplete source review
 
-**BLOCKED BY NO RUNTIME ACCESS:** the supplied official page, https://support.claude.com/en/articles/9307344, is unavailable to this no-network worker. No page contents or current requirements were supplied in `analysis/handoff/`. Consequently a complete requirement-by-requirement compliance mapping cannot be claimed. Worker B must fetch the exact page, capture its title, date and text, then the repo engineer can map each actual requirement. Do not treat the checks below as a substitute for that source or invent policy wording.
+**BLOCKED BY NO RUNTIME ACCESS:** the supplied official page, https://support.claude.com/en/articles/9307344, returned "URL https://support.claude.com/en/articles/9307344 is not accessible via this tool" when a read-only retrieval was attempted. No page contents or current requirements were supplied in `analysis/handoff/`. Consequently a complete requirement-by-requirement compliance mapping cannot be claimed. Worker B must fetch the exact page, capture its title, date and text, then the repo engineer can map each actual requirement. Do not treat the checks below as a substitute for that source or invent policy wording.
 
 ## Confirmed implementation and unresolved decisions
 
