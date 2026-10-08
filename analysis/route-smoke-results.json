@@ -1,0 +1,117 @@
+{
+  "scope": "Local DEV synthetic responses, remote requests blocked. Rendering only; no real money writes or backend sign-off.",
+  "results": [
+    {
+      "route": "/kid",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/kid/wallet",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/kid/goals",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/kid/loans",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/kid/card",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/kid/invest",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/kid/missions",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/kid/history",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/kid/transfer",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/kid/sadaqah",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/kid/zakat",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "redirect": "/kid/sadaqah"
+    },
+    {
+      "route": "/kid/rewards",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "redirect": "/kid/missions"
+    },
+    {
+      "route": "/kid/notifications",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/kid/insights",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/kid/chat",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/parent",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/parent/approvals",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/parent/transfer",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/parent/settings",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/parent/reports",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/parent/insights",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    },
+    {
+      "route": "/parent/penny",
+      "label": "CONFIRMED",
+      "status": "PASS"
+    }
+  ]
+}

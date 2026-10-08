@@ -22,6 +22,7 @@ async function record(name,width,run){
   });
   const page=await context.newPage();
   page.setDefaultTimeout(15000);
+  page.setDefaultNavigationTimeout(60000);
   const result={item:name,width,label:'CONFIRMED',status:'PASS'};
   try{result.assertions=await run(page,width)}catch(error){result.status='FAIL';result.error=error.message.slice(0,1200)}
   finally{await context.close()}
@@ -29,6 +30,24 @@ async function record(name,width,run){
 }
 try{
   for(const width of [360,390,1440]){
+    for (const [name, url] of [['Landing', '/'], ['Home', '/kid'], ['Chat', '/kid/chat']]) {
+      await record(name, width, async page => {
+        await page.goto(base + url, { waitUntil: 'domcontentloaded' });
+        if (name === 'Landing') await expect(page.getByRole('heading', { level: 1 })).toContainText('Small savings');
+        if (name === 'Home') await expect(page.getByText('Spending balance', { exact: true }).first()).toBeVisible();
+        if (name === 'Chat') {
+          const input = page.getByRole('textbox');
+          await expect(input).toBeVisible();
+          const before = await input.evaluate(el => el.getBoundingClientRect().height);
+          await input.fill(Array(8).fill('How can I save money for my next goal?').join('\n'));
+          await expect.poll(() => input.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThan(before);
+          await expect(page.getByText('Penny is an AI helper and can make mistakes. Ask a parent about real money decisions.', { exact: true })).toBeVisible();
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+        await page.screenshot({path:`${directory}/${name.toLowerCase()}-${width}.png`,fullPage:true,animations:'disabled'});
+        return ['visible page landmark', 'no page-wide horizontal overflow', ...(name === 'Chat' ? ['composer grows with multiline text', 'provider-neutral disclosure visible'] : [])];
+      });
+    }
     await record('Market',width,async page=>{
       await page.goto(base+'/kid/invest',{waitUntil:'domcontentloaded'});
       const start=page.getByRole('button',{name:/Start an investment/});
@@ -43,8 +62,10 @@ try{
         await expect(dialog.getByPlaceholder('Search symbols or names...')).toBeVisible();
         await expect.poll(async()=>await dialog.locator('[data-market-symbol]').count() || await dialog.getByText(/Loading investment catalogue|Catalogue failed to load|No verified instruments|Not in our list/).count()).toBeGreaterThan(0);
         const search=dialog.getByPlaceholder('Search symbols or names...');
-        await search.fill('nvda');
-        await expect.poll(async()=>await dialog.locator('[data-market-symbol="NVDA"]').count() || await dialog.getByText(/Not in our list|Catalogue failed to load/).count()).toBeGreaterThan(0);
+        for (const query of ['nvda', 'NVDA', 'Nvda', 'NVIDIA']) {
+          await search.fill(query);
+          await expect(dialog.locator('[data-market-symbol="NVDA"]')).toBeVisible();
+        }
         await search.fill('');
         if(await dialog.locator('[data-market-symbol]').count())await expect(dialog.locator('[data-market-symbol]').first()).toBeVisible();
         else await expect(dialog.getByText(/Loading investment catalogue|Catalogue failed to load|No verified instruments/)).toBeVisible();
@@ -52,7 +73,7 @@ try{
         await expect(dialog.getByText(/Ask your parent to switch on Market Tracker|Catalogue failed to load/)).toBeVisible();
       }
       await page.screenshot({path:`${directory}/market-${width}.png`,fullPage:true,timeout:15000,animations:'disabled'});
-      return ['visible investment landmark before capture','browsable catalogue rows or explicit state','nvda row or explicit state when picker available','nonblank screenshot after assertion'];
+      return ['visible investment landmark before capture','browsable catalogue rows or explicit state','NVDA visible for nvda, NVDA, Nvda and NVIDIA when picker available','nonblank screenshot after assertion'];
     });
     await record('Recap',width,async page=>{
       await page.goto(base+'/kid/insights',{waitUntil:'domcontentloaded'});

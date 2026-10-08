@@ -3,6 +3,38 @@
   "scope": "Running local app with synthetic demo bypass; remote requests blocked. No backend, PIN race or live AI sign-off.",
   "checks": [
     {
+      "item": "Landing",
+      "width": 360,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Home",
+      "width": 360,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Chat",
+      "width": 360,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow",
+        "composer grows with multiline text",
+        "provider-neutral disclosure visible"
+      ]
+    },
+    {
       "item": "Market",
       "width": 360,
       "label": "CONFIRMED",
@@ -41,6 +73,38 @@
       ]
     },
     {
+      "item": "Landing",
+      "width": 390,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Home",
+      "width": 390,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Chat",
+      "width": 390,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow",
+        "composer grows with multiline text",
+        "provider-neutral disclosure visible"
+      ]
+    },
+    {
       "item": "Market",
       "width": 390,
       "label": "CONFIRMED",
@@ -76,6 +140,38 @@
         "synthetic demo PIN reveals sample",
         "number visible at 29 seconds",
         "number absent at 30 seconds (controlled browser clock)"
+      ]
+    },
+    {
+      "item": "Landing",
+      "width": 1440,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Home",
+      "width": 1440,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Chat",
+      "width": 1440,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow",
+        "composer grows with multiline text",
+        "provider-neutral disclosure visible"
       ]
     },
     {
@@ -118,7 +214,7 @@
     }
   ],
   "summary": {
-    "passed": 9,
+    "passed": 18,
     "failed": 0
   }
 }
