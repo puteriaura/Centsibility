@@ -16,5 +16,22 @@ const remote=JSON.parse(fs.readFileSync('analysis/handoff/remote-migration-list.
 assert.equal(remote.migrations.filter(r=>r.remote).at(-1).remote,'20261005120000');
 assert.deepEqual(remote.migrations.filter(r=>!r.remote).map(r=>r.local),['20261006100000','20261008010000','20261008020000','20261008030000']);
 }
-const text=fs.readFileSync('analysis/MIGRATION-IMPACT.md','utf8');assert.match(text,/no exact current or terminal RM amount/);assert.match(text,/not a database column/);
+const text=fs.readFileSync('analysis/MIGRATION-IMPACT.md','utf8');assert.match(text,/No exact current or terminal RM amount/i);assert.match(text,/not a database column/);
 console.log('PASS migration source and handoff impact checks; no database connected');
+
+for(const amount of ['RM30.00','RM18.59','RM10.00','RM5.00']) assert.ok(text.includes(amount));
+assert.match(text,/zero quarterly rows/i);assert.match(text,/57de52d affects no live data/);
+assert.match(text,/no verified key/);assert.match(text,/all lock_ticks=4/);assert.match(text,/two commander PIN records/);
+if(fs.existsSync('analysis/handoff/prod-inventory.json')) {
+ const inventory=JSON.parse(fs.readFileSync('analysis/handoff/prod-inventory.json','utf8').replace(/^\uFEFF/,''));
+ const funds=inventory.investments_by_status_frequency_lock_ticks.find(r=>r.mode==='fund');
+ assert.equal(funds.count,4);assert.equal(funds.lock_ticks,4);assert.equal(funds.total_principal,63.59);
+ assert.equal(inventory.quarterly_investments.count,0);assert.equal(inventory.kid_count,15);assert.equal(inventory.parent_count,6);
+ const response=JSON.parse(fs.readFileSync('analysis/handoff/market-network-response.json','utf8').replace(/^\uFEFF/,''));
+ assert.equal(response.rowCount,12);assert.equal(response.verifiedKeyPresent,false);assert.equal(response.nvdaPresentInCatalogue,true);
+}
+// Check conservative upper envelopes, independent of any unknown private seed.
+for(const [principal,bound] of [[30,36.4652],[18.59,22.5963],[10,12.1551],[5,6.0776]]) {
+ assert.ok(bound>=principal*1.05**4);assert.ok(bound-principal*1.05**4<0.0001);
+}
+console.log('PASS four-position bounds and updated production inventory evidence');
