@@ -15,7 +15,7 @@ try:
             continue
         destination = output / source.relative_to(ROOT / 'supabase/functions')
         destination.parent.mkdir(parents=True, exist_ok=True)
-        code = source.read_text(encoding='utf-8').replace('npm:@anthropic-ai/sdk@0.129.0', '@anthropic-ai/sdk').replace('npm:bcryptjs', 'bcryptjs').replace('https://esm.sh/@supabase/supabase-js@2', '@supabase/supabase-js')
+        code = source.read_text(encoding='utf-8').replace('npm:@anthropic-ai/sdk@0.129.0', '@anthropic-ai/sdk').replace('npm:bcryptjs', 'bcryptjs').replace('https://esm.sh/@supabase/supabase-js@2', '@supabase/supabase-js').replace('npm:@supabase/supabase-js@2', '@supabase/supabase-js')
         destination.write_text(code, encoding='utf-8')
     (output / 'runtime.d.ts').write_text('declare const Deno: { env: { get(name: string): string | undefined } };\ndeclare module "https://deno.land/std@0.168.0/http/server.ts" { export function serve(handler: (request: Request) => Response | Promise<Response>): void; }\ndeclare module "https://deno.land/std@0.208.0/encoding/hex.ts" { export function encodeHex(data: Uint8Array): string; }\n', encoding='utf-8')
     (output / 'tsconfig.json').write_text(json.dumps({'compilerOptions': {'target': 'ES2022', 'module': 'ESNext', 'moduleResolution': 'Bundler', 'allowImportingTsExtensions': True, 'strict': True, 'skipLibCheck': True, 'noEmit': True, 'lib': ['ES2022', 'DOM']}, 'include': ['**/*.ts']}), encoding='utf-8')
