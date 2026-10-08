@@ -1,0 +1,371 @@
+{
+  "label": "CONFIRMED",
+  "scope": "AST scan plus manual review required for helper calls; source only",
+  "updaters": [
+    {
+      "file": "src/components/AppShell.tsx",
+      "line": 263,
+      "setter": "setMenuOpen",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/components/AvatarBubble.tsx",
+      "line": 148,
+      "setter": "setOpen",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/components/MoneyKeypad.tsx",
+      "line": 103,
+      "setter": "setRaw",
+      "calls": [
+        "r.slice"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/components/MoneyKeypad.tsx",
+      "line": 105,
+      "setter": "setRaw",
+      "calls": [
+        "next.slice"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/components/MoneyKeypad.tsx",
+      "line": 110,
+      "setter": "setRaw",
+      "calls": [
+        "next.slice"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/features/kid/components.tsx",
+      "line": 104,
+      "setter": "setRaw",
+      "calls": [
+        "r.slice"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/features/kid/components.tsx",
+      "line": 107,
+      "setter": "setRaw",
+      "calls": [
+        "parseInt",
+        "next.slice"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/features/kid/RewardsPanel.tsx",
+      "line": 74,
+      "setter": "setRawPts",
+      "calls": [
+        "r.slice"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/features/kid/RewardsPanel.tsx",
+      "line": 77,
+      "setter": "setRawPts",
+      "calls": [
+        "parseInt",
+        "next.slice"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/features/parent/components/CrewMemberCard.tsx",
+      "line": 298,
+      "setter": "setOpen",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/features/parent/components/CrewMemberCard.tsx",
+      "line": 416,
+      "setter": "setHideBalance",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/features/parent/components/CrewMemberCard.tsx",
+      "line": 514,
+      "setter": "setCardOpen",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/features/penny/PennyChat.tsx",
+      "line": 98,
+      "setter": "setPinInput",
+      "calls": [
+        "prev.slice"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/features/penny/PennyProvider.tsx",
+      "line": 133,
+      "setter": "setMessages",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/features/penny/PennyProvider.tsx",
+      "line": 156,
+      "setter": "setMessages",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/features/penny/PennyProvider.tsx",
+      "line": 177,
+      "setter": "setMessages",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/features/penny/PennyProvider.tsx",
+      "line": 197,
+      "setter": "setMessages",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/features/penny/PennyProvider.tsx",
+      "line": 219,
+      "setter": "setMessages",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/features/penny/PennyProvider.tsx",
+      "line": 256,
+      "setter": "setMessages",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/features/penny/PennyProvider.tsx",
+      "line": 287,
+      "setter": "setMessages",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/features/privacy/PrivacyUnlockSheet.tsx",
+      "line": 45,
+      "setter": "setPin",
+      "calls": [
+        "prev.slice"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/features/transfer/TransferFlow.tsx",
+      "line": 178,
+      "setter": "setPin",
+      "calls": [
+        "prev.slice"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/hooks/use-kid-data.ts",
+      "line": 51,
+      "setter": "setData",
+      "calls": [
+        "equal"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/hooks/use-kid-data.ts",
+      "line": 99,
+      "setter": "setData",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/hooks/use-parent-data.ts",
+      "line": 167,
+      "setter": "setKids",
+      "calls": [
+        "equal"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/hooks/use-parent-data.ts",
+      "line": 168,
+      "setter": "setGoals",
+      "calls": [
+        "equal"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/hooks/use-parent-data.ts",
+      "line": 169,
+      "setter": "setApprovals",
+      "calls": [
+        "equal"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/hooks/use-parent-data.ts",
+      "line": 170,
+      "setter": "setRewards",
+      "calls": [
+        "equal"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/hooks/use-parent-data.ts",
+      "line": 171,
+      "setter": "setLoans",
+      "calls": [
+        "equal"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/hooks/use-parent-data.ts",
+      "line": 172,
+      "setter": "setTxs",
+      "calls": [
+        "equal"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/hooks/use-parent-data.ts",
+      "line": 173,
+      "setter": "setNotifications",
+      "calls": [
+        "equal"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/hooks/use-parent-data.ts",
+      "line": 176,
+      "setter": "setScheduledHibahs",
+      "calls": [
+        "equal"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/routes/kid.insights.tsx",
+      "line": 190,
+      "setter": "setSlideProgress",
+      "calls": [
+        "Math.min"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/routes/kid.insights.tsx",
+      "line": 203,
+      "setter": "setStoryIdx",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/routes/kid.insights.tsx",
+      "line": 236,
+      "setter": "setStoryIdx",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/routes/kid.insights.tsx",
+      "line": 246,
+      "setter": "setStoryIdx",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/routes/kid.invest.tsx",
+      "line": 297,
+      "setter": "setQuoteRows",
+      "calls": [
+        "Object.fromEntries",
+        "Object.entries(result.quotes).map",
+        "Object.entries"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/routes/kid.invest.tsx",
+      "line": 302,
+      "setter": "setQuoteRows",
+      "calls": [
+        "Object.fromEntries",
+        "visibleSymbols.map"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/routes/kid.quest.$questId.tsx",
+      "line": 152,
+      "setter": "setCurrentIndex",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/routes/kid.wallet.tsx",
+      "line": 112,
+      "setter": "setShowHeroBreakdown",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/routes/parent.settings.tsx",
+      "line": 230,
+      "setter": "setPanel",
+      "calls": [],
+      "effects": []
+    },
+    {
+      "file": "src/routes/parent.settings.tsx",
+      "line": 568,
+      "setter": "setCustom",
+      "calls": [
+        "Math.max",
+        "(v - step).toFixed"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/routes/parent.settings.tsx",
+      "line": 579,
+      "setter": "setCustom",
+      "calls": [
+        "Math.min",
+        "(v + step).toFixed"
+      ],
+      "effects": []
+    },
+    {
+      "file": "src/routes/parent.tsx",
+      "line": 224,
+      "setter": "setPinInput",
+      "calls": [
+        "p.slice"
+      ],
+      "effects": []
+    }
+  ]
+}
