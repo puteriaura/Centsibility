@@ -1,0 +1,20 @@
+{
+  "label": "CONFIRMED",
+  "scope": "Local vite build output only; no deployed bundle checked",
+  "files_scanned": 85,
+  "hits": {
+    "centsibility:admin-bypass-parent": [],
+    "centsibility:admin-bypass-kid": [],
+    "demo-bypass-access-token": [],
+    "demo-bypass-refresh-token": [],
+    "DEEPSEEK_API_KEY": [],
+    "STAGING_DEEPSEEK_API_KEY": [],
+    "ANTHROPIC_API_KEY": [],
+    "AI_MODEL": [],
+    "api.deepseek.com": [],
+    "api.anthropic.com": [],
+    "PENNY_CHILD_SAFETY_SYSTEM_PROMPT": [],
+    "You are Penny, the money buddy": [],
+    "Grounding: use only numbers and names from": []
+  }
+}
