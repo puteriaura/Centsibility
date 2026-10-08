@@ -24,6 +24,9 @@
         "hold pauses progress",
         "hold release does not advance",
         "previous returns",
+        "arrow keys work immediately and after tapping",
+        "visible slide controls absent",
+        "screen reader position retained",
         "close dismisses"
       ]
     },
@@ -49,6 +52,9 @@
         "hold pauses progress",
         "hold release does not advance",
         "previous returns",
+        "arrow keys work immediately and after tapping",
+        "visible slide controls absent",
+        "screen reader position retained",
         "close dismisses"
       ]
     },
@@ -74,6 +80,9 @@
         "hold pauses progress",
         "hold release does not advance",
         "previous returns",
+        "arrow keys work immediately and after tapping",
+        "visible slide controls absent",
+        "screen reader position retained",
         "close dismisses"
       ]
     },

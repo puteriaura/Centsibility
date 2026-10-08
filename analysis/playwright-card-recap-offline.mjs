@@ -78,6 +78,7 @@ try {
           await page.getByRole('button',{name:'Open Daily Wrap'}).click();
           const story=page.locator('.story-card');await expect(story).toBeVisible();
           const original=await story.innerText();const rect=await story.boundingBox();
+          await page.keyboard.press('ArrowRight');expect(await story.innerText()).not.toBe(original);await page.keyboard.press('ArrowLeft');expect(await story.innerText()).toBe(original);
           await page.mouse.click(rect.x+rect.width*.8,rect.y+rect.height*.45);
           await expect(story).not.toHaveText(original);const next=await story.innerText();
           await page.mouse.move(rect.x+rect.width*.8,rect.y+rect.height*.45);await page.mouse.down();
@@ -88,7 +89,7 @@ try {
           await page.getByRole('button',{name:'Next slide'}).focus();await page.keyboard.press('ArrowRight');expect(await story.innerText()).not.toBe(original);await page.keyboard.press('ArrowLeft');expect(await story.innerText()).toBe(original);
           await expect(page.getByText('Previous slide',{exact:true})).toHaveCount(0);await expect(page.getByRole('status')).toContainText('Slide 1 of');
           await page.getByRole('button',{name:'Close story'}).click();await expect(story).not.toBeVisible();
-          row.checks=['tap advances','hold pauses progress','hold release does not advance','previous returns','close dismisses'];
+          row.checks=['tap advances','hold pauses progress','hold release does not advance','previous returns','arrow keys work immediately and after tapping','visible slide controls absent','screen reader position retained','close dismisses'];
         }
         row.status='PASS';
       } catch(error) {row.status='FAIL';row.error=error.message.split('\n')[0]}
