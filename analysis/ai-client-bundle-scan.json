@@ -1,14 +1,21 @@
 {
-  "finding": "CONFIRMED",
-  "files_scanned": 70,
-  "forbidden_identifiers_found": {
-    "ANTHROPIC_API_KEY": [],
-    "STAGING_ANTHROPIC_API_KEY": [],
+  "label": "CONFIRMED",
+  "scope": "Local vite build output only; no deployed bundle checked",
+  "files_scanned": 85,
+  "hits": {
+    "centsibility:admin-bypass-parent": [],
+    "centsibility:admin-bypass-kid": [],
+    "demo-bypass-access-token": [],
+    "demo-bypass-refresh-token": [],
+    "DEEPSEEK_API_KEY": [],
+    "STAGING_DEEPSEEK_API_KEY": [],
     "AI_MODEL": [],
+    "api.deepseek.com": [],
+    "api.anthropic.com": [],
     "PENNY_CHILD_SAFETY_SYSTEM_PROMPT": [],
-    "api.anthropic.com": []
+    "You are Penny, the money buddy": [],
+    "You are Penny, the family money coach": [],
+    "Grounding: use only numbers and names from": []
   },
-  "obsolete_provider_identifiers_found": false,
-  "disclosure_found": true,
-  "scope": "Built static client output; no remote or deployed bundle checked"
+  "disclosure_found": true
 }

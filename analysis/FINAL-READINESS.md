@@ -19,7 +19,7 @@ This report supersedes older status reports where requirements changed. No deplo
 
 No Docker installation is required if an equivalent real local Supabase/Postgres setup is supplied. Confirm a direct isolated disposable database with auth setup and committed migrations; set LOCAL_POSTGRES_TEST_URL privately. The Fund gate requires user confirmation and successful two-connection verification before implementation starts.
 
-For staging, configure these names privately: STAGING_SUPABASE_URL, STAGING_PROJECT_REF, STAGING_SUPABASE_SERVICE_ROLE_KEY, STAGING_SUPABASE_ANON_KEY, STAGING_ANTHROPIC_API_KEY and STAGING_APP_URL. The staging function also needs its staging-only ANTHROPIC_API_KEY. The seed script creates one synthetic parent and child; teardown removes them. The repo-configured project is not assumed to be staging. See STAGING-SETUP.md for all server/frontend variables and lifecycle steps.
+For staging, configure these names privately: STAGING_SUPABASE_URL, STAGING_PROJECT_REF, STAGING_SUPABASE_SERVICE_ROLE_KEY, STAGING_SUPABASE_ANON_KEY, STAGING_DEEPSEEK_API_KEY and STAGING_APP_URL. The staging function also needs its staging-only DEEPSEEK_API_KEY. The seed script creates one synthetic parent and child; teardown removes them. The repo-configured project is not assumed to be staging. See STAGING-SETUP.md for all server/frontend variables and lifecycle steps.
 
 The full browser check needs a sandbox-accessible dev server. Production access and deployment remain outside the authorized scope.
 

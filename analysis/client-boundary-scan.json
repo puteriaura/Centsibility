@@ -9,12 +9,13 @@
     "demo-bypass-refresh-token": [],
     "DEEPSEEK_API_KEY": [],
     "STAGING_DEEPSEEK_API_KEY": [],
-    "ANTHROPIC_API_KEY": [],
     "AI_MODEL": [],
     "api.deepseek.com": [],
     "api.anthropic.com": [],
     "PENNY_CHILD_SAFETY_SYSTEM_PROMPT": [],
     "You are Penny, the money buddy": [],
+    "You are Penny, the family money coach": [],
     "Grounding: use only numbers and names from": []
-  }
+  },
+  "disclosure_found": true
 }

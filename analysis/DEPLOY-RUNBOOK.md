@@ -16,7 +16,7 @@ The preceding committed `20261005120000_market_tracker.sql` seeds the original c
 
 **SUSPECTED:** deployment lag could explain missing catalogue rows or an older response without `verified`. Handoff files now exist: migration listing returned 403, and the capture contains local JavaScript module requests rather than a backend catalogue response. Neither establishes deployed state. A missing expansion alone does not explain missing NVDA: it belongs to the original seed. Confirm or reject deployment lag only with the checks below and an authenticated `market-symbols` response.
 
-**CONFIRMED:** pending release contents include the updated `kid-finance` and `parent-finance` functions and their shared helpers: PIN status/attempt handling, quote-independent catalogue/visible quote cache, market calendar/quota states, AI minimization and the Anthropic provider change. Commit history establishes source availability; Worker B must establish each remote deployment version. No new Fund engine is part of this release. Frontend changes require a separate reviewed build release.
+**CONFIRMED:** pending release contents include the updated `kid-finance` and `parent-finance` functions and their shared helpers: PIN status/attempt handling, quote-independent catalogue/visible quote cache, market calendar/quota states, AI minimization and the DeepSeek provider restoration. Commit history establishes source availability; Worker B must establish each remote deployment version. No new Fund engine is part of this release. Frontend changes require a separate reviewed build release.
 
 ## CLI verification
 
@@ -26,7 +26,7 @@ Installed CLI help was read for `functions deploy`, `db push`, `migration list`,
 
 Release order is **migrations, then functions, then frontend**. The frontend filters on `verified`, which is response metadata returned only by the updated functions, not a column added to `market_symbols`. Do not release the new frontend before verifying the function response shape and NVDA presence. Its updating/retry fallback is a compatibility warning, not permission to skip the backend release.
 
-Use a separate verified staging project first. Configure `STAGING_PROJECT_REF` and `STAGING_SECRETS_FILE` privately in the operator shell. The secrets file must be outside this repository, containing `ANTHROPIC_API_KEY`, optionally `AI_MODEL`, and the reviewed child-safety configuration when approved. Do not pass secret values on the command line, print them, or place them in handoff output. Authenticate the CLI through the operator's approved mechanism before these commands.
+Use a separate verified staging project first. Configure `STAGING_PROJECT_REF` and `STAGING_SECRETS_FILE` privately in the operator shell. The secrets file must be outside this repository, containing `DEEPSEEK_API_KEY`, optionally `AI_MODEL`, and the reviewed child-safety configuration when approved. Do not pass secret values on the command line, print them, or place them in handoff output. Authenticate the CLI through the operator's approved mechanism before these commands.
 
 ```powershell
 supabase link --project-ref $env:STAGING_PROJECT_REF
