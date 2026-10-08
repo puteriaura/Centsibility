@@ -1,0 +1,90 @@
+{
+  "scope": "Actual Card/Recap routes and PIN sheet; synthetic services, routing, data and icons; minimal fixture CSS; not full-app visual or backend security sign-off",
+  "providerCalls": 0,
+  "checks": [
+    {
+      "screen": "Card",
+      "width": 360,
+      "status": "PASS",
+      "checks": [
+        "initially masked",
+        "failed mock PIN stays masked",
+        "successful mock PIN reveals",
+        "visible before 30 seconds",
+        "hidden after 30 seconds",
+        "hidden on visibility change"
+      ]
+    },
+    {
+      "screen": "Recap",
+      "width": 360,
+      "status": "PASS",
+      "checks": [
+        "tap advances",
+        "hold pauses progress",
+        "hold release does not advance",
+        "previous returns",
+        "close dismisses"
+      ]
+    },
+    {
+      "screen": "Card",
+      "width": 390,
+      "status": "PASS",
+      "checks": [
+        "initially masked",
+        "failed mock PIN stays masked",
+        "successful mock PIN reveals",
+        "visible before 30 seconds",
+        "hidden after 30 seconds",
+        "hidden on visibility change"
+      ]
+    },
+    {
+      "screen": "Recap",
+      "width": 390,
+      "status": "PASS",
+      "checks": [
+        "tap advances",
+        "hold pauses progress",
+        "hold release does not advance",
+        "previous returns",
+        "close dismisses"
+      ]
+    },
+    {
+      "screen": "Card",
+      "width": 1440,
+      "status": "PASS",
+      "checks": [
+        "initially masked",
+        "failed mock PIN stays masked",
+        "successful mock PIN reveals",
+        "visible before 30 seconds",
+        "hidden after 30 seconds",
+        "hidden on visibility change"
+      ]
+    },
+    {
+      "screen": "Recap",
+      "width": 1440,
+      "status": "PASS",
+      "checks": [
+        "tap advances",
+        "hold pauses progress",
+        "hold release does not advance",
+        "previous returns",
+        "close dismisses"
+      ]
+    },
+    {
+      "screen": "Recap",
+      "width": 390,
+      "reducedMotion": true,
+      "status": "PASS",
+      "checks": [
+        "reduced motion disables automatic progress"
+      ]
+    }
+  ]
+}
