@@ -1,5 +1,22 @@
 # Approved release: preflight outcome
 
+## Current status — 9 October 2026, 01:03 Malaysia
+
+This section supersedes the historical attempts below. The owner approved the prepared backend-first release. No production migration, function deployment, maintenance endpoint, Git push or Vercel release has run.
+
+| Check | Label | Current evidence |
+|---|---|---|
+| Consistent backup and restore | CONFIRMED | Native PostgreSQL custom archive in git-ignored `analysis/private/production-backup-20261008/production.dump`, captured 2026-10-08 16:07 UTC; 620602 bytes. Restored into password-protected loopback PostgreSQL 17.11. Application/auth/storage metadata/migration schemas included. Storage file contents, deployed secrets and cluster roles are excluded. |
+| Selected upgrade rehearsal | CONFIRMED | Applied only PIN, quarter compatibility and catalogue migrations to the restored local database. All four active weekly Fund rows and sampled value paths stayed identical; 22 other public tables stayed identical. Catalogue increased from 12 to 27, with NVDA present and verified by the actual catalogue helper. Fund engine migration excluded; rate/floor/protection columns were not added. |
+| PIN concurrency | CONFIRMED | Two real PostgreSQL connections with distinct backend PIDs; observed row-lock wait; two wrong attempts stored as two; an already-open status read changed from five remaining to three; lock enforced. Synthetic local rows cleaned up. Browser polling and deployed RPC behavior remain unverified. |
+| Function recovery artifacts | CONFIRMED | Exact currently deployed sources downloaded separately into the private backup folder with the CLI API path. These supersede the suspected Git rollback candidate. Deployment metadata retained privately. |
+| Server secret names | CONFIRMED | During the successful owner session, the project listed DEEPSEEK_API_KEY and TWELVEDATA_API_KEY. No values were retrieved. Live model/quote behavior and child-safety configuration remain unverified. |
+| Local commits | CONFIRMED | ebde899 saves native backup/restore/rehearsal tooling and sanitized PIN evidence. 6145bf3 prevents authenticated request payloads from being logged. |
+| Current remote access | BLOCKED | Fresh isolated-package link returned an access/privileges error. Current CLI listing sees one project but not uoghvqciodboxhfopuip. No process/user/machine token or profile override is configured. Why the login changed is unknown. |
+| Production Market repair | BLOCKED | The backend release cannot run under this login. Last confirmed deployed contract remains 12 rows without verified. No successful production fix is claimed. |
+
+Next: sign in through the CLI to the owning account, confirm the target is visible, repeat the isolated three-migration dry run, and continue the coordinated backend release. Keep the Fund engine excluded and the frontend off the production branch until authenticated catalogue/quote verification passes. Check backup freshness again immediately before release; create a new consistent snapshot if production money data has changed.
+
 Owner approval received after the wrap-up candidate report. Approval covers the prepared backend-first release; it does not remove the previously required backup or runtime checks. No production write, migration, function deployment, Git push or Vercel release occurred.
 
 | Check | Label | Evidence |

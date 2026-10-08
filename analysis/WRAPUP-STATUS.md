@@ -1,5 +1,11 @@
 # Wrap-up release candidate — 8 October 2026
 
+## Update — 9 October 2026
+
+The native production backup was successfully restored into real loopback PostgreSQL 17.11. The selected three-migration upgrade preserved all four active weekly Fund rows and their sampled value paths, preserved 22 other public tables, and expanded the catalogue to 27. The actual catalogue helper verified NVDA and screening metadata. The Fund engine migration remains excluded. Two simultaneous PostgreSQL connections reproduced lock waiting and verified atomic PIN attempts, lockout and an already-open session's next status read. These database checks are CONFIRMED; browser polling, Supabase HTTP runtime and live provider behavior are still unverified.
+
+Commits ebde899 and 6145bf3 save the rehearsal evidence and remove authenticated request payload logging. The owner has approved the release, but a fresh CLI check cannot see the approved production project and linking returns an access error. Production release is BLOCKED by current account access. No maintenance deployment, migration application, function deployment or Git push has occurred. The historical table below records the earlier candidate state; its backup, PostgreSQL and approval blocks are superseded by this update. Production Market has not yet been repaired.
+
 The current version is consolidated in the existing project root on `codex/local-upgrade-rehearsal`. No older checkout was copied over it. Older branches, the preserved quarterly WIP branch, unrelated documents and Worker B's handoff files remain intact. No push, deployment, production write, Docker installation or migration-history edit occurred.
 
 ## Verification
