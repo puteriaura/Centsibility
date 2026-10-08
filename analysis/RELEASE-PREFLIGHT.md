@@ -13,3 +13,11 @@ Owner approval received after the wrap-up candidate report. Approval covers the 
 | Selected remote dry run | CONFIRMED | The isolated package was linked explicitly to `uoghvqciodboxhfopuip`. `db push --linked --dry-run` lists exactly `20261008010000_account_pin_attempts`, `20261008020000_fix_quarter_settlement` and `20261008030000_market_catalogue_expansion`. No migration was applied; the Fund engine migration is excluded. |
 
 Next: the owner identifies or creates the mandatory consistent, restorable backup privately. Login and the selected remote dry run are now verified. Complete the selected upgrade/runtime gates before coordinated migration/function release, then release the frontend after backend catalogue and quote checks. Do not change grants, repair history or push the frontend to bypass the remaining blocks.
+
+## Backup attempt after owner requested folder creation
+
+**CONFIRMED:** created `analysis/private/production-backup-20261008` and verified Git ignores its intended schema/data files. The directory is empty; no completed backup exists there.
+
+**CONFIRMED:** installed CLI supports `db query --linked` via the Management API without Docker. However, the read-only database-version query and a repeated migration listing both returned HTTP 403. The current CLI project listing succeeds but does not contain target `uoghvqciodboxhfopuip`; its JSON array and id/ref fields were checked. No process/user/machine `SUPABASE_ACCESS_TOKEN` or profile override is set. This supersedes the earlier successful access check for the current session; the cause of the session change is unknown.
+
+**BLOCKED:** database export and release cannot continue under this account. The CLI session was logged out and interactive text-mode login reopened for the owner. No database mutation, deployment or push occurred. Once the intended account can see the target, repeat read-only verification and create/validate the private backup before release.
