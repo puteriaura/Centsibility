@@ -1,0 +1,11 @@
+{
+  "engine": "PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit",
+  "connections": 2,
+  "distinct_backend_pids": true,
+  "observed_row_lock_wait": true,
+  "two_wrong_attempts_stored": 2,
+  "already_open_status_before": 5,
+  "already_open_status_after": 3,
+  "lock_enforced": true,
+  "scope": "Real database RPC and status read; browser polling still needs Playwright verification."
+}
