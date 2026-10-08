@@ -7,6 +7,8 @@ Reference feel: AEON Bank Malaysia's mobile app (measured in `docs/design/aeon-b
 private). We match its *feel* (a neutral field with one bright action colour, flat white panels, outline icons in
 white circles, a five-slot dock with one wide pill), never its brand, logo, mascot or assets.
 
+The user also identified [AEON Bank's website](https://www.aeonbank.com.my/) as the initial reference for the whole app on 8 October 2026. Public pages follow its spacious, product-led composition: alternating copy and large product examples, clear pill actions, and expandable supporting details. Authenticated screens retain the mobile reference's practical density. Centsibility keeps its own cobalt identity, typography, Penny artwork, and imagery without humans.
+
 ## 1. Principles
 
 1. **One loud thing per screen.** The blue balance card (or blue header) is the only saturated block. Everything
@@ -108,6 +110,12 @@ Sentence case. Actions are one to three words. No arrows or emoji welded to butt
 words. Money is `RM12.50`; hidden money is `RM*****` and says "Unlock to view".
 
 ## 8. Checks before shipping UI
+
+### Landing page composition
+
+The landing page uses the same cobalt (#1F4FD1), white, cool grey, Red Hat Display, and Red Hat Text as the app. A single amber (#EFBC56) accent identifies the bicycle savings goal. A custom generated photograph of a bicycle in a park forms the hero background, with no humans and a neutral white scrim behind the copy. The optimized WebP asset is stored locally at `public/images/bicycle-park.webp`. Styles are scoped to `.landing-page` in `src/features/landing/landing.css`; dashboard tokens and logic remain unchanged.
+
+The opening pairs oversized, left-aligned type with a bicycle tabung example. Features alternate concise copy and large illustrative product states for savings, family loans, and giving. Native disclosures offer supporting explanations. Learning is a compact panel with Penny artwork, the parent/child views share a blue section, and the Islamic finance principles form a definition list. The hero has one coordinated entrance: the background settles, copy and actions enter, the goal appears, and the savings bar fills. Buttons lift slightly on hover and settle on press. All motion disables under reduced motion; there are no looping animations or repeated section reveals. Keep gradients limited to the neutral readability scrim, and avoid decorative badges or certification claims. Illustrative balances are labeled. The closing CTA uses existing sign-in destinations; the previous local-only signup form was removed because it did not store an email or send an invitation.
 
 1. `npx tsc --noEmit`, the ESLint gate, `npx vitest run`, `npm run build`.
 2. `node <avoid-ai-design>/scripts/detect.mjs src`: no P0. Deliberate exceptions carry an
