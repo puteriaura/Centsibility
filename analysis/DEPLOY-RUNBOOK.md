@@ -8,28 +8,29 @@ No deployment is authorized or performed by this task. Worker B owns runtime che
 
 **CONFIRMED:** repository migrations include these already committed release changes, with no modified or uncommitted migration in this task:
 
+- `20261006100000_fund_ups_and_downs.sql`: existing-row backfill and up/down Fund behavior; review `MIGRATION-IMPACT.md` before release.
 - `20261008010000_account_pin_attempts.sql`: account-wide PIN attempts and RPC behavior.
 - `20261008020000_fix_quarter_settlement.sql`: legacy quarterly settlement compatibility; keep it under direction A.
 - `20261008030000_market_catalogue_expansion.sql`: 15 additional verified instruments, bringing the catalogue to 27.
 
 The preceding committed `20261005120000_market_tracker.sql` seeds the original catalogue including NVDA. All earlier committed migrations must already be applied or included in the reviewed migration plan. Do not edit or repair history automatically.
 
-**SUSPECTED:** deployment lag could explain missing catalogue rows or an older response without `verified`. Handoff files now exist: migration listing returned 403, and the capture contains local JavaScript module requests rather than a backend catalogue response. Neither establishes deployed state. A missing expansion alone does not explain missing NVDA: it belongs to the original seed. Confirm or reject deployment lag only with the checks below and an authenticated `market-symbols` response.
+**CONFIRMED:** Worker B's `remote-migration-list.txt` establishes that production `uoghvqciodboxhfopuip` ends at `20261005120000`; all four listed migrations are pending remotely. `remote-functions-list.txt` records kid-finance version 11 and parent-finance version 7, last updated on 6 October 2026. The owner/Worker B reports 12 market_symbols rows, including NVDA, and at least one active RM10 High/Weekly Fund ending 3 November. Function timestamps alone do not establish deployed source or response shape. **SUSPECTED:** old function response metadata explains the new frontend's compatibility warning. The expansion being absent cannot explain NVDA being absent, because NVDA is already in the original seed. The older capture contains local JavaScript requests, not an authenticated backend response. Read `MIGRATION-IMPACT.md`; exact live Fund value and all legacy-state counts remain **BLOCKED** pending a private local restore.
 
-**CONFIRMED:** pending release contents include the updated `kid-finance` and `parent-finance` functions and their shared helpers: PIN status/attempt handling, quote-independent catalogue/visible quote cache, market calendar/quota states, AI minimization and the DeepSeek provider restoration. Commit history establishes source availability; Worker B must establish each remote deployment version. No new Fund engine is part of this release. Frontend changes require a separate reviewed build release.
+**CONFIRMED:** pending release contents include the updated `kid-finance` and `parent-finance` functions and their shared helpers: PIN status/attempt handling, quote-independent catalogue/visible quote cache, market calendar/quota states, AI minimization and the DeepSeek provider restoration. Commit history establishes source availability; Worker B must establish each remote deployment version. The pending committed Fund migration changes new-opening behavior and backfills old positions; it must be included in the reviewed impact plan. The proposed 85/115% engine and reserve are not implemented or authorized by this runbook. Frontend changes require a separate reviewed build release.
 
 ## CLI verification
 
-Installed CLI help was read for `functions deploy`, `db push`, `migration list`, `link` and `secrets set` on 8 October 2026. Help confirms `--use-api` bundles functions server-side without Docker, `--dry-run` previews migration application, `--linked` selects the linked database and `--env-file` reads secrets from a file. CLI help initially encountered a local telemetry filesystem permission error; a help-only invocation outside the filesystem restriction succeeded. No remote command ran.
+Installed CLI help was read for `functions deploy`, `db push`, `migration list`, `link` and `secrets set` on 8 October 2026. Help confirms `--use-api` bundles functions server-side without Docker, `--dry-run` previews migration application, `--linked` selects the linked database and `--env-file` reads secrets from a file. CLI help initially encountered a local telemetry filesystem permission error; a help-only invocation outside the filesystem restriction succeeded. No remote command ran in this engineering task. Worker B performed the separately supplied remote read-only checks.
 
 ## Exact commands and order
 
 Release order is **migrations, then functions, then frontend**. The frontend filters on `verified`, which is response metadata returned only by the updated functions, not a column added to `market_symbols`. Do not release the new frontend before verifying the function response shape and NVDA presence. Its updating/retry fallback is a compatibility warning, not permission to skip the backend release.
 
-Use a separate verified staging project first. Configure `STAGING_PROJECT_REF` and `STAGING_SECRETS_FILE` privately in the operator shell. The secrets file must be outside this repository, containing `DEEPSEEK_API_KEY`, optionally `AI_MODEL`, and the reviewed child-safety configuration when approved. Do not pass secret values on the command line, print them, or place them in handoff output. Authenticate the CLI through the operator's approved mechanism before these commands.
+Complete the local restore rehearsal first; a separate staging project is optional and requires its own authorization. For a later expressly approved release, configure `RELEASE_PROJECT_REF` and `RELEASE_SECRETS_FILE` privately in the operator shell. The confirmed production ref is `uoghvqciodboxhfopuip`; recheck it against the running app and the linked ref before any remote command. The secrets file must be outside this repository, containing `DEEPSEEK_API_KEY`, optionally `AI_MODEL`, and the reviewed child-safety configuration when approved. Do not pass secret values on the command line, print them, or place them in handoff output. Authenticate the CLI through the operator's approved mechanism before these commands.
 
 ```powershell
-supabase link --project-ref $env:STAGING_PROJECT_REF
+supabase link --project-ref $env:RELEASE_PROJECT_REF
 supabase migration list --linked
 supabase db push --linked --dry-run
 ```
@@ -38,18 +39,18 @@ Review that plan against the handoff migration list and committed files. Do not 
 
 ```powershell
 supabase db push --linked
-supabase secrets set --project-ref $env:STAGING_PROJECT_REF --env-file $env:STAGING_SECRETS_FILE
-supabase functions deploy kid-finance parent-finance --project-ref $env:STAGING_PROJECT_REF --use-api
+supabase secrets set --project-ref $env:RELEASE_PROJECT_REF --env-file $env:RELEASE_SECRETS_FILE
+supabase functions deploy kid-finance parent-finance --project-ref $env:RELEASE_PROJECT_REF --use-api
 supabase migration list --linked
 ```
 
 `supabase/config.toml` disables gateway JWT verification only for `kid-finance`, which implements its child-session authentication. `parent-finance` keeps gateway JWT verification. Do not add a global `--no-verify-jwt` flag or `--prune`.
 
-These linked database and API-bundled function commands are the CLI-supported no-Docker deployment path. They do not create a local Postgres test runtime. Worker B must verify migrations on fresh real Postgres, catalogue response and quote refresh, synthetic parent/child teardown, provider endpoint, 28 live cases and responsive screenshots. Record sanitized evidence in `analysis/handoff/`. No production project is inferred from the repository configuration.
+These linked database and API-bundled function commands are the CLI-supported no-Docker deployment path. They do not create a local Postgres test runtime. Worker B must verify migrations on fresh real Postgres, catalogue response and quote refresh, synthetic parent/child teardown, provider endpoint, 28 live cases and responsive screenshots. Record sanitized evidence in `analysis/handoff/`. The production target is established by the owner and handoff, not inferred from config.toml. No remote command in this task is authorized.
 
 ## When the CLI returns 403
 
-**CONFIRMED:** the last linked migration check returned `LegacyDbConfigLoginRoleStatusError` and HTTP 403 (insufficient privileges). **SUSPECTED:** CLI account/organization-role mismatch; the exact cause has not been established. A 403 does not imply missing migrations or a database failure.
+**CONFIRMED:** the earlier `LegacyDbConfigLoginRoleStatusError` / 403 was an account/organization-role mismatch caused by the CLI login. The owner reports it cleared after logging into the account that owns the project, and the new handoff contains successful remote listings. A 403 does not imply missing migrations or a database failure.
 
 Stop release commands. Compare the app URL's public project ref with `supabase/.temp/project-ref` before any remote operation. In the dashboard, the owner must verify that the CLI login belongs to the intended account and organization and has the required project/database access. Use the correct account via the normal CLI login flow or have the organization owner review the existing role. Never weaken database grants, paste access tokens, relink to a guessed project, or use migration repair/reset to bypass a 403. Once the mismatch is resolved, repeat only the read-only migration listing first.
 
@@ -64,7 +65,7 @@ order by version;
 
 select version
 from supabase_migrations.schema_migrations
-where version in ('20261005120000', '20261008010000', '20261008020000', '20261008030000')
+where version in ('20261005120000', '20261006100000', '20261008010000', '20261008020000', '20261008030000')
 order by version;
 
 select count(*) as total_rows,
@@ -79,3 +80,25 @@ where symbol = 'NVDA';
 The committed seed plus expansion contains 27 distinct symbols (12 original plus 15 additions). Compare total/active rows and NVDA against the intended release; an independently deactivated row can legitimately affect the active count. Record versions and public catalogue fields only. A missing migration-history table or permission error is evidence of an unverified setup, not authorization to create or repair it.
 
 Edge Function deployment dates are management-plane metadata, not authoritative rows in `schema_migrations` or `market_symbols`. Do **not** invent a SQL table for them. In Dashboard → Edge Functions, open both `kid-finance` and `parent-finance`, record the latest deployment timestamp/version and compare the deployed source with the approved commit. A recent timestamp alone does not prove correct contents. Finally, capture an authenticated `market-symbols` response: NVDA must be present and every returned row must carry boolean `verified` plus screening source/date. Remove auth headers, request tokens and account data from the capture. No-CLI inspection does not authorize a dashboard deployment.
+
+
+## Vercel auto-deploy trap and review branch
+
+**CONFIRMED owner fact:** pushing to the configured production Git branch deploys the frontend through Vercel. A source commit is not a backend deployment, but a Git push may deploy the incompatible frontend immediately. Do not push these commits to the production branch before the backend has shipped and passed its checks. Keep this work on `codex/local-upgrade-rehearsal` for review. A review-branch push can still create a Vercel preview: ensure that preview targets local/test data or has access protection, and do not treat it as production approval. **BLOCKED:** the exact Vercel production-branch name and preview environment settings have not been inspected.
+
+Required approved sequence: back up; complete the local rehearsal and review legacy impact; coordinate migrations and both functions with money/PIN traffic paused; verify migration versions, legacy values/counters and the verified catalogue response; only then merge/push the reviewed frontend to the actual Vercel production branch. If backend verification fails, keep the frontend commits off that branch and fix forward. Do not use a frontend rollback to undo settled money.
+
+## Backup before any release or Git push
+
+These backup commands are operator instructions, **not executed by this task**. Reconfirm the linked production ref and authorized owner login first. Store backups in git-ignored `analysis/private/` (or a private folder outside the checkout). Check ignore behavior before creating files:
+
+```powershell
+New-Item -ItemType Directory -Force -Path analysis/private | Out-Null
+git check-ignore analysis/private/schema.sql analysis/private/data.sql
+supabase db dump --linked --schema public --file analysis/private/schema.sql
+supabase db dump --linked --data-only --schema public,auth --file analysis/private/data.sql
+```
+
+The installed CLI help confirms `--linked`, `--schema`, `--data-only` and `--file` on 8 October 2026. Dump execution needs Docker for pg_dump. The first command backs up application schema; the second requests application and auth data, but managed tables may still be excluded by Supabase dump rules. Inspect the dump's table inventory privately, verify rows/counts and confirm the necessary auth parent IDs are restorable. A successful command alone is not proof of a complete backup. Keep keys, password hashes, child names, session tokens and raw data out of Git and handoff logs. Take a consistent maintenance-window snapshot and record capture time; do not export changing money tables independently under live traffic.
+
+Without Docker, use Dashboard CSV exports of **kids, transactions, investments, goals, loans, approvals, rewards and scheduled_hibahs**, plus related ledger/approval tables if present. Export commander_pins and the relevant auth parent identity mapping privately for PIN/foreign-key rehearsal, and market_symbols for catalogue checks. Check actual schema for any added money tables; the listed set is the committed baseline, not a guarantee about schema drift. CSV exports do not back up functions, constraints, grants, triggers, auth-managed state or migration history, and separately exported tables are not automatically transaction-consistent. Archive the read-only migration/function metadata and schema separately. If a consistent, restorable backup cannot be demonstrated, stop the release. See `upgrade-rehearsal.md` for local SQL/CSV restore requirements and separation from synthetic AI tests.
