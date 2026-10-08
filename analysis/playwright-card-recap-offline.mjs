@@ -42,7 +42,7 @@ async function mount(screen,width,reducedMotion='no-preference') {
     *{box-sizing:border-box}body{margin:0;padding:16px;font:14px/1.4 sans-serif}
     button{min-height:44px;min-width:44px}svg{max-width:32px}
     .flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}
-    .fixed{position:fixed}.inset-0{inset:0}.bottom-0{bottom:0}.w-full{width:100%}
+    .fixed{position:fixed}.inset-0{inset:0}.bottom-0{bottom:0}.w-full{width:100%}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}.absolute{position:absolute}.left-0{left:0}.right-0{right:0}.top-20{top:80px}.bottom-0{bottom:0}[data-story-zone]{width:35%;background:transparent;border:0}[data-story-zone]+[data-story-zone]{width:65%}
   </style></head><body><div id="root"></div></body></html>`);
   await page.evaluate(screen=>{
     window.fixtureScreen=screen;
@@ -85,6 +85,8 @@ try {
           await page.waitForTimeout(600);expect(await page.locator('.story-progress').innerHTML()).toBe(paused);
           await page.mouse.up();expect(await story.innerText()).toBe(next);
           await page.getByRole('button',{name:'Previous slide'}).click();expect(await story.innerText()).toBe(original);
+          await page.getByRole('button',{name:'Next slide'}).focus();await page.keyboard.press('ArrowRight');expect(await story.innerText()).not.toBe(original);await page.keyboard.press('ArrowLeft');expect(await story.innerText()).toBe(original);
+          await expect(page.getByText('Previous slide',{exact:true})).toHaveCount(0);await expect(page.getByRole('status')).toContainText('Slide 1 of');
           await page.getByRole('button',{name:'Close story'}).click();await expect(story).not.toBeVisible();
           row.checks=['tap advances','hold pauses progress','hold release does not advance','previous returns','close dismisses'];
         }
@@ -100,7 +102,8 @@ try {
     await page.getByRole('button',{name:'Open Daily Wrap'}).click();
     await page.waitForTimeout(100);const progress=await page.locator('.story-progress').innerHTML();
     await page.waitForTimeout(600);expect(await page.locator('.story-progress').innerHTML()).toBe(progress);
-    row.status='PASS';row.checks=['reduced motion disables automatic progress'];
+    const story=page.locator('.story-card');const original=await story.innerText();await page.getByRole('button',{name:'Next slide'}).click();expect(await story.innerText()).not.toBe(original);
+    row.status='PASS';row.checks=['reduced motion disables automatic progress','reduced motion tap advances'];
   } catch(error) {row.status='FAIL';row.error=error.message.split('\n')[0]}
   finally {if(context)await context.close()}
   report.checks.push(row);console.log(JSON.stringify(row));

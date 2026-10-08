@@ -83,7 +83,8 @@
       "reducedMotion": true,
       "status": "PASS",
       "checks": [
-        "reduced motion disables automatic progress"
+        "reduced motion disables automatic progress",
+        "reduced motion tap advances"
       ]
     }
   ]
