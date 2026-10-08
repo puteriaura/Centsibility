@@ -1,0 +1,124 @@
+{
+  "label": "PARTIAL",
+  "scope": "Running local app with synthetic demo bypass; remote requests blocked. No backend, PIN race or live AI sign-off.",
+  "checks": [
+    {
+      "item": "Market",
+      "width": 360,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible investment landmark before capture",
+        "browsable catalogue rows or explicit state",
+        "nvda row or explicit state when picker available",
+        "nonblank screenshot after assertion"
+      ]
+    },
+    {
+      "item": "Recap",
+      "width": 360,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "tap changes 1 to 2",
+        "hold keeps index and progress unchanged",
+        "hold release does not count as tap",
+        "resume changes 2 to 3",
+        "back changes 3 to 2",
+        "close removes index and story"
+      ]
+    },
+    {
+      "item": "Card",
+      "width": 360,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "sample number initially absent",
+        "synthetic demo PIN reveals sample",
+        "number visible at 29 seconds",
+        "number absent at 30 seconds (controlled browser clock)"
+      ]
+    },
+    {
+      "item": "Market",
+      "width": 390,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible investment landmark before capture",
+        "browsable catalogue rows or explicit state",
+        "nvda row or explicit state when picker available",
+        "nonblank screenshot after assertion"
+      ]
+    },
+    {
+      "item": "Recap",
+      "width": 390,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "tap changes 1 to 2",
+        "hold keeps index and progress unchanged",
+        "hold release does not count as tap",
+        "resume changes 2 to 3",
+        "back changes 3 to 2",
+        "close removes index and story"
+      ]
+    },
+    {
+      "item": "Card",
+      "width": 390,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "sample number initially absent",
+        "synthetic demo PIN reveals sample",
+        "number visible at 29 seconds",
+        "number absent at 30 seconds (controlled browser clock)"
+      ]
+    },
+    {
+      "item": "Market",
+      "width": 1440,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible investment landmark before capture",
+        "browsable catalogue rows or explicit state",
+        "nvda row or explicit state when picker available",
+        "nonblank screenshot after assertion"
+      ]
+    },
+    {
+      "item": "Recap",
+      "width": 1440,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "tap changes 1 to 2",
+        "hold keeps index and progress unchanged",
+        "hold release does not count as tap",
+        "resume changes 2 to 3",
+        "back changes 3 to 2",
+        "close removes index and story"
+      ]
+    },
+    {
+      "item": "Card",
+      "width": 1440,
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "sample number initially absent",
+        "synthetic demo PIN reveals sample",
+        "number visible at 29 seconds",
+        "number absent at 30 seconds (controlled browser clock)"
+      ]
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "failed": 0
+  }
+}
