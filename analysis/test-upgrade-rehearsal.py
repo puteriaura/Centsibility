@@ -1,3 +1,5 @@
+import sys
+sys.dont_write_bytecode=True
 import importlib.util
 from pathlib import Path
 p=Path(__file__).with_name('upgrade-rehearsal.py')

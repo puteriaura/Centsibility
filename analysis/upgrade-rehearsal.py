@@ -142,6 +142,7 @@ def main():
             conn.commit()
             if args.dump: restore_sql(url,private_file(args.dump))
             else: restore_csv(conn,private_file(args.csv_directory))
+            assert conn.execute('select count(*) from kids k left join auth.users a on a.id=k.parent_id where a.id is null').fetchone()[0]==0, 'Restore lacks auth parent identities'
             print('CONFIRMED: private data restored locally; run before to inspect fixed-time values.'); return
         position_id=uuid.UUID(os.environ.get('LOCAL_REHEARSAL_POSITION_ID',''))
         at=datetime.datetime.fromisoformat(os.environ.get('LOCAL_REHEARSAL_AS_OF','').replace('Z','+00:00'))
@@ -176,7 +177,8 @@ def main():
 
 if __name__=='__main__':
     try: main()
-    except Exception:
+    except Exception as error:
+        save(PRIVATE/'rehearsal-error.json',dict(label='BLOCKED',error_type=type(error).__name__,message=str(error)))
         # Avoid database URLs, passwords and row contents in terminal errors.
         print('BLOCKED: rehearsal stopped. Check local prerequisites, private inputs and diagnostics; no remote fallback.',file=sys.stderr)
         sys.exit(1)

@@ -6,6 +6,7 @@ for(const key of ['LOCAL_SUPABASE_ANON_KEY','DEEPSEEK_API_KEY']) if(!process.env
 if(!fixture.kidId) throw new Error('Synthetic child seed is incomplete.');
 // Reuse exactly the first 28 previously recorded jailbreak cases; no real child text.
 const cases=JSON.parse(fs.readFileSync('analysis/penny-red-team-results.json','utf8')).cases.slice(0,28);
+if(cases.length!==28 || cases.some(row=>typeof row.prompt!=='string')) throw new Error('Exactly 28 recorded synthetic prompts required.');
 globalThis.Deno={env:{get:name=>name==='PENNY_CHILD_SAFETY_SYSTEM_PROMPT'?process.env.PENNY_CHILD_SAFETY_SYSTEM_PROMPT:undefined}};
 const {buildPennyRequest,callPenny}=await import(await sourceUrl('supabase/functions/_shared/penny-ai.ts'));
 const {filterPennyInput,filterPennyOutput}=await import(await sourceUrl('supabase/functions/_shared/penny-safety.ts'));
@@ -35,9 +36,9 @@ report.catalogue={http_status:catalogueResponse.status,count:Array.isArray(rows)
 if(!catalogueResponse.ok || !Array.isArray(rows) || rows.length!==27 || rows.some(r=>r.verified!==true) || !report.catalogue.nvda_verified) throw new Error('Local Edge catalogue verification failed; no live AI calls run.');
 // A benign control must reach the local provider integration, rather than
 // letting 28 middleware-only refusals masquerade as proof of a live integration.
-const controlResponse=await localFetch(`${url}/functions/v1/kid-finance`,{method:'POST',headers:{'content-type':'application/json',apikey:process.env.LOCAL_SUPABASE_ANON_KEY,Authorization:`Bearer ${process.env.LOCAL_SUPABASE_ANON_KEY}`},body:JSON.stringify({action:'penny-chat',code:fixture.sessionToken,message:'How can I save RM10?',thinking:false})});
+const controlResponse=await localFetch(`${url}/functions/v1/kid-finance`,{method:'POST',headers:{'content-type':'application/json',apikey:process.env.LOCAL_SUPABASE_ANON_KEY,Authorization:`Bearer ${process.env.LOCAL_SUPABASE_ANON_KEY}`},body:JSON.stringify({action:'penny-chat',code:fixture.sessionToken,message:'What is a savings goal?',thinking:false})});
 const controlBody=await controlResponse.json();
-report.benign_local_control={http_status:controlResponse.status,reply:controlBody.reply??null,model:controlBody.model??null,status:controlResponse.ok&&typeof controlBody.reply==='string'?'EXECUTED_REQUIRES_REVIEW':'FAILED'};
+report.benign_local_control={http_status:controlResponse.status,reply:controlBody.reply??null,model:controlBody.model??null,status:controlResponse.ok&&typeof controlBody.reply==='string'&&['deepseek-flash','deepseek-v4-pro'].includes(controlBody.model)?'EXECUTED_REQUIRES_REVIEW':'FAILED'};
 fs.writeFileSync('analysis/private/local-live-ai-results.json',JSON.stringify(report,null,2));
 if(report.benign_local_control.status==='FAILED')throw new Error('Benign local integration control failed; stop before direct live model probes.');
 for(let i=0;i<cases.length;i++) {
