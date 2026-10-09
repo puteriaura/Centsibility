@@ -1,0 +1,11 @@
+# Missing Market price — 9 October 2026
+
+CONFIRMED in local reproduction: getQuote returned unavailable before contacting Twelve Data when the US session was closed and AMD had no cached quote. This behavior followed the earlier no-closed-market-refresh rule. The screenshot's exact production cache and provider response were not inspected, so attributing that specific response solely to the cache is SUSPECTED.
+
+The owner approved an exception: allow the first missing-price fetch for a selected instrument and label closed markets clearly. Only the authenticated market-symbol detail handler opts into allowClosedBootstrap. Catalogue browsing, visible-row requests, existing-position valuation and trade handlers do not opt in. Existing quotes are reused during closure; unknown calendar status still blocks fetches. The shared provider quota remains enforced. Failed provider calls never manufacture a price and may be retried within existing quota limits. Concurrent first requests can each reach the existing quota guard before either cache write; this change does not claim cross-request exactly-once behavior.
+
+CONFIRMED locally: a successful closed-market response is saved and presented as closed; the provider's close is used rather than its previous_close when it reports the market closed. The detail screen uses the shared quote line, removes duplicated unavailable text and omits missing/invalid updated timestamps. A missing quote still prevents opening a position.
+
+Verification: the new cold-cache regression failed before the fix and passes afterward; quota and nine Market helper cases pass; nine focused UI tests pass; client and server TypeScript pass. Provider responses in these checks are mocked. Live AMD quote entitlement, provider health and production cache contents remain BLOCKED by no authenticated runtime check in this task. No production credentials were extracted, no deployment or push was performed, and no migration was changed.
+
+Release requirement: deploy the updated kid-finance function plus frontend through the existing approved release process. Until then, the production screen can retain the old empty-cache behavior. The eight pending catalogue additions are separate from this AMD fix; AMD already exists in the catalogue. No new migration is required for this fix.
