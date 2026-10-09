@@ -1,0 +1,626 @@
+{
+  "label": "PARTIAL",
+  "scope": "Running local app with synthetic demo bypass; remote requests blocked. No backend, PIN race or live AI sign-off.",
+  "checks": [
+    {
+      "item": "Home",
+      "width": 360,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Chat",
+      "width": 360,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow",
+        "composer grows with multiline text",
+        "provider-neutral disclosure visible"
+      ]
+    },
+    {
+      "item": "Market",
+      "width": 360,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible investment landmark before capture",
+        "browsable catalogue rows or explicit state",
+        "NVDA visible for nvda, NVDA, Nvda and NVIDIA when picker available",
+        "nonblank screenshot after assertion"
+      ]
+    },
+    {
+      "item": "Recap",
+      "width": 360,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "tap changes 1 to 2",
+        "hold keeps index and progress unchanged",
+        "hold release does not count as tap",
+        "resume changes 2 to 3",
+        "back changes 3 to 2",
+        "close removes index and story"
+      ]
+    },
+    {
+      "item": "Settings",
+      "width": 360,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "Light Dark System switch",
+        "device preference persists across reload",
+        "OS reduced motion takes priority"
+      ]
+    },
+    {
+      "item": "Card",
+      "width": 360,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "sample number initially absent",
+        "synthetic demo PIN reveals sample",
+        "number visible at 29 seconds",
+        "number absent at 30 seconds (controlled browser clock)"
+      ]
+    },
+    {
+      "item": "Home",
+      "width": 390,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Chat",
+      "width": 390,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow",
+        "composer grows with multiline text",
+        "provider-neutral disclosure visible"
+      ]
+    },
+    {
+      "item": "Market",
+      "width": 390,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible investment landmark before capture",
+        "browsable catalogue rows or explicit state",
+        "NVDA visible for nvda, NVDA, Nvda and NVIDIA when picker available",
+        "nonblank screenshot after assertion"
+      ]
+    },
+    {
+      "item": "Recap",
+      "width": 390,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "tap changes 1 to 2",
+        "hold keeps index and progress unchanged",
+        "hold release does not count as tap",
+        "resume changes 2 to 3",
+        "back changes 3 to 2",
+        "close removes index and story"
+      ]
+    },
+    {
+      "item": "Settings",
+      "width": 390,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "Light Dark System switch",
+        "device preference persists across reload",
+        "OS reduced motion takes priority"
+      ]
+    },
+    {
+      "item": "Card",
+      "width": 390,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "sample number initially absent",
+        "synthetic demo PIN reveals sample",
+        "number visible at 29 seconds",
+        "number absent at 30 seconds (controlled browser clock)"
+      ]
+    },
+    {
+      "item": "Home",
+      "width": 430,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Chat",
+      "width": 430,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow",
+        "composer grows with multiline text",
+        "provider-neutral disclosure visible"
+      ]
+    },
+    {
+      "item": "Market",
+      "width": 430,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible investment landmark before capture",
+        "browsable catalogue rows or explicit state",
+        "NVDA visible for nvda, NVDA, Nvda and NVIDIA when picker available",
+        "nonblank screenshot after assertion"
+      ]
+    },
+    {
+      "item": "Recap",
+      "width": 430,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "tap changes 1 to 2",
+        "hold keeps index and progress unchanged",
+        "hold release does not count as tap",
+        "resume changes 2 to 3",
+        "back changes 3 to 2",
+        "close removes index and story"
+      ]
+    },
+    {
+      "item": "Settings",
+      "width": 430,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "Light Dark System switch",
+        "device preference persists across reload",
+        "OS reduced motion takes priority"
+      ]
+    },
+    {
+      "item": "Card",
+      "width": 430,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "sample number initially absent",
+        "synthetic demo PIN reveals sample",
+        "number visible at 29 seconds",
+        "number absent at 30 seconds (controlled browser clock)"
+      ]
+    },
+    {
+      "item": "Home",
+      "width": 1440,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Chat",
+      "width": 1440,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow",
+        "composer grows with multiline text",
+        "provider-neutral disclosure visible"
+      ]
+    },
+    {
+      "item": "Market",
+      "width": 1440,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible investment landmark before capture",
+        "browsable catalogue rows or explicit state",
+        "NVDA visible for nvda, NVDA, Nvda and NVIDIA when picker available",
+        "nonblank screenshot after assertion"
+      ]
+    },
+    {
+      "item": "Recap",
+      "width": 1440,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "tap changes 1 to 2",
+        "hold keeps index and progress unchanged",
+        "hold release does not count as tap",
+        "resume changes 2 to 3",
+        "back changes 3 to 2",
+        "close removes index and story"
+      ]
+    },
+    {
+      "item": "Settings",
+      "width": 1440,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "Light Dark System switch",
+        "device preference persists across reload",
+        "OS reduced motion takes priority"
+      ]
+    },
+    {
+      "item": "Card",
+      "width": 1440,
+      "theme": "light",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "sample number initially absent",
+        "synthetic demo PIN reveals sample",
+        "number visible at 29 seconds",
+        "number absent at 30 seconds (controlled browser clock)"
+      ]
+    },
+    {
+      "item": "Home",
+      "width": 360,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Chat",
+      "width": 360,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow",
+        "composer grows with multiline text",
+        "provider-neutral disclosure visible"
+      ]
+    },
+    {
+      "item": "Market",
+      "width": 360,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible investment landmark before capture",
+        "browsable catalogue rows or explicit state",
+        "NVDA visible for nvda, NVDA, Nvda and NVIDIA when picker available",
+        "nonblank screenshot after assertion"
+      ]
+    },
+    {
+      "item": "Recap",
+      "width": 360,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "tap changes 1 to 2",
+        "hold keeps index and progress unchanged",
+        "hold release does not count as tap",
+        "resume changes 2 to 3",
+        "back changes 3 to 2",
+        "close removes index and story"
+      ]
+    },
+    {
+      "item": "Settings",
+      "width": 360,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "Light Dark System switch",
+        "device preference persists across reload",
+        "OS reduced motion takes priority"
+      ]
+    },
+    {
+      "item": "Card",
+      "width": 360,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "sample number initially absent",
+        "synthetic demo PIN reveals sample",
+        "number visible at 29 seconds",
+        "number absent at 30 seconds (controlled browser clock)"
+      ]
+    },
+    {
+      "item": "Home",
+      "width": 390,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Chat",
+      "width": 390,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow",
+        "composer grows with multiline text",
+        "provider-neutral disclosure visible"
+      ]
+    },
+    {
+      "item": "Market",
+      "width": 390,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible investment landmark before capture",
+        "browsable catalogue rows or explicit state",
+        "NVDA visible for nvda, NVDA, Nvda and NVIDIA when picker available",
+        "nonblank screenshot after assertion"
+      ]
+    },
+    {
+      "item": "Recap",
+      "width": 390,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "tap changes 1 to 2",
+        "hold keeps index and progress unchanged",
+        "hold release does not count as tap",
+        "resume changes 2 to 3",
+        "back changes 3 to 2",
+        "close removes index and story"
+      ]
+    },
+    {
+      "item": "Settings",
+      "width": 390,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "Light Dark System switch",
+        "device preference persists across reload",
+        "OS reduced motion takes priority"
+      ]
+    },
+    {
+      "item": "Card",
+      "width": 390,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "sample number initially absent",
+        "synthetic demo PIN reveals sample",
+        "number visible at 29 seconds",
+        "number absent at 30 seconds (controlled browser clock)"
+      ]
+    },
+    {
+      "item": "Home",
+      "width": 430,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Chat",
+      "width": 430,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow",
+        "composer grows with multiline text",
+        "provider-neutral disclosure visible"
+      ]
+    },
+    {
+      "item": "Market",
+      "width": 430,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible investment landmark before capture",
+        "browsable catalogue rows or explicit state",
+        "NVDA visible for nvda, NVDA, Nvda and NVIDIA when picker available",
+        "nonblank screenshot after assertion"
+      ]
+    },
+    {
+      "item": "Recap",
+      "width": 430,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "tap changes 1 to 2",
+        "hold keeps index and progress unchanged",
+        "hold release does not count as tap",
+        "resume changes 2 to 3",
+        "back changes 3 to 2",
+        "close removes index and story"
+      ]
+    },
+    {
+      "item": "Settings",
+      "width": 430,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "Light Dark System switch",
+        "device preference persists across reload",
+        "OS reduced motion takes priority"
+      ]
+    },
+    {
+      "item": "Card",
+      "width": 430,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "sample number initially absent",
+        "synthetic demo PIN reveals sample",
+        "number visible at 29 seconds",
+        "number absent at 30 seconds (controlled browser clock)"
+      ]
+    },
+    {
+      "item": "Home",
+      "width": 1440,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow"
+      ]
+    },
+    {
+      "item": "Chat",
+      "width": 1440,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible page landmark",
+        "no page-wide horizontal overflow",
+        "composer grows with multiline text",
+        "provider-neutral disclosure visible"
+      ]
+    },
+    {
+      "item": "Market",
+      "width": 1440,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "visible investment landmark before capture",
+        "browsable catalogue rows or explicit state",
+        "NVDA visible for nvda, NVDA, Nvda and NVIDIA when picker available",
+        "nonblank screenshot after assertion"
+      ]
+    },
+    {
+      "item": "Recap",
+      "width": 1440,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "tap changes 1 to 2",
+        "hold keeps index and progress unchanged",
+        "hold release does not count as tap",
+        "resume changes 2 to 3",
+        "back changes 3 to 2",
+        "close removes index and story"
+      ]
+    },
+    {
+      "item": "Settings",
+      "width": 1440,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "Light Dark System switch",
+        "device preference persists across reload",
+        "OS reduced motion takes priority"
+      ]
+    },
+    {
+      "item": "Card",
+      "width": 1440,
+      "theme": "dark",
+      "label": "CONFIRMED",
+      "status": "PASS",
+      "assertions": [
+        "sample number initially absent",
+        "synthetic demo PIN reveals sample",
+        "number visible at 29 seconds",
+        "number absent at 30 seconds (controlled browser clock)"
+      ]
+    }
+  ],
+  "summary": {
+    "passed": 48,
+    "failed": 0
+  }
+}

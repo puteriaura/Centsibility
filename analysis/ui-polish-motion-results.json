@@ -1,0 +1,11 @@
+{
+  "label": "CONFIRMED",
+  "scope": "Local synthetic demo only; remote requests blocked",
+  "checks": [
+    "Dark action icons meet 3:1 contrast against their circle backgrounds",
+    "System theme follows live OS appearance changes",
+    "Reduced-motion recap advances by tap and arrow, with no automatic advance",
+    "Parent appearance controls switch Light and System",
+    "Simulated 500px visual viewport keeps Market Back button reachable, hides dock and supports Escape"
+  ]
+}
