@@ -182,3 +182,8 @@ CONFIRMED local-only revision: new forward migration `20261009010000_market_sele
 ### Pending missing-price fix — 9 October 2026
 
 Owner-approved exception in adcfdaa: the kid-finance market-symbol detail action may obtain the initial quote for an uncached instrument while the market is closed. List browsing and existing cached quotes retain the no-closed-refresh rule and all provider quota checks remain active. Frontend correction ee2ee82 labels closed/saved prices and suppresses absent timestamps. No migration is needed for this AMD fix. Release kid-finance before the frontend, with the normal backup and project checks; no deployment was performed for this fix. Live provider entitlement and response must be checked after approved release using an authorized normal session.
+
+
+### Completed Market release — 9 October 2026
+
+See RELEASE-MARKET-20261009.md. kid-finance v14 and frontend deployment dpl_8fhYStspfdwzc5E8HgEm1XE75wjJ are live; no migration was applied. Production public Supabase settings are configured. Future isolated frontend uploads must include the four client-imported public shared modules: market-screening.ts, market-calendar.ts, market-types.ts and penny-intents.ts. Trace all src imports and build the exact upload package before deployment. Exclude analysis/private, tests, node_modules and generated dist. Validate the candidate's public project reference and login-page rendering before primary-domain promotion. Never bypass Vercel's vulnerable-package block; use the patched locked TanStack Start release.
