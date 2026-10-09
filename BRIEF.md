@@ -68,3 +68,8 @@ Updated landing components; responsive visual review; build, type, lint and exis
 
 ## Open risks
 Google Fonts needs network access. Existing unrelated working-tree changes and check failures must be reported without modifying them.
+
+
+## Approved missing-price exception — 9 October 2026
+
+The owner approved one initial quote fetch while the market is closed when a selected instrument has no cached quote, with a clear market-closed label. The exception applies to instrument details only; list browsing and existing cached prices still do not refresh while closed. Provider quotas remain enforced. This is implementation approval, not remote deployment approval.
