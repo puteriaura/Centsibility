@@ -1,12 +1,16 @@
+import { normalizeUsername } from "../_shared/username.ts";
+import { issueKidSession, resolveKidSession, revokeKidSession } from "../_shared/kid-session.ts";
+import { isCodeUsable, INVALID_ACCESS_CODE } from "../_shared/access-code.ts";
+import { preAuthLimit, actorLimit, pennyGlobalLimit, hit, hashKey, tooMany } from "../_shared/rate-limit.ts";
+import { validateAvatarImage } from "../_shared/image.ts";
+import { logEvent } from "../_shared/log.ts";
 import { minimizePennyQuestion } from "../_shared/penny-minimization.ts";
 import { filterPennyInput } from "../_shared/penny-safety.ts";
 import { isKidSessionToken } from "../_shared/kid-session-token.ts";
 // supabase/functions/kid-finance/index.ts
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import bcrypt from "npm:bcryptjs";
-import { encodeHex } from "https://deno.land/std@0.208.0/encoding/hex.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.105.3";
+import bcrypt from "npm:bcryptjs@3.0.3";
 import { checkKidPin } from "./pin.ts";
 import {
   buildPennyRequest,
@@ -38,6 +42,13 @@ const corsHeaders = {
 // ---------------------------------------------------------------------------
 // Response helpers (Fixed - always include CORS headers)
 // ---------------------------------------------------------------------------
+function sessionInvalid(): Response {
+  return new Response(JSON.stringify({
+    error: "You were signed out. Please sign in again.",
+    code: "session_invalid",
+  }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+}
+
 function jsonOk(data: unknown): Response {
   return new Response(JSON.stringify(data), {
     status: 200,
@@ -52,7 +63,7 @@ function jsonError(message: string, status = 400, detail?: unknown): Response {
   const body: Record<string, unknown> = { error: message };
   if (detail !== undefined) body.detail = String(detail);
 
-  console.error(`[kid-finance] ${status}: ${message}`, detail ?? "");
+  console.error(`[kid-finance] ${status}: ${message}`);
 
   return new Response(JSON.stringify(body), {
     status,
@@ -68,6 +79,7 @@ function jsonError(message: string, status = 400, detail?: unknown): Response {
 // ---------------------------------------------------------------------------
 const makeAdmin = (url: string, key: string) => createClient(url, key);
 type Admin = ReturnType<typeof makeAdmin>;
+const requestKids = new WeakMap<Admin, NonNullable<Awaited<ReturnType<typeof resolveKidSession>>>>();
 
 const RESOLVE_ERRORS: Record<string, [string, number]> = {
   not_found: ["Not found", 404],
@@ -130,12 +142,12 @@ async function safeParseBody(req: Request): Promise<Record<string, unknown>> {
 // ---------------------------------------------------------------------------
 // Actions that do NOT require a session token (pre-auth only)
 // ---------------------------------------------------------------------------
-const PRE_AUTH_ACTIONS = new Set(["login", "login-by-code", "register", "verify-access-code", "set-initial-pin"]);
+const PRE_AUTH_ACTIONS = new Set(["login", "verify-access-code", "set-initial-pin"]);
 
 // ---------------------------------------------------------------------------
 // Main handler
 // ---------------------------------------------------------------------------
-serve(async (req: Request) => {
+Deno.serve(async (req: Request) => {
   const requestId = crypto.randomUUID().slice(0, 8);
 
   // ✅ ALWAYS handle CORS preflight first
@@ -168,7 +180,7 @@ serve(async (req: Request) => {
   const action = typeof body.action === "string" ? body.action : undefined;
 
   // Request bodies contain account session tokens and must never be logged.
-  if (action !== "penny-chat") console.log(`[kid-finance][${requestId}] action="${action ?? "MISSING"}"`);
+  logEvent({ fn: "kid-finance", requestId, action });
 
   if (!action) return jsonError('Missing required field: "action"', 400);
 
@@ -176,37 +188,38 @@ serve(async (req: Request) => {
   const params = { ...body } as Record<string, unknown>;
   delete params.action;
 
+  if (PRE_AUTH_ACTIONS.has(action)) {
+    const limited = await preAuthLimit(admin, req, action, params.username, corsHeaders);
+    if (limited) return limited;
+  }
+
   // ── Security gate ────────────────────────────────────────────────────────
   if (!PRE_AUTH_ACTIONS.has(action)) {
     const token = typeof params.code === "string" ? params.code.trim() : "";
     if (!isKidSessionToken(token)) {
       console.warn(`[kid-finance][${requestId}] Rejected action="${action}": missing session token`);
-      return jsonError("Unauthorized: missing session token", 401);
+      return sessionInvalid();
     }
 
-    const { data: exists, error: gateErr } = await admin
-      .from("kids")
-      .select("id")
-      .eq("session_token", token)
-      .maybeSingle();
-
-    if (gateErr) {
-      return jsonError(`Auth check failed: ${gateErr.message}`, 500);
-    }
-
-    if (!exists) {
-      console.warn(`[kid-finance][${requestId}] Rejected action="${action}": invalid token`);
-      return jsonError("Unauthorized: invalid or expired session", 401);
-    }
+    const sessionLimit = await hit(admin, "kid-session", await hashKey(token), 120, 60);
+    if (!sessionLimit.allowed) return tooMany(sessionLimit.retryAfter, corsHeaders);
+    let kid;
+    try { kid = await resolveKidSession(admin, token); }
+    catch { return jsonError("Session check unavailable. Please try again.", 503); }
+    if (!kid) return sessionInvalid();
+    requestKids.set(admin, kid);
+    const limited = await actorLimit(admin, "kid", kid.id, action, corsHeaders);
+    if (limited) return limited;
   }
 
   try {
     switch (action) {
+      case "logout":
+        await revokeKidSession(admin, String(params.code).trim());
+        return jsonOk({ ok: true });
       case "login":            return await handleLogin(admin, params, requestId);
-      case "login-by-code":    return await handleLoginByCode(admin, params, requestId);
       case "verify-access-code": return await handleVerifyAccessCode(admin, params, requestId);
       case "set-initial-pin":  return await handleSetInitialPin(admin, params, requestId);
-      case "register":         return await handleRegister(admin, params, requestId);
       case "get-state":        return await handleGetState(admin, params, requestId);
       case "get-history":      return await handleGetHistory(admin, params, requestId);
       case "mark-notifications-read": return await handleMarkNotificationsRead(admin, params, requestId);
@@ -249,6 +262,7 @@ serve(async (req: Request) => {
         return jsonError(`Unknown action: "${action}"`, 400);
     }
   } catch (err: unknown) {
+    if (err instanceof Response) return err;
     const msg = err instanceof Error ? err.message : String(err);
     const stack = err instanceof Error ? err.stack : undefined;
     console.error(`[kid-finance][${requestId}] Unhandled error in action="${action}":`, msg, stack ?? "");
@@ -260,31 +274,14 @@ serve(async (req: Request) => {
 // Shared helpers
 // ---------------------------------------------------------------------------
 
-function randomHex(bytes: number): string {
-  const array = new Uint8Array(bytes);
-  crypto.getRandomValues(array);
-  return encodeHex(array);
-}
 
-async function sha256(text: string): Promise<string> {
-  const msgUint8 = new TextEncoder().encode(text);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-  return encodeHex(new Uint8Array(hashBuffer));
-}
 
-async function getKid(admin: Admin, token: unknown, requestId: string, quiet = false) {
-  if (!isKidSessionToken(token)) {
-    throw new Error("Missing or invalid session code");
-  }
-  const { data, error } = await admin
-    .from("kids").select("*").eq("session_token", token).maybeSingle();
 
-  if (error) {
-    throw new Error(`DB error: ${error.message}`);
-  }
-  if (!data) throw new Error("Invalid or expired session");
 
-  if (!quiet) console.log(`[kid-finance][${requestId}] getKid: id=${data.id} name="${data.name}"`);
+async function getKid(admin: Admin, _token: unknown, requestId: string, quiet = false) {
+  const data = requestKids.get(admin);
+  if (!data) throw sessionInvalid();
+  if (!quiet) logEvent({ fn: "kid-finance", requestId, kidId: data.id });
   return data;
 }
 
@@ -302,13 +299,12 @@ async function notifyParent(
 // ---------------------------------------------------------------------------
 
 async function handleLogin(admin: Admin, params: Record<string, unknown>, requestId: string) {
-  const username = typeof params.username === "string" ? params.username.trim() : "";
+  const username = typeof params.username === "string" ? normalizeUsername(params.username) : "";
   const pin = typeof params.pin === "string" ? params.pin.trim() : "";
   if (!username || !pin) return jsonError("Missing username or PIN", 400);
   if (pin.length < 6 || !/^\d{6}$/.test(pin)) {
     return jsonError("PINs are now 6 digits. Ask your parent to tap Reset PIN for a new access code.", 400);
   }
-  console.log(`[kid-finance][${requestId}] handleLogin username="${username}"`);
 
   const { data: kid, error: kidErr } = await admin.from("kids").select("*").eq("username", username).maybeSingle();
   if (kidErr) return jsonError(`DB error: ${kidErr.message}`, 500);
@@ -321,27 +317,12 @@ async function handleLogin(admin: Admin, params: Record<string, unknown>, reques
   const pinCheck = await checkKidPin(admin, kid, pin);
   if (!pinCheck.ok) return jsonError(pinCheck.error || "Invalid username or PIN", pinCheck.status || 400);
 
-  const sessionToken = randomHex(32);
-  await admin.from("kids").update({ session_token: sessionToken }).eq("id", kid.id);
+  const sessionToken = await issueKidSession(admin, kid.id, kid.hashed_pin);
   console.log(`[kid-finance][${requestId}] handleLogin success kid id=${kid.id}`);
   return jsonOk({ kidId: kid.id, name: kid.comfort_name || kid.name, code: sessionToken });
 }
 
-async function handleLoginByCode(admin: Admin, params: Record<string, unknown>, requestId: string) {
-  const loginCode = typeof params.loginCode === "string" ? params.loginCode.trim().toUpperCase() : "";
-  if (!loginCode) return jsonError("Missing loginCode", 400);
 
-  const { data: kid, error: kidErr } = await admin.from("kids").select("*").eq("login_code", loginCode).maybeSingle();
-  if (kidErr) return jsonError(`DB error: ${kidErr.message}`, 500);
-  if (!kid) return jsonError("Invalid access code. Please check and try again.", 400);
-
-  if (kid.hashed_pin) {
-    return jsonError("This access code has already been redeemed. Please sign in with your 6-digit PIN.", 400);
-  }
-
-  console.log(`[kid-finance][${requestId}] handleLoginByCode success kidId=${kid.id}`);
-  return jsonOk({ needsPinSetup: true, kidId: kid.id, username: kid.username, name: kid.comfort_name || kid.name });
-}
 
 async function handleVerifyAccessCode(admin: Admin, params: Record<string, unknown>, requestId: string) {
   const loginCode = typeof params.loginCode === "string" ? params.loginCode.trim().toUpperCase() : "";
@@ -349,15 +330,11 @@ async function handleVerifyAccessCode(admin: Admin, params: Record<string, unkno
 
   const { data: kid, error: kidErr } = await admin
     .from("kids")
-    .select("id, name, comfort_name, username, hashed_pin, login_code, birth_date, birth_year")
+    .select("id, name, comfort_name, username, hashed_pin, login_code, login_code_expires_at, birth_date, birth_year")
     .eq("login_code", loginCode)
     .maybeSingle();
   if (kidErr) return jsonError(`DB error: ${kidErr.message}`, 500);
-  if (!kid) return jsonError("Invalid access code. Please check and try again.", 400);
-
-  if (kid.hashed_pin) {
-    return jsonError("This access code has already been used. Please log in with your username and 6-digit PIN.", 400);
-  }
+  if (!kid || !isCodeUsable(kid)) return jsonError(INVALID_ACCESS_CODE, 400);
 
   console.log(`[kid-finance][${requestId}] handleVerifyAccessCode success kidId=${kid.id}`);
   return jsonOk({
@@ -413,15 +390,11 @@ async function handleSetInitialPin(admin: Admin, params: Record<string, unknown>
 
   const { data: kid, error: kidErr } = await admin
     .from("kids")
-    .select("id, name, username, hashed_pin, login_code, birth_date, birth_year")
+    .select("id, name, username, hashed_pin, login_code, login_code_expires_at, birth_date, birth_year")
     .eq("login_code", loginCode)
     .maybeSingle();
   if (kidErr) return jsonError(`DB error: ${kidErr.message}`, 500);
-  if (!kid) return jsonError("Invalid access code.", 400);
-
-  if (kid.hashed_pin) {
-    return jsonError("This code was just used. Sign in with your PIN.", 409);
-  }
+  if (!kid || !isCodeUsable(kid)) return jsonError(INVALID_ACCESS_CODE, 400);
 
   let hashedPin: string;
   try {
@@ -430,11 +403,9 @@ async function handleSetInitialPin(admin: Admin, params: Record<string, unknown>
     return jsonError("Failed to hash PIN", 500, e);
   }
 
-  const sessionToken = randomHex(32);
   const updateData: Record<string, unknown> = {
     hashed_pin: hashedPin,
     login_code: null,
-    session_token: sessionToken,
     failed_login_attempts: 0,
     locked_until: null,
   };
@@ -451,63 +422,22 @@ async function handleSetInitialPin(admin: Admin, params: Record<string, unknown>
     .update(updateData)
     .eq("id", kid.id)
     .is("hashed_pin", null)
+    .eq("login_code", loginCode)
+    .gt("login_code_expires_at", new Date().toISOString())
     .select("id, name, comfort_name");
 
   if (updateErr) return jsonError(`DB error: ${updateErr.message}`, 500);
   if (!updatedRows || updatedRows.length === 0) {
-    return jsonError("This code was just used. Sign in with your PIN.", 409);
+    return jsonError(INVALID_ACCESS_CODE, 400);
   }
 
   const updatedKid = updatedRows[0];
+  const sessionToken = await issueKidSession(admin, kid.id, hashedPin);
   console.log(`[kid-finance][${requestId}] handleSetInitialPin success kidId=${kid.id}`);
   return jsonOk({ ok: true, kidId: kid.id, name: updatedKid.comfort_name || updatedKid.name, code: sessionToken });
 }
 
-async function handleRegister(admin: Admin, params: Record<string, unknown>, requestId: string) {
-  const setupCode = typeof params.setupCode === "string" ? params.setupCode.trim() : "";
-  const name = typeof params.name === "string" ? params.name.trim() : "";
-  const username = typeof params.username === "string" ? params.username.trim() : "";
-  const pin = typeof params.pin === "string" ? params.pin : "";
-  if (!setupCode || !name || !username || !pin) return jsonError("Missing required fields: setupCode, name, username, pin", 400);
-  if (!/^\d{6}$/.test(pin)) return jsonError("PIN must be exactly 6 digits", 400);
-  console.log(`[kid-finance][${requestId}] handleRegister username="${username}"`);
 
-  const parts = setupCode.split("_");
-  if (parts.length !== 2) return jsonError("Invalid setup code format", 400);
-  const [id, rawKey] = parts;
-
-  const { data: keyData, error: keyErr } = await admin.from("child_creation_keys").select("*").eq("id", id).maybeSingle();
-  if (keyErr) return jsonError(`DB error: ${keyErr.message}`, 500);
-  if (!keyData) return jsonError("Setup code not found", 400);
-  if (keyData.used) return jsonError("Setup code already used", 400);
-  if (new Date() > new Date(keyData.expires_at)) return jsonError("Setup code expired", 400);
-
-  const expectedHash = await sha256(rawKey + keyData.salt);
-  if (expectedHash !== keyData.hashed_key) return jsonError("Invalid setup code", 400);
-
-  const { data: existingUser } = await admin.from("kids").select("id").eq("username", username).maybeSingle();
-  if (existingUser) return jsonError("Username already taken", 400);
-
-  let hashedPin: string;
-  try { hashedPin = await bcrypt.hash(pin, 10); }
-  catch (e) { return jsonError("Failed to hash PIN", 500, e); }
-
-  const loginCode = randomHex(3).toUpperCase();
-  const sessionToken = randomHex(32);
-
-  const { data: kid, error: insertErr } = await admin.from("kids").insert({
-    parent_id: keyData.parent_id, name, username,
-    hashed_pin: hashedPin, bridge_key_hash: keyData.hashed_key,
-    login_code: loginCode, session_token: sessionToken,
-  }).select().single();
-  if (insertErr) return jsonError(`Failed to create account: ${insertErr.message}`, 500);
-
-  await admin.from("child_creation_keys").update({ used: true }).eq("id", id);
-  await admin.from("goals").insert({ kid_id: kid.id, name: "My first Tabung", emoji: "🎯", target: 100 });
-
-  console.log(`[kid-finance][${requestId}] handleRegister created kid id=${kid.id}`);
-  return jsonOk({ ok: true, kidId: kid.id, code: sessionToken });
-}
 
 // ---------------------------------------------------------------------------
 // Remaining handlers (unchanged except they now use fixed jsonOk/jsonError)
@@ -551,7 +481,6 @@ async function handleGetState(admin: Admin, params: Record<string, unknown>, req
 
   const safeKid = { ...kid };
   delete safeKid.hashed_pin;
-  delete safeKid.session_token;
   delete safeKid.login_code;
   delete safeKid.bridge_key_hash;
 
@@ -1054,7 +983,6 @@ async function handleUploadAvatar(admin: Admin, params: Record<string, unknown>,
   const kid = await getKid(admin, params.code, requestId);
   const matches = base64Image.match(/^data:([A-Za-z-+/]+);base64,(.+)$/);
   if (!matches || matches.length !== 3) return jsonError("Invalid base64 image format", 400);
-  const contentType = matches[1];
   const base64Data = matches[2];
   let bytes: Uint8Array;
   try {
@@ -1062,15 +990,39 @@ async function handleUploadAvatar(admin: Admin, params: Record<string, unknown>,
     bytes = new Uint8Array(binaryString.length);
     for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
   } catch (e) { return jsonError("Failed to decode base64 image", 400, e); }
-  const path = `${kid.id}-${Date.now()}.webp`;
-  const { error: uploadError } = await admin.storage.from("avatars").upload(path, bytes, { contentType, upsert: true });
+  const image = validateAvatarImage(bytes);
+  if (image.error) return jsonError(image.error, image.status);
+  const contentType = image.contentType;
+  const path = `kids/${kid.id}/${crypto.randomUUID()}.${image.extension}`;
+  const { error: uploadError } = await admin.storage.from("avatars").upload(path, bytes, { contentType, upsert: false });
   if (uploadError) return jsonError(`Storage upload failed: ${uploadError.message}`, 500);
   const { data: publicUrlData } = admin.storage.from("avatars").getPublicUrl(path);
   const avatarUrl = publicUrlData?.publicUrl;
   if (!avatarUrl) return jsonError("Failed to get public URL after upload", 500);
   const { error: updateErr } = await admin.from("kids").update({ avatar: avatarUrl }).eq("id", kid.id);
   if (updateErr) return jsonError(`Failed to save avatar URL: ${updateErr.message}`, 500);
-  console.log(`[kid-finance][${requestId}] handleUploadAvatar success url=${avatarUrl}`);
+  if (typeof kid.avatar === "string") {
+    let oldPath: string | undefined;
+    try {
+      const previous = new URL(kid.avatar);
+      const current = new URL(avatarUrl);
+      const prefix = "/storage/v1/object/public/avatars/";
+      if (previous.origin === current.origin && previous.pathname.startsWith(prefix)) {
+        const candidate = decodeURIComponent(previous.pathname.slice(prefix.length));
+        if ((candidate.startsWith(`kids/${kid.id}/`) || candidate.startsWith(`${kid.id}-`)) &&
+            !candidate.split("/").some(part => part === ".." || part === ".")) oldPath = candidate;
+      }
+    } catch { /* Previous avatar may be an emoji or an icon. */ }
+    if (oldPath) {
+      try {
+        const { error } = await admin.storage.from("avatars").remove([oldPath]);
+        if (error) logEvent({ event: "avatar-cleanup-failed", requestId, kidId: kid.id, status: 500 });
+      } catch {
+        logEvent({ event: "avatar-cleanup-failed", requestId, kidId: kid.id, status: 500 });
+      }
+    }
+  }
+  logEvent({ event: "avatar-saved", requestId, kidId: kid.id, status: 200 });
   return jsonOk({ avatarUrl });
 }
 
@@ -1087,7 +1039,7 @@ async function handlePennyChat(admin: Admin, params: Record<string, unknown>, re
 
   const safety = filterPennyInput(message);
   if (safety) {
-    console.log(JSON.stringify({ intent: "sensitive", fields: [] }));
+    logEvent({ intent: "sensitive", fields: [] });
     return jsonOk({ reply: safety.reply, thinking: false, intent: "sensitive" });
   }
 
@@ -1104,7 +1056,7 @@ async function handlePennyChat(admin: Admin, params: Record<string, unknown>, re
 
 
   const plan = await minimizePennyQuestion(admin, kid, message, params.context && typeof params.context === "object" ? params.context as Record<string, unknown> : {});
-  console.log(JSON.stringify(plan.audit));
+  logEvent(plan.audit);
   if (plan.localReply) return jsonOk({ reply: plan.localReply, thinking: false, intent: plan.intent });
   // 1. Check API key (503 if not set up; do not burn quota)
   const apiKey = Deno.env.get("DEEPSEEK_API_KEY");
@@ -1144,6 +1096,8 @@ async function handlePennyChat(admin: Admin, params: Record<string, unknown>, re
 
   // 4. Call DeepSeek via shared callPenny
   try {
+    const limited = await pennyGlobalLimit(admin, corsHeaders);
+    if (limited) return limited;
     const result = await callPenny(apiKey, requestParams);
     return jsonOk({
       reply: result.reply,

@@ -59,6 +59,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--self-test', action='store_true')
     parser.add_argument('--directory')
+    parser.add_argument('--tools-directory', type=Path, default=PRIVATE / 'postgresql-tools/pgsql/bin')
     args = parser.parse_args()
     if args.self_test:
         self_test()
@@ -72,7 +73,7 @@ def main():
     if archive.exists():
         raise ValueError('Refusing to overwrite an existing backup archive')
     env = {**os.environ, **connection((directory / 'dump-command.private.txt').read_text(encoding='utf-8-sig')), 'PGSSLMODE': 'require', 'PGCONNECT_TIMEOUT': '20'}
-    binaries = PRIVATE / 'postgresql-tools/pgsql/bin'
+    binaries = args.tools_directory.resolve()
     # One pg_dump process gives schema and table data a consistent MVCC snapshot.
     command = [str(binaries / 'pg_dump.exe'), '--format=custom', '--no-password', '--role=postgres',
                '--lock-wait-timeout=10s', '--file=' + str(archive)]

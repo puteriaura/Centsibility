@@ -1,11 +1,16 @@
+import { normalizeUsername, isValidNewUsername } from "../_shared/username.ts";
+import { revokeAllKidSessions } from "../_shared/kid-session.ts";
+import { genCode } from "../_shared/access-code.ts";
+import { actorLimit, pennyGlobalLimit, hit, tooMany } from "../_shared/rate-limit.ts";
+import { enforceKidLimit } from "./kid-limit.ts";
+import { logEvent } from "../_shared/log.ts";
 import { minimizePennyQuestion, routePennyQuestion } from "../_shared/penny-minimization.ts";
 import { filterPennyInput } from "../_shared/penny-safety.ts";
 // supabase/functions/parent-finance/index.ts
 // Handles: all parent-initiated actions
 // Runs server-side with access to the Service Role Key.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.105.3";
 import { encodeHex } from "https://deno.land/std@0.208.0/encoding/hex.ts";
 import { isValidPinFormat, hashPin, verifyStoredPin } from "./pin.ts";
 import { verifyKidOwnership, OwnershipError } from "./ownership.ts";
@@ -29,7 +34,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-serve(async (req: Request) => {
+Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -46,6 +51,8 @@ serve(async (req: Request) => {
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
     if (action === "execute-scheduled-hibahs") {
+      const limited = await hit(adminClient, "scheduled-hibahs-global", "all", 120, 60);
+      if (!limited.allowed) return tooMany(limited.retryAfter, corsHeaders);
       return await handleExecuteScheduledHibahs(adminClient);
     }
 
@@ -59,6 +66,8 @@ serve(async (req: Request) => {
     const { data: { user }, error: authError } = await userClient.auth.getUser();
     if (authError || !user) return jsonError("Unauthorized", 401);
     const parentId = user.id;
+    const limited = await actorLimit(adminClient, "parent", parentId, action, corsHeaders);
+    if (limited) return limited;
 
     if (PIN_GATED_ACTIONS.has(action)) {
       const pinGateError = await requirePinSession(adminClient, parentId, params.pinSession);
@@ -74,8 +83,6 @@ serve(async (req: Request) => {
         return await handleGetProfile(adminClient, parentId);
       case "create-kid":
         return await handleCreateKid(adminClient, parentId, params);
-      case "generate-creation-key":
-        return await handleGenerateCreationKey(adminClient, parentId);
       case "delete-kid":
         return await handleDeleteKid(adminClient, parentId, params);
       case "update-kid":
@@ -98,8 +105,6 @@ serve(async (req: Request) => {
         return await handleClearPin(adminClient, parentId, params);
       case "set-hibah":
         return await handleSetHibah(adminClient, parentId, params);
-      case "set-invest-rate":
-        return await handleSetInvestRate(adminClient, parentId, params);
       case "mark-notifications-read":
         return await handleMarkNotificationsRead(adminClient, parentId);
       case "set-avatar":
@@ -149,8 +154,8 @@ type Admin = ReturnType<typeof makeAdmin>;
 function jsonOk(data: unknown) {
   return new Response(JSON.stringify(data), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 });
 }
-function jsonError(message: string, status = 400) {
-  return new Response(JSON.stringify({ error: message }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status });
+function jsonError(message: string, status = 400, code?: string) {
+  return new Response(JSON.stringify({ error: message, ...(code ? { code } : {}) }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status });
 }
 
 const PIN_GATED_ACTIONS = new Set([
@@ -160,9 +165,7 @@ const PIN_GATED_ACTIONS = new Set([
   "delete-kid",
   "create-kid",
   "update-kid",
-  "generate-creation-key",
   "set-hibah",
-  "set-invest-rate",
   "create-scheduled-hibah",
   "deactivate-scheduled-hibah",
   "set-kid-card-controls",
@@ -220,12 +223,7 @@ async function requirePinSession(admin: Admin, parentId: string, token: unknown)
   return null;
 }
 
-function genCode() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let s = "";
-  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
-  return s;
-}
+
 function randomHex(bytes: number) {
   const array = new Uint8Array(bytes);
   crypto.getRandomValues(array);
@@ -247,6 +245,10 @@ async function handleGetProfile(admin: Admin, parentId: string) {
 }
 
 async function handleCreateKid(admin: Admin, parentId: string, params: { name: string; username: string; birth_date?: string }) {
+  const username = typeof params.username === "string" ? normalizeUsername(params.username) : "";
+  if (!isValidNewUsername(username)) return jsonError("Username must be 3-24 lowercase letters, numbers, dots, underscores or hyphens.", 400);
+  const capacity = await enforceKidLimit(admin, parentId, corsHeaders);
+  if (capacity) return capacity;
   const { data: existingName } = await admin.from("kids").select("id").eq("parent_id", parentId).ilike("name", params.name.trim()).maybeSingle();
   if (existingName) return jsonError("A child with this name already exists", 400);
 
@@ -281,14 +283,15 @@ async function handleCreateKid(admin: Admin, parentId: string, params: { name: s
     code = genCode();
   }
 
-  const { data: existingUser } = await admin.from("kids").select("id").eq("username", params.username.trim().toLowerCase()).maybeSingle();
+  const { data: existingUser } = await admin.from("kids").select("id").eq("username", username).maybeSingle();
   if (existingUser) return jsonError("Username already taken", 400);
 
   const insertData: Record<string, unknown> = {
     parent_id: parentId,
     name: params.name.trim(),
-    username: params.username.trim().toLowerCase(),
+    username: username,
     login_code: code,
+      login_code_expires_at: new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString(),
   };
   if (birthDate) {
     insertData.birth_date = birthDate;
@@ -296,25 +299,14 @@ async function handleCreateKid(admin: Admin, parentId: string, params: { name: s
   }
 
   const { data: kid, error } = await admin.from("kids").insert(insertData).select().single();
+  if (error?.message.includes("kid_limit")) return jsonError("You can have up to 10 children.", 400, "kid_limit");
   if (error) return jsonError(error.message, 500);
 
   await admin.from("goals").insert({ kid_id: kid.id, name: "My first Tabung", emoji: "🎯", target: 100 });
   return jsonOk({ kid });
 }
 
-async function handleGenerateCreationKey(admin: Admin, parentId: string) {
-  const rawKey = randomHex(4);
-  const salt = randomHex(4);
-  const hashedKey = await sha256(rawKey + salt);
-  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
-  const { data, error } = await admin.from("child_creation_keys").insert({
-    parent_id: parentId, hashed_key: hashedKey, salt, expires_at: expiresAt,
-  }).select("id").single();
-  
-  if (error) return jsonError(error.message, 500);
-  return jsonOk({ setupCode: `${data.id}_${rawKey}` });
-}
 
 async function handleDeleteKid(admin: Admin, parentId: string, params: { kidId: string }) {
   if (!params.kidId) return jsonError("kidId is required", 400);
@@ -340,14 +332,18 @@ async function handleUpdateKid(
   }
 ) {
   const kid = await verifyKidOwnership(admin, params.kidId, parentId, "username");
-  if (params.username && params.username !== kid.username) {
-    const { data: existing } = await admin.from("kids").select("id").eq("username", params.username).maybeSingle();
+  const username = typeof params.username === "string" ? normalizeUsername(params.username) : undefined;
+  if (params.username !== undefined && username === undefined) return jsonError("Invalid username", 400);
+  if (username !== undefined && username !== normalizeUsername(String(kid.username ?? ""))) {
+    if (!isValidNewUsername(username)) return jsonError("Username must be 3-24 lowercase letters, numbers, dots, underscores or hyphens.", 400);
+    const { data: existing, error } = await admin.from("kids").select("id").eq("username", username).neq("id", params.kidId).maybeSingle();
+    if (error) return jsonError("Username check unavailable", 503);
     if (existing) return jsonError("Username already taken", 400);
   }
 
   const updates: Record<string, unknown> = {
     name: params.name,
-    username: params.username,
+    username,
     birth_date: params.birth_date,
     birth_year: params.birth_year,
   };
@@ -403,14 +399,15 @@ async function handleResetKidPin(admin: Admin, parentId: string, params: { kidId
     .from("kids")
     .update({
       login_code: code,
+      login_code_expires_at: new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString(),
       hashed_pin: null,
-      session_token: null,
       failed_login_attempts: 0,
       locked_until: null,
     })
     .eq("id", kid.id);
   if (updateErr) return jsonError(updateErr.message, 500);
 
+  await revokeAllKidSessions(admin, kid.id);
   return jsonOk({ ok: true, kidId: kid.id, name: kid.name, loginCode: code });
 }
 
@@ -602,11 +599,7 @@ async function handleSetHibah(admin: Admin, parentId: string, params: { kidId: s
   return jsonOk({ ok: true });
 }
 
-async function handleSetInvestRate(admin: Admin, parentId: string, params: { kidId: string; rate: number }) {
-  await verifyKidOwnership(admin, params.kidId, parentId, "id");
-  await admin.from("kids").update({ invest_rate: params.rate }).eq("id", params.kidId);
-  return jsonOk({ ok: true });
-}
+
 
 async function handleMarkNotificationsRead(admin: Admin, parentId: string) {
   await admin.from("notifications").update({ read: true }).eq("parent_id", parentId).eq("read", false);
@@ -876,7 +869,7 @@ async function handlePennyChat(
 
   const safety = filterPennyInput(message);
   if (safety) {
-    console.log(JSON.stringify({ intent: "sensitive", fields: [] }));
+    logEvent({ intent: "sensitive", fields: [] });
     return jsonOk({ reply: safety.reply, thinking: false, intent: "sensitive" });
   }
 
@@ -901,7 +894,7 @@ async function handlePennyChat(
     selectedKid = data;
   }
   const plan = await minimizePennyQuestion(admin, selectedKid, message, params.context && typeof params.context === "object" ? params.context as Record<string, unknown> : {});
-  console.log(JSON.stringify(plan.audit));
+  logEvent(plan.audit);
   if (plan.localReply) return jsonOk({ reply: plan.localReply, thinking: false, intent: plan.intent });
   // 1. Check API key (503 if not set up; do not burn quota)
   const apiKey = Deno.env.get("DEEPSEEK_API_KEY");
@@ -944,6 +937,8 @@ async function handlePennyChat(
 
   // 4. Call DeepSeek via shared callPenny
   try {
+    const limited = await pennyGlobalLimit(admin, corsHeaders);
+    if (limited) return limited;
     const result = await callPenny(apiKey, requestParams);
     return jsonOk({
       reply: result.reply,
