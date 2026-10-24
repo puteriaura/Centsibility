@@ -57,6 +57,8 @@ Children aged 6 to 17, parents, and final-year-project examiners.
    - Insights and Reports charts use a colour-blind-safe set and label every category by name.
 10. **No pig imagery anywhere.** Tabung uses the sprout icon. No "$" icons in this Ringgit app.
 
+11. Amendment, 25 October 2026: money-out amounts use dark text with the − sign and arrow, not red, so that saving and giving do not look like mistakes (owner decision).
+
 ### Later or out of scope
 
 - Age-group looks (one look for all ages for now).
