@@ -1,124 +1,115 @@
 # Centsibility design system
 
-The single source of truth is `src/styles.css` (tokens at the top, components below). This file explains the
-decisions; if the two disagree, the stylesheet wins and this file needs fixing.
+Approved by the owner on 25 October 2026. The periwinkle preview and `analysis/REDESIGN-PERIWINKLE-SPEC-20261025.md` define the visual contract. This document describes the implemented system. `src/styles.css` defines the semantic tokens and layered components; `src/reference-theme.css` supplies the unlayered reference styling and self-hosted fonts. Check both when changing a component because the unlayered rules take precedence.
 
-Reference feel: AEON Bank Malaysia's mobile app (measured in `docs/design/aeon-bank-mobile-dna/dna.json`, kept
-private). We match its *feel* (a neutral field with one bright action colour, flat white panels, outline icons in
-white circles, a five-slot dock with one wide pill), never its brand, logo, mascot or assets.
+## Colour roles
 
-The user also identified [AEON Bank's website](https://www.aeonbank.com.my/) as the initial reference for the whole app on 8 October 2026. Public pages follow its spacious, product-led composition: alternating copy and large product examples, clear pill actions, and expandable supporting details. Authenticated screens retain the mobile reference's practical density. Centsibility keeps its own cobalt identity, typography, Penny artwork, and imagery without humans.
+Use semantic variables in components. Hex values belong in the token definitions. The balance card and mustard action keep the same colours in both themes.
 
-## 1. Principles
+| Role | Light | Dark |
+| --- | --- | --- |
+| Canvas | `#F5F6FA` | `#0F121A` |
+| Surface | `#FFFFFF` | `#181C26` |
+| Raised or alternate surface | `#F8F9FB` | `#1D212D` |
+| Ink, including outgoing money | `#151E31` | `#EEF0F8` |
+| Secondary text | `#52627C` | `#B0B6C6` |
+| Muted text | `#58677E` | `#959BAE` |
+| Action text and icons | `#344C7B` | `#A0B0DA` |
+| Action fill | `#47629A` | `#47629A` |
+| Action tint | `#F1F3FB` | `#202737` |
+| Selection and chart track | `#E2E7F4` | `#283145` |
+| Balance card | `#A0B0DA` | `#A0B0DA` |
+| Balance card text | `#151E31` | `#151E31` |
+| Main action and dock centre | `#DDC518` | `#DDC518` |
+| Main action text | `#262101` | `#262101` |
+| Main action bottom edge | `#A6930E` | `#A6930E` |
+| Panel bottom edge | `#E4E7F2` | `#08090E` |
+| Quick tile bottom edge | `#D9DEEE` | `#08090E` |
+| Incoming or successful amount | `#0E7A4E` | `#78DBAD` |
+| Success background | `#E6F4EC` | `#14382C` |
+| Error, overdue or decline | `#C4302B` | `#FFA5A0` |
+| Error background | `#FCEBEA` | `#46262B` |
+| Warning text | `#A15C07` | `#F4C47B` |
+| Warning background | `#FDF1DE` | `#44331B` |
 
-1. **One loud thing per screen.** The blue balance card (or blue header) is the only saturated block. Everything
-   else is white on grey.
-2. **Colour means something.** Blue is action, selection and the balance. Green is money in. Red is money out
-   that needs attention, errors and destructive actions. Amber is a warning. Nothing is coloured for decoration.
-3. **Hierarchy through size and order, not boxes.** Section eyebrows, one big number, then lists. No grids of
-   equally weighted cards.
-4. **Flat.** Panels separate from the canvas by colour, not by shadow. Shadows exist only on things that float.
-5. **Same words everywhere.** A dock label, the page title it opens and any link to it use the same word.
+The periwinkle ramp is blue-50 `#F1F3FB`, blue-100 `#E2E7F4`, blue-200 `#C7D0EA`, blue-300 `#A0B0DA`, blue-500 `#6B81B5`, blue-600 `#47629A`, blue-700 `#344C7B`, blue-800 `#22355B`, and blue-900 `#151E31`. Dark mode replaces blue-50 and blue-100 with `#202737` and `#283145`.
 
-## 2. Colour
+Outgoing amounts use ink, with a minus sign and outgoing arrow. Incoming amounts stay green with a plus sign and incoming arrow. Red communicates errors, overdue items and declines. Saving and giving must not look like mistakes.
 
-| Token | Value | Use | Contrast |
-|---|---|---|---|
-| `--canvas` | #F2F4F7 | App background | |
-| `--surface` | #FFFFFF | Panels, sheets, dock | |
-| `--surface-sunken` | #EAECF0 | Segmented-control track, neutral icon circles | |
-| `--line` | #E4E7EC | Dividers, hairlines | |
-| `--line-strong` | #868F9F | Input and outline-button borders | 3.2:1 on white |
-| `--ink` | #0E1726 | Headings, amounts | 18:1 |
-| `--text` | #1D2939 | Body | 14.7:1 |
-| `--text-2` | #475467 | Secondary text, eyebrows | 7.7:1 |
-| `--text-3` | #5B6575 | Captions, inactive dock items | 5.9:1 white, 5.3:1 canvas |
-| `--action` | #1F4FD1 | Buttons, active states, balance card | white on it 6.8:1 |
-| `--action-pressed` | #173CA6 | Pressed, brand-coloured text | 9.4:1 |
-| `--action-tint` | #EEF3FE | Selected and tonal surfaces | |
-| `--pos` / `--pos-bg` | #0E7A4E / #E6F4EC | Money in, success | 5.4:1 / 4.7:1 |
-| `--neg` / `--neg-bg` | #C4302B / #FCEBEA | Errors, destructive, unread badges | 5.5:1 / 4.8:1 |
-| `--warn` / `--warn-bg` | #A15C07 / #FDF1DE | Warnings, overdue | 5.2:1 / 4.6:1 |
-| `--chart-1..6` | blue, teal, amber, violet, slate, rose | Chart categories only | |
+## Typography
 
-Older token names (`--primary`, `--surface-pink`, `--brand-aqua`, `--accent-coral`...) are kept as aliases that
-resolve onto these roles, so the Cobalt/Aqua/Amber/Coral accents of the previous attempt collapse into the
-one-blue system. Do not add new uses of the aliases.
+Baloo 2 700 and 800 provides rounded headings, large balances and money. Amounts use Baloo 2 because the owner approved its friendly, clearly shaped digits in the reference. Apply `tabular-nums` so amounts align and changing digits do not shift their columns. Lexend 400, 500 and 600 provides readable body text, controls and navigation labels. Both families are self-hosted WOFF2 assets with `font-display: swap` and their OFL licences in `public/fonts`. No third-party font request is needed.
 
-## 3. Type
+Balance amounts are about 44px at ordinary phone widths and scale down for long values. Home section headings use Baloo 2 at 19px. Shortcut labels use Lexend 600 at 13.5px. Preserve readable line height and reflow at 200% text. Titles wrap between words with `overflow-wrap: break-word`; amount columns do not shrink into titles. At narrow widths or large text, rows and paired cards can move onto another line.
 
-Red Hat Display (headings, amounts, keypad digits) and Red Hat Text (everything else). Both have true tabular
-figures, which money needs; Outfit, Inter and Poppins are not used. Four weights: 400, 500, 600, 700.
+## Icons and Penny
 
-| Role | Size / line | Weight | Notes |
-|---|---|---|---|
-| Amount | 32 / 38 | 700 | Display, -0.02em, tabular |
-| Page title | 22 / 28 | 700 | Display |
-| Title | 18 / 24 | 700 | Card and sheet titles |
-| Body | 16 / 24 | 400 | Inputs are 16px so iOS does not zoom |
-| Label | 14 / 20 | 500 to 600 | Buttons, row titles |
-| Caption | 12 / 16 | 400 to 600 | Dates, helper text |
-| Eyebrow | 12, caps, +0.08em | 700 | Section labels only (AEON pattern) |
+`AppIcon` wraps Hugeicons through individually imported free core icons. Ordinary strokes are 1.5; dock strokes are 1.75. Quick tiles use 28px icons. Keep icons consistent through the wrapper instead of introducing another icon library.
 
-Tailwind's `text-xl` to `text-4xl` are remapped onto this scale and `font-extrabold` renders as 700, so older
-markup lands on it. Nothing is smaller than 11px.
+Tabung uses the sprout. No pig imagery is allowed, including emoji or pig-shaped savings icons. Legacy `piggy` and `piggybank` keys resolve to the sprout. No icon may show a dollar sign: this is a Ringgit app. The receipt mapping uses a plain file icon. Penny's face, illustrations, colours and expressions remain unchanged.
 
-## 4. Space, radius, elevation
+## Components and layout
 
-- **Space:** 4px grid. Page inset `clamp(20px, 6.4vw, 24px)` (AEON's 6.4%). 28px between sections, 12px inside.
-- **Radius by role:** 12 tiles, inputs and inner blocks; 16 panels and lists; 20 the balance card; 24 sheets and
-  dialogs; pills for buttons, chips and segmented controls. Tailwind's `rounded-*` scale is remapped to match.
-- **Elevation:** none on panels. `shadow-2xs` to `shadow-md` are switched off on purpose. `--shadow-lg/xl/2xl`
-  are for menus, toasts, dialogs and sheets. The sticky dock gets a hairline, not a shadow.
-- **Signature:** an eight-point star (khatam) traced in white at 13% opacity, cropped on the right edge of the
-  balance card and blue headers. Once per screen.
+Cards and list panels use a 22px radius and `0 4px 0 var(--edge)` bottom edge. Balance cards use a 26px radius, periwinkle background, navy text, a top-right privacy toggle and two white decorative circles at 22% and 12% opacity. The optional weekly or approval tag uses mustard, dark text and a 3px bottom edge.
 
-## 5. Components and states
+The main button uses mustard, Baloo 2 800, an 18px radius and a 5px bottom edge. Pressing moves it down 3px and reduces the edge to 2px. Reduced motion removes that movement. Secondary buttons use a surface fill, a two-pixel blue-200 border and action text. Outline, ghost and danger buttons retain their semantic roles. The `selected` variant uses blue-100, action text and a bold label with no mustard shadow. Tabs, filters, presets and segmented controls must not use the main action colour for selection.
 
-- **Button** (pill, 44px minimum): `primary` filled blue, one per view; `secondary` tonal blue; `outline` white with
-  a strong border; `ghost` blue text; `danger` red. Pressed darkens, disabled is 45% opacity, focus is a 2px blue
-  outline offset by 2px.
-- **Panel** (`Card`): flat white. `soft` is the pale blue notice panel. Panels inside white containers get a
-  hairline.
-- **List** (`.list-panel` + `.list-row`): one white panel, rows divided by hairlines, 40px icon circle, title,
-  caption, value on the right. Used for updates, approvals previews, activity, settings.
-- **Badge:** never solid; tinted background with matching text (`brand`, `success`, `warning`, `error`).
-- **Segmented control** (`.tab-pills-container`): grey track, the selected segment turns white with blue text.
-  **Underline tabs** (`.segment-tabs`) switch lists inside one page.
-- **Chips** (`.kid-chip`): white with a hairline; selected is tint, blue border, blue text.
-- **Inputs:** 48px, 12px radius, strong border, blue border plus a soft ring on focus, red border plus message on
-  error, grey fill when disabled.
-- **Keypads:** borderless digits, Display font, grey on hover, blue tint on press.
-- **Toasts:** white, 16px radius, overlay shadow, above the dock.
+Quick tiles are 62px rounded squares with 22px corners, surface backgrounds and a 5px bottom edge. The dock's active destination has a periwinkle pill and bold label. Its centre Send button uses mustard. Kid destinations are Home, Wallet, Send, Insights and More; parent destinations are Home, Approvals, Send, Insights and Settings. Keep existing routes and flows.
 
-## 6. Navigation model
+Kid home shows My balance, spendable money, a trailing-seven-day incoming wallet tag when positive, four shortcuts, streak and highest-percentage unfinished goal, waiting items and up to three recent transactions. The no-goal tile links to Start a goal. Empty Recent shows Penny and a pocket-money action.
 
-- **Root destinations** sit in the dock and have a page title, no back arrow.
-  Kid: Home, Wallet, Tabung (centre pill), Loans, Card. Parent: Home, Approvals, Transfer (centre pill), Insights,
-  Settings.
-- **Detail screens** have a back arrow that goes one level up (Quest to Missions, Statements to Insights, the rest
-  to Home) and no dock, so flows and keypads get the whole screen. The parent's Transfer pill opens a focused flow
-  the same way.
-- **Home header:** avatar (opens the account menu: profile or settings, switch view, sign out), Ask Penny in the
-  centre (the only element with a halo), notifications on the right. The parent bell opens Approvals > Activity.
-- Full-page Penny chat and PIN screens have their own header and no dock.
-- The map lives in `src/lib/navigation.ts` and is unit tested.
+Parent home shows Family total, pending count, shortcuts, up to three approval or reward rows, and Children. The comfort-name settings prompt appears last under Needs you when no comfort name exists, outside the three-row limit. The parent QuoteCard follows Children and inherits the shared card tokens.
 
-## 7. Voice
+Child cards retain PIN set, card controls and existing details. Access codes stay absent until Show code is tapped. Revealing provides Copy code and the three-day explanation. Collapsing or privacy masking hides the code again. Never put codes into logs or toast messages. PIN setup identifies the child as Setting PIN for name (@username), without a greeting.
 
-Sentence case. Actions are one to three words. No arrows or emoji welded to buttons, no em dashes, no space-theme
-words. Money is `RM12.50`; hidden money is `RM*****` and says "Unlock to view".
+Use the existing Money component and privacy hooks for displayed monetary values. Keep masking, PIN boundaries, keyboard focus, control labels and at least 44px touch targets; most controls are 48px. App copy uses neither em nor en dashes.
 
-## 8. Checks before shipping UI
+## Dark mode and motion
 
-### Landing page composition
+The stored appearance preference supports system, light and dark themes. Use dark semantic tokens, not white literals, for panels, menus and scrims. The balance and mustard action remain recognisable while surrounding surfaces become dark navy. Action text changes to light periwinkle; green, error and warning text brighten for readability.
 
-The landing page uses the same cobalt (#1F4FD1), white, cool grey, Red Hat Display, and Red Hat Text as the app. A single amber (#EFBC56) accent identifies the bicycle savings goal. A custom generated photograph of a bicycle in a park forms the hero background, with no humans and a neutral white scrim behind the copy. The optimized WebP asset is stored locally at `public/images/bicycle-park.webp`. Styles are scoped to `.landing-page` in `src/features/landing/landing.css`; dashboard tokens and logic remain unchanged.
+Respect the app's reduced-motion preference and the operating system preference. Avoid card movement and animated chart entrances when reduced motion is active. Layout and state cues remain visible without animation.
 
-The opening pairs oversized, left-aligned type with a bicycle tabung example. Features alternate concise copy and large illustrative product states for savings, family loans, and giving. Native disclosures offer supporting explanations. Learning is a compact panel with Penny artwork, the parent/child views share a blue section, and the Islamic finance principles form a definition list. The hero has one coordinated entrance: the background settles, copy and actions enter, the goal appears, and the savings bar fills. Buttons lift slightly on hover and settle on press. All motion disables under reduced motion; there are no looping animations or repeated section reveals. Keep gradients limited to the neutral readability scrim, and avoid decorative badges or certification claims. Illustrative balances are labeled. The closing CTA uses existing sign-in destinations; the previous local-only signup form was removed because it did not store an email or send an invitation.
+## Charts and colour-blind cues
 
-1. `npx tsc --noEmit`, the ESLint gate, `npx vitest run`, `npm run build`.
-2. `node <avoid-ai-design>/scripts/detect.mjs src`: no P0. Deliberate exceptions carry an
-   `avoid-ai-design-ignore` comment with the reason.
-3. A contrast pass on real screens (every text pair 4.5:1, large text 3:1) and the 11px floor.
-4. Look at the screen at 390px wide. A clean scan is necessary, not sufficient.
+| Series | Light | Dark |
+| --- | --- | --- |
+| 1 | `#344C7B` | `#A0B0DA` |
+| 2 | `#E69F00` | `#E69F00` |
+| 3 | `#009E73` | `#009E73` |
+| 4 | `#CC79A7` | `#CC79A7` |
+| 5 | `#56B4E9` | `#F0E442` |
+| 6 | `#1A1D24` | `#D5D9E2` |
+
+Read chart tokens through CSS style properties on SVG shapes. Every category has its name and monetary value beside the chart or in a legend. Palette colours identify series; they are not body-text colours. Transaction signs and arrows, bold selected labels, status words, and named legends carry meaning independently of colour. Review protan, deutan, tritan and greyscale simulations in both themes when changing these screens.
+
+## Contrast reference
+
+Ratios below are calculated from the actual opaque token pairs using WCAG relative luminance. Ordinary text requires 4.5:1; large text and meaningful graphical controls require 3:1. Decorative edges and chart series are not text pairs. A chart always retains its named legend.
+
+| Pair | Ratio |
+| --- | ---: |
+| Navy balance text on periwinkle | 7.70:1 |
+| Main action text on mustard | 9.28:1 |
+| Light ink on surface | 16.64:1 |
+| Light incoming green on surface | 5.37:1 |
+| Light secondary text on canvas | 5.72:1 |
+| Light secondary text on surface | 6.18:1 |
+| Light muted text on surface | 5.74:1 |
+| Light action text on surface | 8.52:1 |
+| Light action text on selection | 6.88:1 |
+| Light icon on action tint | 7.69:1 |
+| Light goal progress on track | 4.87:1 |
+| Dark ink on surface | 14.97:1 |
+| Dark secondary text on surface | 8.40:1 |
+| Dark muted text on surface | 6.15:1 |
+| Dark incoming green on surface | 10.17:1 |
+| Dark action text on surface | 7.88:1 |
+| Dark action icon on raised surface | 7.43:1 |
+| Dark action text or goal progress on selection | 6.02:1 |
+| Light error text on error background | 4.79:1 |
+| Dark error text on error background | 7.09:1 |
+| Light warning text on warning background | 4.65:1 |
+| Dark warning text on warning background | 7.51:1 |
+
+The final verification evidence lives in the ignored worker evidence folder and records commands, route screenshots, colour-blind sheets, contrast calculations, scanner results and asset sizes. Do not commit private evidence or the owner's handoff folder.
