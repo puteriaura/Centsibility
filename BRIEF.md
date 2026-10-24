@@ -1,5 +1,127 @@
 # Landing page redesign
 
+## Approved whole-app redesign, 25 October 2026, Asia/Kuala_Lumpur
+
+Status: approved by the owner on 25 October 2026 at 02:13 (+08:00) with "Approved, give prompt for worker to continue". Before approving, the owner made three revisions in the same session:
+- added dark mode;
+- added colour-blind safety;
+- changed the palette to the deuteranopia rendering of the wisteria-and-yellow proposal, and banned pig imagery.
+
+This entry supersedes the 7 and 9 October assumptions that kept cobalt blue and Red Hat fonts; the owner said on 22 October that colours, layouts and fonts may change. The worker builds it and the orchestrator verifies. The build specification is `analysis/REDESIGN-PERIWINKLE-SPEC-20261025.md`.
+
+### Goal
+
+Restyle the whole child and parent app with:
+- the Bright kid-bank layout;
+- a periwinkle brand colour (#A0B0DA, which is wisteria #C9A0DC as seen with deuteranopia, chosen by the owner) instead of cobalt blue;
+- mustard-yellow primary actions (#DDC518) in the Congkak board's chunky button style;
+- the Congkak board's fonts (Baloo 2 for headings and amounts, Lexend for text);
+- Hugeicons;
+- no name greetings such as "Hi Siddiq!", and fewer words.
+
+Keep it simple.
+
+### Users
+
+Children aged 6 to 17, parents, and final-year-project examiners.
+
+### Must-have
+
+1. **Colour roles.**
+   - Periwinkle #A0B0DA is for brand surfaces (the balance card, with navy text #151E31 at 7.70:1), selected states and icon tiles.
+   - Navy #344C7B is for brand text and icons (8.52:1 on white).
+   - Mustard #DDC518, with text #262101 (9.28:1) and a bottom edge #A6930E, is for primary buttons and the centre dock button.
+   - Money-in green and money-out red stay real green and red.
+2. **Fonts.** Baloo 2 (700, 800) and Lexend (400, 500, 600), self-hosted, with no Google Fonts request. Every money amount uses Baloo 2 with tabular figures, because Lexend has none.
+3. **Icons.** The Hugeicons free set, through the existing `AppIcon` map. lucide-react is removed.
+4. **Greetings removed.**
+   - The home header shows the avatar (which opens the account menu), the bell and, for children, Penny.
+   - The PIN setup screen keeps the child's name and username but not "Hi" ("Setting PIN for Aiman (@aiman)").
+   - The "Welcome back" toast and Penny's "Hi name!" opening are removed.
+5. **Child home in the Bright layout.**
+   - A balance card with a label, the amount, the amount to spend, a hide toggle, and a yellow "+RMx this week" tag. The tag comes from real incoming transactions and is hidden when it is zero.
+   - Four shortcuts: Send, Tabung, Ask, More.
+   - A streak tile and a top-goal ring tile.
+   - Recent, showing three rows, with a short friendly empty state.
+   - A yellow dock centre button labelled "Send".
+6. **Parent home in the same pattern.**
+   - A Family total card with the number of children and an "N to approve" tag.
+   - Shortcuts: Send, Approve, Reports, Add child.
+   - A "Needs you" list, then the children's cards.
+   - Access codes on child cards stay hidden until tapped.
+7. **Other screens.** They take the new colours, fonts, icons, buttons and cards through shared components and tokens. Any place that breaks is fixed.
+8. **Dark mode.** Canvas #0F121A, cards #181C26, text #EEF0F8, accent #A0B0DA. The balance card and the yellow stay the same. Appearance keeps Light, Dark and System, with System as the default.
+9. **Colour-blind safety.**
+   - Money in and out always show + or − and an arrow.
+   - The selected tab is bold as well as coloured.
+   - Insights and Reports charts use a colour-blind-safe set and label every category by name.
+10. **No pig imagery anywhere.** Tabung uses the sprout icon. No "$" icons in this Ringgit app.
+
+### Later or out of scope
+
+- Age-group looks (one look for all ages for now).
+- The More page as a tile grid.
+- A premium Insights redesign.
+- The practice card explainer.
+- Illustrations (worker Task 5).
+- Backend, data and money logic.
+- Deploys and pushes.
+
+### Constraints
+
+- Penny's look is unchanged.
+- WCAG 2.2 AA contrast, readable at 200% text size, reduced motion honoured, and touch targets of at least 44px.
+- No em or en dashes in user-facing copy.
+- Demo values are never literals in src.
+- Keep privacy masking, PIN gates and session behaviour as they are.
+
+### Stack
+
+- The existing React, TanStack Router, Vite, Tailwind v4 and CSS variables.
+- New dependencies, at the owner's request: @hugeicons/react 1.1.10 and @hugeicons/core-free-icons 4.3.5, both MIT.
+- Font files from Fontsource 5.3.0 (OFL-1.1), self-hosted with their licence files.
+- lucide-react is removed.
+
+### Data and security notes
+
+- No data, schema or edge-function changes.
+- Hiding access codes until tapped lowers the risk of a repeat of the 19 October code mix-up.
+- New amounts go through the privacy-masking `Money` component.
+
+### Integrations
+
+The Google Fonts request is removed and nothing is added.
+
+### Deployment
+
+Local only, on branch `feat/redesign-periwinkle` in a worker worktree. No push, deploy or merge into the live branch without the owner's separate approval, which comes after DEPLOY-C and the pre-release gate.
+
+### Definition of done
+
+- `tsc`, Vitest, the production build, ESLint `rules-of-hooks` on touched files, and the copy and privacy guards all pass.
+- Playwright screenshots at 360, 390, 430 and 1440 pixels, in light and dark, at 200% text size, and with reduced motion.
+- A contrast check of every text and icon token pair.
+- A colour-blind simulation (protan, deutan, tritan, greyscale) on every changed screen.
+- The avoid-ai-design scanner.
+- Bundle size compared with the base.
+- `DESIGN.md` rewritten for the new system.
+- The worker commits locally, and the orchestrator verifies before anything is merged.
+
+### Assumptions
+
+- [assumption] The shortcut says "Tabung" instead of "Save", because it is the app's own word.
+- [assumption] The centre dock button is yellow.
+- [assumption] The landing page takes the new colours and fonts without a layout change.
+- [assumption] Money-in green and money-out red stay real colours because they carry meaning.
+- [assumption] Stage 1 of the product-design playbook (user flow and wireframes) is covered by the approved preview, since no flow changes. The build specification is the stage 2 artifact, and the accessibility review is stage 3, done at verification.
+
+### Open risks
+
+- #A0B0DA is 2.16:1 on white, so it is only used as a fill with navy text.
+- The icon package must tree-shake; the bundle comparison checks this.
+- Rarely used screens may need touch-ups.
+- Worker reports have been unreliable before, so the orchestrator re-runs every check.
+
 ## Approved application revision — 9 October 2026, Asia/Kuala_Lumpur
 
 Status: approved by the owner with “Plan approved, start working”. This revision adds to the earlier landing brief; unrelated requirements below remain intact.
