@@ -1,5 +1,136 @@
 # Landing page redesign
 
+## Approved redesign part 2 and Penny cleaned questions, 25 October 2026, Asia/Kuala_Lumpur
+
+Status: approved by the owner on 25 October 2026 at 22:01 (+08:00) with "approve". Before approving, the owner made two revisions:
+- added smooth Apple-style motion across the app;
+- allowed GSAP.
+
+This entry moves several "later" items of the whole-app redesign below into scope:
+- the More page grid;
+- premium Insights;
+- the practice card explainer;
+- the sign-in moment;
+- fewer words.
+
+It also records the owner's Penny decision. The worker builds it and the orchestrator verifies. The build specification is `analysis/REDESIGN-PART2-SPEC-20261025.md`. The previews are `analysis/design/part2-preview.html` and `analysis/design/motion-demo.html`.
+
+### Goal
+
+Make the child app feel fun from the moment of sign-in, with:
+- premium Insights;
+- a playful More page;
+- an understandable practice card;
+- fewer words;
+- smooth Apple-style motion throughout.
+
+Also let Penny answer the child's actual question after removing personal details.
+
+### Users
+
+Children aged 6 to 17, parents, and final-year-project examiners.
+
+### Must-have
+
+1. **Daily sign-in moment.** The first time a child opens Home each day:
+   - Penny celebrates. With a streak of 2 or more the card says "Day N!", otherwise a short cheer.
+   - It shows the streak flame and the "+RMx this week" tag, and a "Let's go" button.
+   - It closes on a tap or after 4 seconds, and shows at most once a day.
+2. **A fun empty Recent:** Penny, "Your first coins land here!", and an "Ask for pocket money" button.
+3. **More page.**
+   - A level card. The progress bar appears only if a level rule already exists in the code; none is invented.
+   - Tile grids for Money (Tabung, Qard, Card, Invest, Sadaqah, Zakat, History) and Play and learn (Missions, Rewards, Quizzes).
+   - Help tiles, and the settings rows kept as a list.
+4. **Insights.**
+   - A summary card with this month's spending, plus a comparison only when last month has real data.
+   - A "This week" daily bar chart with today highlighted.
+   - "Where it went" rows with name, percentage, amount and a colour bar.
+   - A one-line Penny tip.
+   - Masking is respected throughout.
+5. **Practice card.**
+   - A three-step explainer: Set a limit, Lock it, Try a tap.
+   - A "Try a pretend tap" panel. It uses the real lock state and daily limit, never calls the server and never moves money, and is labelled "Pretend only. No money moves."
+   - The long paragraphs move into Help and Penny.
+6. **Fewer words.** On child screens, lines are 8 words or fewer and each card has one short sentence. The worst screens get exact rewrites.
+7. **Smooth motion, Apple style.**
+   - Press feedback on touch-down.
+   - One critically damped spring (damping 1.0, response 0.4 s); a small bounce only for celebrations and drag releases.
+   - Drill-down screens slide in from the right and back out the same way; tab switches cross-fade, using the browser View Transitions API.
+   - Sliding highlight pills on the dock and segmented controls.
+   - Sheets enter and leave along the same path.
+   - Gentle content entrance, and skeleton-to-content cross-fades.
+   - Progress fills from empty while money amounts stay instant, and a confirmed money change glows once.
+   - Springy toggles, pretend-tap feedback and the welcome sequence.
+   - A frosted dock, solid when the reduced-transparency setting is on.
+   - Reduce animations (the app setting or the system setting) turns everything into short cross-fades, and also reaches framer-motion.
+   - Only transform, opacity, stroke offsets and a brief shadow animate, and taps are never blocked.
+8. **Penny reads a cleaned question.**
+   - The child's or parent's question goes to the AI after the server removes known family names, emails, links, phone numbers, IC numbers, any run of 6 or more digits, street addresses and postcodes, and caps it at 280 characters.
+   - Sensitive questions keep the safety reply. A question with too little left after cleaning gets "Ask again without names or numbers."
+   - The child's age group is sent.
+   - Question text is never logged.
+   - The topic list is removed, so both chat chips work.
+   - Penny shows one line: "Penny's AI sees your question with names and numbers removed."
+
+### Later or out of scope
+
+- Age-group looks.
+- Illustrations.
+- A parent on/off switch for Penny reading questions.
+- Sound design beyond the existing effects.
+
+### Constraints
+
+- Every rule of the whole-app redesign still holds: tokens, Baloo 2 for amounts, Hugeicons, no pig and no "$" icons, AA contrast, 200% text, 44px targets, no dashes in UI copy, privacy masking, PIN gates.
+- Money amounts never count or roll, and success is never implied before the server confirms it.
+
+### Stack
+
+- Motion uses framer-motion (already installed), CSS, and the browser View Transitions API.
+- GSAP 3.15 (GreenSock standard no-charge licence) is allowed only where a multi-step timeline is clearly simpler. It must be lazy-loaded outside the main bundle and justified in the worker report.
+- No other new dependency.
+
+### Data and security notes
+
+- The pretend tap is client-only.
+- The welcome flag is a per-device convenience kept in local storage.
+- The Penny change sends cleaned free text to the AI provider, DeepSeek.
+  - This reverses the 19 October audit rule that no free-form text crosses the provider boundary. The owner accepted the residual risk that unknown names a child types may pass.
+  - A decision note records it.
+
+### Integrations
+
+Same DeepSeek endpoint; nothing added.
+
+### Deployment
+
+- Built locally on separate branches: the frontend is `feat/redesign-part2` and the server change is `fix/penny-cleaned-questions`.
+- The frontend ships in a later release from ROOT. The Penny server change ships in a backend release with the market update.
+- Each release needs the owner's separate approval.
+
+### Definition of done
+
+- Everything in the part 1 definition of done.
+- Unit tests for:
+  - the weekly bars;
+  - the pretend-tap decision;
+  - the once-a-day welcome;
+  - the question cleaner (each pattern, known names, the length cap, the too-little-left reply), plus a payload test proving raw text never reaches the AI.
+- A Playwright check that Reduce animations removes movement.
+- Screen recordings of five interactions: tab and drill-down, the welcome, the pretend tap, a sheet, and the glow after a confirmed money change.
+
+### Assumptions
+
+- [assumption] The welcome text uses no names: "Day N!", or a short cheer such as "Let's save!".
+- [assumption] The Insights comparison pill stays neutral, so it does not judge spending as good or bad.
+- [assumption] The existing Daily Wrap stays as a secondary button.
+
+### Open risks
+
+- Unknown names can pass the cleaner.
+- iOS versions before 18 skip the screen transitions.
+- Two server branches touch `kid-finance` (market and Penny) and must be merged in order before the backend release.
+
 ## Approved whole-app redesign, 25 October 2026, Asia/Kuala_Lumpur
 
 Status: approved by the owner on 25 October 2026 at 02:13 (+08:00) with "Approved, give prompt for worker to continue". Before approving, the owner made three revisions in the same session:
