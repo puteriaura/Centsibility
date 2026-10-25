@@ -2,7 +2,7 @@
 
 Date: 25 October 2026, Asia/Kuala_Lumpur. Branch `claude/dazzling-kalam-768258`, fast-forwarded to the live branch `codex/local-upgrade-rehearsal` at `8b21db5`.
 
-Status: diagnosis done (read-only). The plan in section 5 waits for approval. Nothing was deployed, pushed or changed in production.
+Status: diagnosis done (read-only). The owner approved the plan in section 5 on 25 October with every section 5.8 decision at its default (recorded in BRIEF.md); the build goes to the worker on branch `feat/market-keyless-quotes`, cut from this branch. Nothing was deployed, pushed or changed in production.
 
 ## 1. In plain words
 
