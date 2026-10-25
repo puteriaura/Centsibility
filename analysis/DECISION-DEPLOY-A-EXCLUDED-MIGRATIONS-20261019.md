@@ -25,3 +25,15 @@ Owner question: should these additions receive a separately approved future prod
 - Revert from the branch: production catalogue remains unchanged and this pending database addition leaves the branch through a separately reviewed repository change. Review matching UI and screening metadata so they do not imply database rows exist when they do not.
 
 Neither option has been selected or executed. Both migration files are unchanged.
+
+## Decision, 25 October 2026
+
+The owner decided to defer both migrations in place. `20261006100000_fund_ups_and_downs.sql` and `20261009010000_market_selected_additions.sql` remain unchanged in `supabase/migrations/` and remain unapplied in production. Parking them in `supabase/pending-migrations/` was tried and abandoned because eight local SQL replay cases in investments, quarter-settlement and market-catalogue deliberately cover these deferred migrations. The preceding questions and exclusion rationale remain as historical context.
+
+The release safeguards are:
+
+1. The Supabase CLI refuses to apply local migrations older than the latest applied migration unless `--include-all` is passed. Never pass `--include-all` from ROOT.
+2. Releases ship from a selected backend folder that excludes these deferred migrations, rather than treating ROOT's migration directory as an approved production release set.
+3. Live code tolerates their absence: `supabase/functions/_shared/investments.ts` defaults Funds without protection metadata to protected.
+
+Releasing either feature later requires a separately approved database release, a fresh backup and local rehearsal, and renaming its migration file to a timestamp after `20261019050000`. This decision authorizes no production database change or deployment.
