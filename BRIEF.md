@@ -1,5 +1,58 @@
 # Landing page redesign
 
+## Approved landing page redesign, 26 October 2026, Asia/Kuala_Lumpur
+
+Status: approved by the owner on 26 October 2026 (recorded 20:16 +08:00) with "add light/dark mode option on landing page, then approved". The owner then added "ask it to update the deployment in vercel after": once the build is verified, the worker releases it through the usual preview and "promote" gate.
+
+The owner asked for the redesign "with /humanizer skill", so the copy was rewritten with the humanizer rules. The build specification is `analysis/LANDING-REDESIGN-SPEC-20261026.md`. The preview is `analysis/design/landing-preview.html` (desktop and phone, light and dark).
+
+### Goal
+
+Make the public landing page match the redesigned app, explain the product in plain human sentences, and work at every width and text size.
+
+### Users
+
+Parents deciding whether to use Centsibility, children aged 6 to 17, and final-year-project examiners.
+
+### Must-have
+
+1. **The app's look.**
+   - Periwinkle and mustard tokens, Baloo 2 and Lexend, Hugeicons, and Penny's existing pose artwork.
+   - The app icon replaces the "c." text mark.
+   - Dark mode comes from the app's own tokens.
+2. **Light and dark switch.**
+   - A sun and moon button in the header, beside the sign-in links on desktop and beside the menu on phones.
+   - It uses the app's existing appearance setting, so the landing page and the app always agree.
+3. **Hero.** The bicycle photo stays, with no text over it and a tabung goal card on top. The headline is "Pocket money that teaches."
+4. **Human copy.**
+   - Every line is from the approved preview.
+   - Plain sentences, concrete facts, straight quotes, no dashes, and no repeated slogan headlines.
+   - Every claim matches what the app does.
+5. **Inside the app.** The old phone mockup is replaced by the redesigned Home, Insights and Practice card screens, labelled as examples with made-up amounts.
+6. **Same structure.**
+   - The same sections and sign-in links: hero, facts, how it works, inside the app, family views, principles, call to action and footer.
+   - Nothing the page explains today is dropped.
+7. **Accessibility.**
+   - AA text contrast in both themes.
+   - No sideways scroll at 360 and 390px, including 200% text. This fixes the existing overflow.
+   - 44px targets.
+   - Only the hero animates, once on load, and reduced motion removes that too.
+
+### Later or out of scope
+
+- New pages, pricing, sign-up flow changes, and new illustrations beyond Penny's existing poses.
+
+### Constraints
+
+- Every rule of the whole-app redesign holds: tokens, Hugeicons, no pig and no "$" icons, no dashes in UI copy, and privacy.
+- Example amounts are always labelled as made up.
+
+### Deployment
+
+- Built locally on `feat/landing-redesign`.
+- After orchestrator verification, ROOT moves forward and the worker releases ROOT's tip to Vercel: preview first, production only after the owner replies "promote".
+- If the earlier app release has not run yet, this release carries both the app redesign and the landing page.
+
 ## Approved redesign part 2 and Penny cleaned questions, 25 October 2026, Asia/Kuala_Lumpur
 
 Status: approved by the owner on 25 October 2026 at 22:01 (+08:00) with "approve". Before approving, the owner made two revisions:
