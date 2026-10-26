@@ -111,5 +111,27 @@ Ratios below are calculated from the actual opaque token pairs using WCAG relati
 | Dark error text on error background | 7.09:1 |
 | Light warning text on warning background | 4.65:1 |
 | Dark warning text on warning background | 7.51:1 |
+| Light approval text on approval background | 4.73:1 |
+| Dark approval text on approval background | 7.68:1 |
+| Light today mark on chart surface | 6.03:1 |
+| Dark today mark on chart surface | 7.88:1 |
+| Light dock label over worst-case frosted surface | 12.05:1 |
+| Dark dock label over worst-case frosted surface | 9.73:1 |
+
+Dock ratios composite the 86% surface over black in light mode and white in dark mode, the worst-case underlays. The selected label uses the opaque periwinkle selection pair above. Faint weekly bars and some categorical palette marks fall below 3:1 against the surface. Weekly days have accessible amount labels; categories also show visible names, percentages and monetary values. Those cues do not change the measured tint contrast. Do not use those tints as standalone graphical controls or claim that every decorative mark passes 3:1.
+
+## Motion
+
+Use the shared critically damped spring in `src/lib/motion.ts`: stiffness 247, damping 31.4 and mass 1, corresponding to a 0.4 second response. CSS uses the sampled `--ease-spring` curve and `--dur-spring: 540ms` to include its settling tail. Celebrations and drag releases alone may use `springPop` (195, 20.1, 1), or `--ease-pop` with `--dur-pop: 540ms`. Routine feedback uses `--motion-fast: 120ms`, `--motion-standard: 200ms` and `--ease-standard: cubic-bezier(0.2, 0, 0, 1)`.
+
+Press feedback starts on touch down. Dock tabs cross-fade in 150ms; drill-down and back transitions move 24px along the horizontal axis with the shared spring. The title, selected tab and page snapshot all use the committed route. Each navigation owns one browser View Transition. Loading reveals use a plain CSS fade and never start another View Transition. Snapshots cannot intercept taps. Sheets enter and exit along the same path, including an interrupted entrance. Sliding pills use the shared spring.
+
+Sections arrive with 8px of movement and up to six staggered starts, 30ms apart. Progress fills move full-size bars inside clipped rounded tracks for 900ms, preserving the end shapes; rings animate stroke offsets. Monetary amounts update immediately. Only a confirmed balance change triggers the 700ms mustard shadow glow; initial data and pending edits do not. Today's weekly mark uses `--focus` (#47629A in light, #A0B0DA in dark). Day names and labelled amounts supplement colour.
+
+The welcome uses the existing Penny artwork, the celebration spring and 16 confetti pieces. It closes on tap or after four seconds and appears at most once per child per Malaysia date. Focus starts inside its focusable content; Tab reaches the action. Pretend taps use an approval check or a short decline shake, with explicit outcome text. They never move money. Help disclosures have distinct labels.
+
+Animate transform, opacity, stroke offsets and the brief confirmed-money shadow. Theme changes also ease background colour, text colour and borders on the shell, top bar, dock and text fields. Dialog movement remains under its own motion controls. The dock uses an 86% surface background with 16px blur and 160% saturation; reduced transparency or increased contrast makes it solid.
+
+Either the app's Reduce animations setting or the operating system's reduced-motion preference disables movement, springs, confetti, ripples and the balance glow. Framer Motion receives the same preference. Welcome, pill, sheet and pretend-result feedback use opacity alone, no transform transition, and durations no greater than 150ms. Progress and switches reach their final states immediately. Navigation and section reveals become 120ms fades. State, focus, masking, keyboard access and all actions remain available.
 
 The final verification evidence lives in the ignored worker evidence folder and records commands, route screenshots, colour-blind sheets, contrast calculations, scanner results and asset sizes. Do not commit private evidence or the owner's handoff folder.
