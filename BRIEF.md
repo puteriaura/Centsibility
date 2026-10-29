@@ -1,5 +1,17 @@
 # Landing page redesign
 
+## Accepted market data terms risk, 30 October 2026, Asia/Kuala_Lumpur
+
+Status: the owner accepted on 30 October 2026 (recorded 02:56 +08:00) with "Accept the risk", answering "Do you accept the market data terms risk for the final-year project and private family use?"
+
+Scope:
+
+- The acceptance covers the keyless Yahoo Finance and Nasdaq prices used by backend release E (`analysis/DEPLOY-E-COMBINED-BACKEND.md`). The risk is described in `analysis/MARKET-DATA-TERMS-RISK.md`; read it on the release commit with `git show 67e8d55:analysis/MARKET-DATA-TERMS-RISK.md`.
+- It applies to the final-year project and private family use only, not a commercial launch.
+- No data licence is held. Yahoo's terms could not be read, and Nasdaq's terms describe personal, non-commercial use. The app must never say or imply that the prices are licensed.
+
+This settles the first of the two owner decisions in DEPLOY-E section 4. It authorizes no deployment step: each step from E0 onwards still needs the owner's own yes, and the pre-release check decision is still open.
+
 ## Approved landing page redesign, 26 October 2026, Asia/Kuala_Lumpur
 
 Status: approved by the owner on 26 October 2026 (recorded 20:16 +08:00) with "add light/dark mode option on landing page, then approved". The owner then added "ask it to update the deployment in vercel after": once the build is verified, the worker releases it through the usual preview and "promote" gate.

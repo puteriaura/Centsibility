@@ -81,12 +81,9 @@ The Penny change reads no new environment variable.
 
 ### Owner decisions
 
-Ask the owner for both decisions and quote their exact words in your report. Do not assume either.
+Decision 1 is settled. Ask the owner for decision 2 and quote their exact words in your report. Do not assume it.
 
-1. **Market data terms.** Do they accept `analysis/MARKET-DATA-TERMS-RISK.md` (`git show 67e8d55:analysis/MARKET-DATA-TERMS-RISK.md`) for final-year-project and private family use?
-   - Yahoo's terms could not be read.
-   - Nasdaq's terms describe personal, non-commercial use.
-   - E1 makes the first live Yahoo and Nasdaq calls.
+1. **Market data terms: accepted.** The owner answered "Accept the risk" on 30 October 2026 at 02:56 +08:00. It is recorded at the top of `BRIEF.md`. The acceptance covers `analysis/MARKET-DATA-TERMS-RISK.md` (`git show 67e8d55:analysis/MARKET-DATA-TERMS-RISK.md`), for the final-year project and private family use only.
 2. **Pre-release check.** The gate in worktree `pre-release-gate-review-2ec086` is open at Phase 0. Its backend phases need a separate test Supabase project. Ask whether to run it first or to release E without it. Release C went out without it.
 
 ### Rules
