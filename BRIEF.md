@@ -418,3 +418,17 @@ Google Fonts needs network access. Existing unrelated working-tree changes and c
 ## Approved missing-price exception — 9 October 2026
 
 The owner approved one initial quote fetch while the market is closed when a selected instrument has no cached quote, with a clear market-closed label. The exception applies to instrument details only; list browsing and existing cached prices still do not refresh while closed. Provider quotas remain enforced. This is implementation approval, not remote deployment approval.
+
+## Approved market data revision — 25 October 2026, Asia/Kuala_Lumpur
+
+Status: approved by the owner ("approve default") on `analysis/MARKET-DATA-PLAN-20261025.md`, with every decision in its section 5.8 at the recommended default. This is implementation approval only; each DEPLOY-D step needs the owner's own yes.
+
+Goal: Market Tracker prices that move every day for children in Malaysia, without Twelve Data.
+
+Must-have: replace Twelve Data with Yahoo Finance (primary) and Nasdaq's public API (fallback), keyless, adapted from quant-terminal with its MIT notice kept in the ported file. Refresh every active catalogue instrument at least once after each US close, through a scheduled job plus a catch-up on the first read after a close. A closed-market price fetched at least 20 minutes after the latest close is final, not stale, until the next session opens. Before a buy or sell, refresh the saved price when the database guard would refuse it. This supersedes the 9 October rule "existing cached prices still do not refresh while closed", for prices fetched before the latest close only. Keep the selected verified catalogue, the shared 15-minute cache, visible-row loading, the six-per-minute and 700-per-UTC-day attempt limits, separate closed, stale and unavailable labels, and the approved first fetch for an unpriced instrument.
+
+Constraints: backend only; no change to `src/` or the frontend-imported shared files (`market-calendar.ts`, `market-screening.ts`, `market-types.ts`, `penny-intents.ts`). No change to financial database functions or committed migrations; one new forward migration for the schedule, skipped where pg_cron is unavailable. No new dependencies.
+
+Data/integrations: no licence is held for Yahoo or Nasdaq data. Record the terms risk and never claim a licence. Leave `TWELVEDATA_API_KEY` in production, unused, for rollback. The attribution line moves to the redesign; the Fund preview mismatch is a separate decision.
+
+Definition of done: fixture-only Deno tests run without network permission; Deno, Vitest, tsc and SQL replay green; no Twelve Data reference under `supabase/functions`; a terms-risk note; then a DEPLOY-D plan that waits for the owner.
