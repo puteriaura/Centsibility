@@ -1,5 +1,30 @@
 # Landing page redesign
 
+## Owner delegation: finish and deploy, 30 October 2026, Asia/Kuala_Lumpur
+
+**Status:** on 30 October 2026 (recorded 18:12 +08:00) the owner wrote "I want the app to be finished and deployed to vercel from A-Z, you decide everything".
+
+**What this records:** the owner delegated the remaining release decisions to the orchestrator; those decisions are listed below. This entry grants no deployment authority. The go-ahead for production steps comes from the owner, directly to the worker.
+
+**Decisions made under this delegation:**
+
+1. **Pre-release check: E and F ship without the full pre-release gate.**
+   - The gate targets `311afd7`, an older commit, and its phase 1 is unfinished.
+   - Its backend phases need a staging project.
+   - Release E has its own safety steps: read-only preflight, provider probe, fresh backup, boot checks, rollback.
+   - The gate stays open, to be re-aimed at the live line after F.
+2. **"Finished" means releases E and F.**
+   - E: market data, Penny cleaned questions, and the Hibah schedule.
+   - F: the signed-out `/parent` redirect, the Penny disclaimer, and removal of the browser Hibah trigger.
+   - Nothing else ships now.
+3. **Unchanged, on purpose:**
+   - The deferred migrations `20261006100000` and `20261009010000`; the owner's 25 October decision stands.
+   - The Fund preview's server range. The redesigned screen does not show it.
+   - The landing menu button. It already has `aria-expanded`.
+   - The inline theme script. It only matters once CSP is enforced.
+4. **Signed-in owner checks are optional.** Market on the test child, and Penny, become an optional final step, not a gate.
+5. **No GitHub push.** The Vercel release uploads a selected folder and does not need one.
+
 ## Accepted market data terms risk, 30 October 2026, Asia/Kuala_Lumpur
 
 Status: the owner accepted on 30 October 2026 (recorded 02:56 +08:00) with "Accept the risk", answering "Do you accept the market data terms risk for the final-year project and private family use?"

@@ -1,6 +1,12 @@
-# DEPLOY-E: combined backend release (market data, Penny, Hibah schedule)
+# DEPLOY-E: combined backend release (market data, Penny, Hibah schedule), then frontend release F
 
-**Status:** plan only, 30 October 2026, Asia/Kuala_Lumpur. Nothing below has been run. Each numbered step needs the owner's own yes for that step.
+**Status:** plan, 30 October 2026, Asia/Kuala_Lumpur. Nothing below has been run yet.
+
+**This document grants no authority.**
+
+- Production steps need the owner's go-ahead, given directly to the worker. One go-ahead may cover the whole sequence, E0 to F.
+- Once started, follow the stop rules in section 4.
+- Report once, at the end, or at the first stop.
 
 ## 1. Why
 
@@ -26,7 +32,7 @@ The release commit is `67e8d55`, the tip of branch `release/backend-e-20261030`.
 - a merge of `b318a14`, which brings the market fix `efa00fc` and the DEPLOY-D plan;
 - a merge of `79e6d50`, the Penny cleaned-question change;
 - `af53632`, the Hibah schedule migration;
-- `67e8d55`, which removes the browser trigger. This is a frontend change; it ships later, in release F.
+- `67e8d55`, which removes the browser trigger. This is a frontend change; it ships in F.
 
 The orchestrator checked `67e8d55` on 30 October.
 
@@ -51,6 +57,8 @@ The Hibah migration check confirmed three things:
 
 ## 3. What ships
 
+### E (backend)
+
 **Edge Functions:**
 
 - `kid-finance`: market and Penny changes;
@@ -69,37 +77,52 @@ The Hibah migration check confirmed three things:
 
 The Penny change reads no new environment variable.
 
-**Extensions:** `pg_net` and `pg_cron`, enabled from the dashboard.
+**Extensions:** `pg_net` and `pg_cron`.
 
-**Not shipped:**
+### F (frontend)
 
-- the frontend, which is release F, after E is verified;
+- the signed-out `/parent` redirect (`a041c23`);
+- the Penny disclaimer sentence (from `79e6d50`);
+- the removal of the Hibah browser trigger (`67e8d55`).
+
+### Not shipped
+
 - `20261006100000_fund_ups_and_downs`;
 - `20261009010000_market_selected_additions`.
 
+Both stay deferred, by the owner's decision of 25 October.
+
 ## 4. Before any step
 
-### Owner decisions
+### Owner decisions: both settled
 
-Decision 1 is settled. Ask the owner for decision 2 and quote their exact words in your report. Do not assume it.
+1. **Market data terms: accepted.**
+   - The owner answered "Accept the risk" on 30 October 2026 at 02:56 +08:00. It is recorded in `BRIEF.md`.
+   - The acceptance covers `analysis/MARKET-DATA-TERMS-RISK.md` (`git show 67e8d55:analysis/MARKET-DATA-TERMS-RISK.md`), for the final-year project and private family use only.
+2. **Pre-release check: E and F ship without the full gate.**
+   - The orchestrator decided this under the owner's delegation; it is recorded in `BRIEF.md`.
+   - The gate stays open, to be re-aimed at the live line after F.
 
-1. **Market data terms: accepted.** The owner answered "Accept the risk" on 30 October 2026 at 02:56 +08:00. It is recorded at the top of `BRIEF.md`. The acceptance covers `analysis/MARKET-DATA-TERMS-RISK.md` (`git show 67e8d55:analysis/MARKET-DATA-TERMS-RISK.md`), for the final-year project and private family use only.
-2. **Pre-release check.** The gate in worktree `pre-release-gate-review-2ec086` is open at Phase 0. Its backend phases need a separate test Supabase project. Ask whether to run it first or to release E without it. Release C went out without it.
+### Stop rules
+
+1. **Stop at the first failed check or unexpected result.** Write what you saw, then report. Do not improvise a fix in production.
+2. **A function that answers 5xx after E3:** roll the functions back at once (section 6, item 1), then stop.
+3. **A production check that fails after F is promoted:** roll the frontend back at once (section 6, item 4), then stop.
+4. **No other production change** than the steps below:
+   - no `--include-all`, `--prune` or `--no-verify-jwt`;
+   - no deploy from ROOT;
+   - no GitHub push;
+   - no change to Vercel project settings, domains or protection.
+5. **No secrets or child data in output.** Never print, paste or commit a token, key, PIN, access code or secret value. Never write child names or usernames in records.
 
 ### Rules
 
 These are DEPLOY-D section 3, unchanged:
 
 - Run the Supabase CLI only through `C:\Users\ASUS\.supabase-centsibility\sb.cmd`.
-- Never pass `--include-all`, `--prune` or `--no-verify-jwt`.
-- Never deploy from ROOT.
-- Never print, paste or commit a token, key or secret value.
 - Run read-only SQL as a single SELECT, or inside `begin read only; ... rollback;`.
-
-Also:
-
 - Do not run E while another release is in progress.
-- Until E6, do not merge `release/backend-e-20261030` into ROOT, and release no frontend. Release F removes the browser trigger, so shipping it before the schedule is live would stop allowances.
+- Until E6, do not merge `release/backend-e-20261030` into ROOT. F removes the browser trigger, so shipping it before the schedule is live would stop allowances.
 
 ### Selected backend folder
 
@@ -137,42 +160,56 @@ Run DEPLOY-D D0, with these changes:
              count(*) filter (where is_active and next_run_at <= now()) as overdue
       from public.scheduled_hibahs;
 
-**Stop and report.**
+Continue if everything matches. Otherwise stop.
 
 ### E1: provider reachability probe
 
-Run DEPLOY-D D1 unchanged, including its stop rule if neither provider parses.
+Run DEPLOY-D D1 unchanged.
+
+- **One provider parses:** continue, and note which one failed.
+- **Neither parses:** follow DEPLOY-D's stop rule. Delete `market-refresh`, then stop.
 
 ### E2: native backup
 
-Run DEPLOY-D D2 unchanged.
+Run DEPLOY-D D2 unchanged: take a fresh native backup, restore-check it, and record its path, size and SHA-256.
 
 ### E3: deploy kid-finance and parent-finance
 
-Run DEPLOY-D D3. Add one Penny check to the owner's smoke check, using the owner's test child:
+1. Run DEPLOY-D D3 steps 1 and 2: deploy both functions, then check that each version went up by one and `verify_jwt` is unchanged.
+2. Run the boot checks below instead of DEPLOY-D's owner smoke check. They need no sign-in.
+   - **kid-finance:** this must print `401` with `"code":"session_invalid"`, never 5xx. It proves the function boots and routes. It uses `node` because PowerShell 5.1 mangles quotes in curl's JSON body.
 
-1. Ask Penny one question that contains the child's own name and an RM amount, for example "Can <name> save RM50 for a bike by December?".
-2. Expect an answer to that question rather than a generic savings reply, with no name in it.
-3. Review recent function logs in memory only. They must contain no question text. Save no raw log lines.
+         node -e "fetch('https://uoghvqciodboxhfopuip.supabase.co/functions/v1/kid-finance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'market-symbols'})}).then(async r=>console.log(r.status,(await r.text()).slice(0,120)))"
 
-Nobody makes a real trade.
+   - **parent-finance:** this must return 200 or 204, never 5xx.
+
+         curl.exe -s -o NUL -w "%{http_code}" -X OPTIONS https://uoghvqciodboxhfopuip.supabase.co/functions/v1/parent-finance
+
+   - **Logs:** recent logs for both functions show no boot or import error. Read them in memory only and save no raw log lines.
 
 ### E4: schedules
 
 Run DEPLOY-D D4, with these changes:
 
-- **Enable `pg_net` and `pg_cron` first.** If `db push` runs without pg_cron, both migrations only print their notice, are recorded as applied, and never run again. Both schedule statements would then have to be run by hand, with a yes.
-- Step 3, the dry run, must list exactly these two files. **Stop** on anything else.
-  - `20261026000000_market_close_refresh.sql`
-  - `20261030000000_hibah_schedule.sql`
-- After the push, run:
+1. **Enable the extensions with SQL instead of the dashboard:**
 
-      select jobname, schedule, active from cron.job
-      where jobname in ('execute-due-hibahs', 'market-close-refresh') order by jobname;
+       create extension if not exists pg_net with schema extensions;
+       create extension if not exists pg_cron with schema pg_catalog;
 
-  It must return two active rows:
-  - `execute-due-hibahs`, `*/15 * * * *`;
-  - `market-close-refresh`, `*/15 17-23 * * 1-5`.
+   - Run this through `sb.cmd db query --linked --workdir "$rel\backend"`.
+   - Then re-run the D0 extension query. Both must be listed before `db push`.
+   - If the SQL is refused, stop and ask the owner to switch both on under Database, then Extensions, in the dashboard (about 2 minutes). Then continue.
+2. Step 3, the dry run, must list exactly these two files:
+   - `20261026000000_market_close_refresh.sql`
+   - `20261030000000_hibah_schedule.sql`
+3. After the push, run:
+
+       select jobname, schedule, active from cron.job
+       where jobname in ('execute-due-hibahs', 'market-close-refresh') order by jobname;
+
+   It must return two active rows:
+   - `execute-due-hibahs`, `*/15 * * * *`;
+   - `market-close-refresh`, `*/15 17-23 * * 1-5`.
 
 ### E5: verify
 
@@ -185,39 +222,51 @@ Run DEPLOY-D D4, with these changes:
 - Expect only `succeeded`.
 - Re-run the E0 counts: `overdue` must be 0. A gift can fall due between runs, so if it is not 0, re-check after the next quarter hour.
 
-**2. Market.** Run DEPLOY-D D5 across the first US close after E4.
+**2. Market, now.** Run `node $rel\call-refresh.mjs`.
 
-- Until Friday 30 October, the close is 20:00 UTC (04:00 Malaysia time the next morning).
-- From Monday 2 November, it is 21:00 UTC (05:00 Malaysia time the next morning).
-- The 15-minute runs after the close refresh up to 6 instruments each, so all 27 are done within about an hour.
+- Repeat it once a minute until a run reports `refreshed` as 0. Stop after at most 6 runs.
+- Then, with read-only SQL, check that every active instrument in `market_quotes` has a `fetched_at` after the latest settled US close.
+- Those closes are 20:00 UTC through Friday 30 October, and 21:00 UTC from Monday 2 November.
+
+**3. Market, after the next close.** This is not a blocker for F; it goes in the follow-up section of the record.
+
+- The schedule runs every 15 minutes from 17:00 to 23:59 UTC, Monday to Friday. 17:00 UTC is 01:00 Malaysia time the next morning.
+- After the next close plus about 90 minutes, run DEPLOY-D D5 step 2's checks.
+  - Friday's close: about 05:30 Malaysia time on Saturday.
+  - From Monday 2 November: about 06:30 Malaysia time the next morning.
 
 ### E6: record and merge
 
 1. Write `analysis/RELEASE-E-<date>.md`, with versions, check results and anything unresolved, and commit it alone.
-2. Merge `release/backend-e-20261030` into ROOT's `codex/local-upgrade-rehearsal` with `git merge --no-ff`. This is a local step and needs a separate yes.
+2. Merge `release/backend-e-20261030` into ROOT's `codex/local-upgrade-rehearsal` with `git merge --no-ff`. This is a local step.
    - Stop if anything is staged.
    - Stop if a merged path is dirty: `supabase/`, `src/main.tsx`, `src/lib/edge.ts`, `src/features/penny/PennyChat.tsx`, `analysis/*.md` or `BRIEF.md`.
-3. Do not push without a separate yes.
+3. No push.
 
-### F: frontend release (after E6; owner yes)
+### F: frontend release
 
-Follow the usual Vercel process: a selected upload folder exported from ROOT's new tip, a preview, then the owner says "promote". Never deploy from ROOT.
+Run only after the E5 Hibah check has passed.
 
-F ships three changes:
+1. **Build and upload the preview.** Use release C's procedure (`analysis/RELEASE-C-20261027.md`), with R set to ROOT's new tip after E6.
+   - Export a selected upload folder with `git archive`: `src/`, `public/`, the seven root files, and the four frontend-imported shared modules.
+   - Add `.env.production`, holding only the two public values, and `.vercel/project.json`.
+   - Never include `.vercelignore`. Never upload from ROOT.
+   - Deploy the preview with the same `vercel deploy --environment preview --scope faizzzz ...` command, then wait until it is READY.
+2. **Check the folder locally.** The preview itself is behind Vercel sign-in.
+   - Build the same folder with Vite into a temp directory.
+   - Its JavaScript must contain "Penny's AI sees your question with names and numbers removed."
+   - It must not contain `execute-scheduled-hibahs`.
+   - Run release C's forbidden-marker scan on that build.
+3. **Promote** the preview with release C's `vercel promote ... --scope faizzzz` command, if the owner's go-ahead covers F. Otherwise wait for "promote".
+4. **Check production.** Run release C's checks (`verify-production.mjs`), plus these three:
+   1. Signed out, opening `/parent` lands on `/login`.
+   2. For 10 seconds after loading `/`, there is no request to `parent-finance`.
+   3. The landing theme switch is still 48 by 48 px and round (`check-round-switch.mjs`).
+5. **Record F** by appending an F section to the release record, and commit it alone. No push.
 
-- the signed-out `/parent` redirect (`a041c23`);
-- the Penny disclaimer sentence (from `79e6d50`);
-- the removal of the Hibah browser trigger (`67e8d55`).
+## 6. Rollback
 
-On the preview, add these checks to the usual checklist:
-
-1. Signed out, opening `/parent` lands on the parent sign-in page.
-2. Penny's chat, for both kid and parent, starts its disclaimer with "Penny's AI sees your question with names and numbers removed."
-3. For 10 seconds after loading the landing page, there is no request to `parent-finance`.
-
-**Do not run F before the E5 Hibah check passes.**
-
-## 6. Rollback (each with the owner's yes)
+Run these when a stop rule calls for them, if the owner's go-ahead covers the run. Otherwise ask the owner first.
 
 **1. Functions.** Run DEPLOY-D section 5.1, but export from `dbb9fbe` instead of `973eec0`. `supabase/` at `dbb9fbe` is identical to the production source `d9ff9eb`; confirm this with:
 
@@ -228,11 +277,33 @@ On the preview, add these checks to the usual checklist:
     select cron.unschedule('market-close-refresh');
     select cron.unschedule('execute-due-hibahs');
 
-If F has already shipped, keep `execute-due-hibahs`. It does not depend on the market code, and without it, or the browser trigger F removed, no allowance is paid. The alternative is to roll the frontend back too.
+If F has already shipped, keep `execute-due-hibahs`. It does not depend on the market code, and without it, or the browser trigger F removed, no allowance is paid.
 
 **3. Refresh function, Vault and secrets:** follow DEPLOY-D sections 5.3 and 5.4.
 
-## 7. Known limits
+**4. Frontend.** Promote the release C production deployment back:
+
+    vercel promote dpl_DeSNtNzHRWT9k4Mqcxc9zsoHcCgB --yes --timeout 60s --scope faizzzz
+
+That brings the browser trigger back, which is harmless alongside the schedule.
+
+## 7. Report and optional owner check
+
+**Report to the owner once, in plain words.** Cover:
+
+- what shipped;
+- the function versions;
+- the check results;
+- the backup's SHA-256;
+- the follow-up check time for the market sweep.
+
+**Optional, about 3 minutes, on the owner's phone.** These are not gates.
+
+1. Sign in as the test child, open Market, and see prices.
+2. Ask Penny one question that contains an RM amount, and get an answer to that question.
+3. Signed out, open `/parent` and land on the sign-in page.
+
+## 8. Known limits
 
 - DEPLOY-D section 6 applies.
 - The unauthenticated `execute-scheduled-hibahs` action stays in parent-finance as a fallback for cached browsers. Remove it in a later backend release, once the schedule has run cleanly for a week.
