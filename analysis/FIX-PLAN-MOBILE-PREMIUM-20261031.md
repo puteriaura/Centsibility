@@ -57,7 +57,7 @@ These apply to every change in this plan. Values marked "starting value" are not
 | 6 | Should we use RAG so the AI knows the account? | Penny says it cannot see numbers | By design: only the cleaned question reaches the AI (owner decision, 25 October), and account questions get a fixed local reply | **No RAG.** RAG retrieves documents, but account data is numbers, and sending a child's money data to an outside AI is a privacy risk for minors. Instead, the server answers account questions itself from the child's own data, with real numbers. Nothing extra leaves the app. | C |
 | 7 | Add eye (hide) button | The Investment total (and other money heroes) has no hide toggle | The privacy system exists (`useMoney().toggleHidden`, `Money` masking, parent home's "Hide balance"), but not every hero shows the button | Add the same toggle to every money hero, and check that every amount renders through `Money` | A |
 | 8 | Stale data? | The MSFT holding shows an orange "Stale data" badge at 00:41 Malaysia time, while the US market is open, with a price from 10:18 pm | Holdings only read the cache (`formatInvestmentList`). During the session, nothing refreshes a held symbol unless someone opens the Market list. The badge is jargon and alarming. | The server keeps held symbols fresh (3b). The copy becomes the neutral "Price from 10:18 pm". The warning style is kept for prices more than one trading day old. | B (copy), C (refresh) |
-| 9 | Use bklit components where possible | Not assessed | The owner stopped the docs fetch on 31 October, so bklit was not read | Hold. Read bklit's docs only after the owner's yes, and adopt it only where it fits React, Tailwind and our tokens. Charts stay on the installed `recharts`, styled to the premium rules. | D |
+| 9 | Use bklit components where possible, and add extra visuals such as investment charts | The app's charts are plain Recharts areas and a pie. Investments, Insights, goals and the trust score have no visuals. | Docs read 31 October with the owner's yes: Bklit UI is MIT-licensed React chart components, installed shadcn-style as source copied into the app | Adopt the bklit charts listed in B9 (section 5). Replace every Recharts chart and remove `recharts`. Add the extra visuals the owner asked for. | B (B9), C (C3) |
 | 10 | Redesign the PDF; why can't it download | The loan certificate looks unlike the app: pink and yellow double border, ornaments, ISO and long dates mixed, "RM 100.00" with a space. On iPhone it opens as a page instead of saving. | `src/features/loans/utils/loan-pdf.ts:110` calls jsPDF `doc.save()`, which iOS Safari opens in a tab | Share the file with `navigator.share({ files: [pdf] })` where `navigator.canShare` allows it (iOS share sheet: Save to Files, WhatsApp, Print). Otherwise fall back to `doc.save()`. Redesign it to the app's look (section 5, B6). | A (download), B (design) |
 
 ## 4. Phase A: bugs (frontend, about half a day of worker time)
@@ -161,6 +161,55 @@ These apply to every change in this plan. Values marked "starting value" are not
 - Velocity-aware dismiss stays as vaul provides.
 - Under reduced motion, cross-fade.
 
+**B9. Bklit charts (picked by the orchestrator under the owner's "you pick", 31 October).**
+
+**Picks.** Use the slug shown on each component's page at `https://bklit.com/docs/components/<name>`. Do not guess slugs.
+
+| Screen | Today | Bklit component | Data (already loaded, unless noted) |
+|---|---|---|---|
+| Holding detail (a market position) | Recharts area (`kid.invest.tsx` near line 819) | **Profit/Loss Line**, with the entry price as the zero line, plus Tooltip and a Markers "Bought" point at the start date | `chartPoints` from `invest-list` |
+| Share or ETF detail | Recharts area (near line 697) | **Area Chart** with Tooltip | the existing history for that symbol |
+| Fund detail | Recharts area (near line 1598) | **Area Chart** with a **Deadline** marker on the end date | `path` from `invest-list` |
+| Each investment card (new) | none | **Sparkline**, line form, coloured by gain or loss | `chartPoints` or `path` from `invest-list` |
+| Investment total (new) | none | **Pie Chart** as a donut, "Where your money is": Funds and Shares, with Legend | the totals in `invest-list` |
+| Kid Insights, This week | custom bars | **Bar Chart** (spring), with today marked by colour and a bold letter | the existing `week` |
+| Kid Insights, where it went or came from (new) | list rows only | **Pie Chart** as a donut with Legend, above the existing list | the existing `topCategories` |
+| Goals (new) | none | **Ring Chart**: one ring per goal, at most 3, with the percentage in the centre | the existing goals |
+| Trust score (new) | text | **Gauge** | the existing trust score |
+| Parent reports | Recharts pie (`parent.reports.tsx` near line 470) | **Pie Chart** as a donut | existing |
+
+**Not used:**
+
+- Candlestick: too advanced for children.
+- Live Line: prices refresh every 15 minutes.
+- Choropleth, Sankey, Sunburst, Radar, Scatter, Funnel, Radial, Composed and Heatmap.
+- Bklit Studio, which is proprietary (`LICENSE-STUDIO.md`).
+
+**Install:**
+
+1. Add the registry to `components.json`:
+
+       "registries": { "@bklit": "https://bklit.com/r/{name}.json" }
+
+   `ui.bklit.com/r` now redirects there.
+2. Run `npx shadcn@latest add @bklit/<slug>` for each pick. The CLI copies the source into the app and pulls in registry dependencies.
+3. Add `d3-shape`, `d3-scale` and `d3-array`, with their `@types` packages. `line-chart` imports `d3-scale` and `d3-array` without declaring them.
+4. Add `motion` at the same minor version as the installed `framer-motion` (12.38.x). The two packages then dedupe, and the root `MotionConfig` reduced-motion setting reaches bklit's `motion/react` components. Verify that with the reduced-motion check below.
+5. Keep bklit's MIT notice in a header comment of the copied chart folder.
+6. Remove `recharts` from `package.json` once its four uses are replaced.
+
+**Fit rules:**
+
+- **Touch.** Bklit sets `touchAction: "none"` on the chart container, which blocks page scrolling when a swipe starts on a chart. Pass `style={{ touchAction: "pan-y" }}` so vertical scroll works and horizontal scrubbing still shows the tooltip. Test with touch emulation, and then on the owner's iPhone.
+- **Reduced motion.** With `prefers-reduced-motion: reduce`, charts appear without entry or tween animation (`animate={false}`, or duration 0). Check this explicitly; the bklit source read did not handle it.
+- **Theme.**
+  - Map `--chart-1` to `--chart-5`, `--chart-line-primary` and `--foreground` to the app tokens (periwinkle, mustard, positive, negative and ink) in light and dark mode.
+  - Gain and loss never rely on colour alone: add the +/− sign and an arrow.
+  - Contrast follows section 2.
+- **Privacy.** When amounts are hidden (the eye toggle), charts keep their shape but show no values. Tooltip and axis numbers read "•••".
+- **Accessibility.** Every chart has `role="img"` and an `aria-label` summary, for example "Fund value: up 1.83% since 29 Oct". Tooltip values are also reachable without hover, as visible numbers next to the chart.
+- **Size.** Record the gzip size of the main entry before and after B9. The charts stay inside their route chunks.
+
 **STOP B:** worker screenshots of the key screens at 390 px, light and dark, for the orchestrator and owner before release. The key screens are parent home, kid home, Investment, Insights, the Penny sheet, Halal screening and the PDF.
 
 ## 6. Phase C: backend (separate backend release)
@@ -179,9 +228,14 @@ These apply to every change in this plan. Values marked "starting value" are not
 - Nothing new is sent to DeepSeek.
 - Deno tests cover each intent and the no-AI-call guarantee.
 
-## 7. Phase D: open
+**C3. Sparklines on the share and ETF picker rows.**
 
-- **bklit:** read its docs only with the owner's yes, then decide where it fits.
+- `market-quotes` returns the last 30 closes for each visible row, read only from `market_daily_closes`, with no provider call.
+- The picker shows a bklit **Sparkline** per row.
+
+## 7. Phase D
+
+Nothing is open. Bklit was decided in B9 and C3.
 
 ## 8. Order and checks
 
