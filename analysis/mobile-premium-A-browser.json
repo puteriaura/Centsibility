@@ -1,0 +1,50 @@
+{
+  "scope": "Offline Vite; 390 px touch emulation; no account values or screenshots retained",
+  "results": [
+    {
+      "mode": "parent",
+      "reducedMotion": "no-preference",
+      "status": "PASS",
+      "path": "/parent/penny",
+      "drawerCount": 0,
+      "bodyPointerEvents": "",
+      "minimumBodyHeight": true,
+      "composerInteractive": true,
+      "blockedExternalRequests": 3
+    },
+    {
+      "mode": "parent",
+      "reducedMotion": "reduce",
+      "status": "PASS",
+      "path": "/parent/penny",
+      "drawerCount": 0,
+      "bodyPointerEvents": "",
+      "minimumBodyHeight": true,
+      "composerInteractive": true,
+      "blockedExternalRequests": 3
+    },
+    {
+      "mode": "kid",
+      "reducedMotion": "no-preference",
+      "status": "PASS",
+      "path": "/kid/chat",
+      "drawerCount": 0,
+      "bodyPointerEvents": "",
+      "minimumBodyHeight": true,
+      "composerInteractive": true,
+      "blockedExternalRequests": 8
+    },
+    {
+      "mode": "kid",
+      "reducedMotion": "reduce",
+      "status": "PASS",
+      "path": "/kid/chat",
+      "drawerCount": 0,
+      "bodyPointerEvents": "",
+      "minimumBodyHeight": true,
+      "composerInteractive": true,
+      "blockedExternalRequests": 4
+    }
+  ],
+  "server": "http://127.0.0.1:5179"
+}
