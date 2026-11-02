@@ -262,13 +262,8 @@
       "width": 1440,
       "theme": "light",
       "label": "CONFIRMED",
-      "status": "PASS",
-      "assertions": [
-        "visible investment landmark before capture",
-        "browsable catalogue rows or explicit state",
-        "NVDA visible for nvda, NVDA, Nvda and NVIDIA when picker available",
-        "nonblank screenshot after assertion"
-      ]
+      "status": "FAIL",
+      "error": "expect(locator).toBeVisible() failed\n\nLocator: getByRole('dialog').getByPlaceholder('Search symbols or names...')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"to.be.visible\" with timeout 5000ms\n  - waiting for getByRole('dialog').getByPlaceholder('Search symbols or names...')\n    - waiting for\" http://127.0.0.1:3016/kid/invest\" navigation to finish...\n    - navigated to \"http://127.0.0.1:3016/kid/invest\"\n"
     },
     {
       "item": "Recap",
@@ -620,7 +615,7 @@
     }
   ],
   "summary": {
-    "passed": 48,
-    "failed": 0
+    "passed": 47,
+    "failed": 1
   }
 }
