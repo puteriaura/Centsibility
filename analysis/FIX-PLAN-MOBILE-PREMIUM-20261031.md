@@ -16,9 +16,12 @@
 
 ## 1. Platform decision
 
-**Mobile only** means a phone app installed from the web: the same Vercel deploy, launched from the home screen in standalone mode.
+**Updated 7 November 2026.** The owner wrote: "Centsibility is a mobile-first web app, but i still want it to be responsive to desktop/tablet/phones". That replaces "mobile only".
 
-- Desktop keeps showing the phone-width layout.
+**Mobile-first and responsive:**
+
+- **Phone:** the primary design, installable from the same Vercel deploy and launched from the home screen in standalone mode.
+- **Tablet and desktop:** real layouts of their own, specified in Phase R (section 9), not a phone column on a grey page.
 - No native rewrite. A native app could not ship through the current Vercel release path.
 - Apple's mobile conventions therefore apply alongside the web rules:
   - a tab bar for navigation;
@@ -239,14 +242,99 @@ Nothing is open. Bklit was decided in B9 and C3.
 
 ## 8. Order and checks
 
-1. **Phase A** goes on branch `feat/mobile-premium-20261031`. It stops at STOP A with the orchestrator's re-run checks: tsc, Vitest, guards, build, and the offline browser check for A3.
-2. **Phase B** goes on the same branch and stops at STOP B with screenshots.
-3. **Frontend release H:** A plus B, through the usual Vercel process.
-4. **Phase C** goes on its own branch and ships as backend release G, with its own runbook modelled on DEPLOY-E.
-5. **On the owner's iPhone after H:**
+1. **Phase A** goes on branch `feat/mobile-premium-20261031`. It stops at STOP A with the orchestrator's re-run checks: tsc, Vitest, guards, build, and the offline browser check for A3. **Done:** verified 1 November.
+2. **Phase B** goes on the same branch and stops at STOP B with screenshots. **Done:** reviewed 7 November.
+3. **B-fix** (section 10) goes on the same branch and stops at STOP B2.
+4. **Frontend release H:** A, B and B-fix, through the usual Vercel process.
+5. **Phase R** (responsive, section 9) goes on the same branch after H, stops at STOP R, then ships as frontend release I.
+6. **Phase C** goes on its own branch and ships as backend release G, with its own runbook modelled on DEPLOY-E.
+7. **On the owner's iPhone after H:**
    - typing does not zoom;
    - "Open full chat" works;
    - the source opens;
    - the PDF reaches the share sheet;
    - the cards line up;
    - the eye hides amounts.
+
+## 9. Phase R: responsive tablet and desktop (frontend, about 1 to 2 days)
+
+Phase R stays mobile-first: the phone layout from A and B stays as it is. The CSS adds `min-width` layers on top of it.
+
+| Size | Width |
+|---|---|
+| Phone | under 768 px |
+| Tablet | 768 to 1179 px |
+| Desktop | 1180 px and up |
+
+**R1. Navigation.** One nav component with responsive CSS, not two components.
+
+- **Phone:** the current bottom tab bar.
+- **Tablet:** a compact left rail, 80 px wide, with an icon and a small label per item.
+- **Desktop:** a 240 px left sidebar with labels.
+- **Send** becomes the first and most prominent item at the top of the rail or sidebar.
+- **Profile and notifications** move into the rail or sidebar.
+
+**R2. Content width and grids.**
+
+- **Main area** (`.app-shell__main`):
+  - phone: full width with 16 px gutters;
+  - tablet: at most 720 px;
+  - desktop: at most 1120 px, centred in the space beside the sidebar.
+- **Card lists** (kid cards, investment cards, goals) use `grid-template-columns: repeat(auto-fill, minmax(300px, 1fr))` with 16 px gaps.
+- **Two columns on desktop:**
+  - The pages are Home (kid and parent), Investment and Insights.
+  - Use one `.page-split` helper: hero, quick actions and summary charts on the left (about 5/12), lists on the right (about 7/12).
+
+**R3. Sheets and dialogs.**
+
+- **Phone:** bottom sheets, as now.
+- **Tablet and desktop:**
+  - the shared `Modal` renders as a centred dialog, at most 560 px wide, with the same content;
+  - Penny opens as a right side panel (vaul `direction="right"`, 420 px), so the page stays usable beside it.
+
+**R4. Pointer and keyboard.**
+
+- Hover styles only apply under `@media (hover: hover)`.
+- Targets stay at least 44 px, and keyboard focus stays visible.
+- Escape closes every sheet, dialog and panel.
+- Charts show their tooltip on hover and on tap.
+
+**R5. Landing page.** It is already responsive; leave it.
+
+**R6. Checks and STOP R.**
+
+- No horizontal scroll at 360, 390, 430, 768, 820, 1024, 1180 or 1440 px, nor at 200% text size at 390 and 1440 px.
+- **STOP R screenshots:**
+  - at 390, 820 and 1440 px, in light and dark;
+  - screens: parent home, kid home, Investment, Insights, Penny (sheet on the phone, side panel on desktop) and one dialog.
+
+## 10. STOP B review and B-fix (orchestrator, 7 November 2026)
+
+**Verified:**
+
+- tsc 0, Vitest 201/201 and build passing on the working tree. The main entry is 205.5 kB gzip.
+- `recharts` was removed.
+- `motion` is pinned to `~12.38.0`.
+- The d3 packages and the bklit MIT notice are in.
+- Charts use `pan-y` or `manipulation`, so the page scrolls on touch.
+- `@base-ui/react` and `@number-flow/react` arrived with bklit's chart helpers. That is accepted.
+- The A6 fix is correct: each symbol's own source, "View source" plus the host, and the formatted date.
+- The PDF redesign and the Penny sheet look right in light and dark.
+
+**Fix before release H.** Then stop at STOP B2 with screenshots of the changed screens, at 390 px in light and dark.
+
+1. **Kid card names are cut to a few letters at 390 px.** Stack the avatar above the name so the name uses the full card width, with at most 2 lines (`line-clamp: 2`). Keep the status row reserved so balances still align.
+2. **One date and time format:** "7 Nov, 2:57 am" for date-times and "8 Oct 2026" for dates.
+   - `src/features/kid/MarketQuoteLine.tsx:12` lowercases the whole string, which gives "7 nov". Lowercase only am and pm.
+   - The fund card pads the hour ("02:57 am").
+   - `formatDate` pads the day ("08 Oct 2026", "07 Nov 2026" in the PDF).
+   - Add one `formatDateTime` to `src/lib/format.ts`, use it for every date-time, unpad `formatDate`, and update the tests.
+3. **Insights repeats itself.**
+   - **This week:** remove the 7-row value table under the bars. Show the selected day's amount in a readout above the chart: tap a bar to select it, with today selected by default. Keep a visually hidden table for screen readers.
+   - **Where it went:** the donut legend and the progress list repeat the same amounts. Keep the donut and one list (name, %, amount).
+4. **Investment cards.**
+   - Values at about 12 px read cramped. Use 15 px semibold tabular figures for values and 13 px for labels.
+   - Use one label rule on every card: "Profit" when the change is 0 or more, "Loss" when it is less. Fund and share cards differ today.
+5. **Eye button.** Right-align it in every hero. On Investment it sits next to the label, while on Family total it is right-aligned.
+6. **Top bar.** Give the profile and bell buttons one icon-button style; one is filled and the other outlined.
+7. **`/launch` has no test.** Add one unit test covering a kid session, a parent session and neither.
