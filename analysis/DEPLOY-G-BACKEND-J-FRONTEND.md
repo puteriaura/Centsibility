@@ -92,48 +92,95 @@ They are recorded in `BRIEF.md` ("Releases G and J"):
 ### Rules
 
 - Run the Supabase CLI only through `C:\Users\ASUS\.supabase-centsibility\sb.cmd`.
+- Run SQL only through the two helpers in section 5, "Order since 8 November". They use the same private token file and never the shared Windows vault.
 - Run read-only SQL as a single SELECT, or inside `begin read only; ... rollback;`.
 - Do not run G or J while another release is in progress.
 - Until the end, do not merge `feat/backend-g-20261107` into ROOT's live branch.
 
 ## 5. Steps
 
-### Order since 8 November: network split
+### Order since 8 November: everything over HTTPS
 
-**Why the order changed.** G0 stopped because this network blocks outbound TCP 5432 and 6543. A probe to the Supabase pooler and one to `portquiz.net:5432` both timed out, while HTTPS works.
+**Why.** G0 stopped twice because this network blocks outbound TCP 5432 and 6543. Probes to the Supabase pooler and to `portquiz.net:5432` time out, while HTTPS works.
 
-- **Need port 5432 to the pooler:** `migration list`, `db push` and the native backup. The CLI stalls after "Initialising login role...".
-- **HTTPS only:** function deploys, `db query --linked` (Management API), secrets, `link` and Vercel.
+- In CLI 2.109.0, `migration list`, `db push` and `db query --linked` all print "Initialising login role..." and then open a Postgres connection, so all three hang here. The native backup needs that port too.
+- Function deploys, `secrets`, `link` and Vercel use HTTPS.
+- The Management API runs SQL over HTTPS, at `POST https://api.supabase.com/v1/projects/uoghvqciodboxhfopuip/database/query`.
 
-The function deploys change no table or data path that needs a backup: Penny answers and statements only read, and the held mode does nothing until its migration exists. So the order is now:
+**Orchestrator check, 8 November, through that endpoint, read-only:**
 
-**Part 1, now, over HTTPS:**
+- the remote history has 46 versions, which are the selected folder's 47 files minus `20261107000000`, with no remote-only version;
+- the extensions `pg_cron`, `pg_net` and `supabase_vault` are present;
+- `cron.job` has exactly `execute-due-hibahs` and `market-close-refresh`, both active, with the expected schedules;
+- both Vault names are present;
+- Hibah: active 0, overdue 0;
+- `market_held_refresh_candidates` does not exist yet.
+
+**Helpers.** Save these two scripts in `$rel\`. Both read the private token file `C:\Users\ASUS\.supabase-centsibility\access-token` (the same one `sb.cmd` uses) and never print it.
+
+`mgmt-sql.mjs` runs one SQL file and prints the HTTP status and rows. Use it for read-only checks, one SELECT per file.
+
+    import { readFileSync } from "node:fs";
+    const token = readFileSync("C:/Users/ASUS/.supabase-centsibility/access-token", "utf8").trim();
+    if (!/^sbp_[0-9a-f]{40}$/.test(token)) { console.error("STOP: access token missing or malformed (value not shown)."); process.exit(1); }
+    const query = readFileSync(process.argv[2], "utf8");
+    const res = await fetch("https://api.supabase.com/v1/projects/uoghvqciodboxhfopuip/database/query", {
+      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ query }),
+    });
+    console.log(res.status, (await res.text()).slice(0, 4000));
+    process.exitCode = res.ok ? 0 : 1;
+
+`apply-migration.mjs` applies one migration file and records it in `supabase_migrations.schema_migrations`, as `db push` does. It sends a single request:
+
+- the migration's statements come first, and the history row last, so the row exists only if every statement succeeded;
+- `--print` shows the SQL without sending it.
+
+    import { readFileSync } from "node:fs";
+    import { basename } from "node:path";
+    const file = process.argv[2];
+    const [, version, name] = basename(file ?? "").match(/^(\d{14})_([a-z0-9_]+)\.sql$/) ?? [];
+    if (!version) { console.error("STOP: expected <version>_<name>.sql"); process.exit(1); }
+    const body = readFileSync(file, "utf8");
+    const tag = "$cli_migration_body$";
+    if (body.includes(tag)) { console.error("STOP: the migration contains the quote tag"); process.exit(1); }
+    const query = `${body.trimEnd()}\n;\ninsert into supabase_migrations.schema_migrations (version, name, statements)\nvalues ('${version}', '${name}', array[${tag}${body}${tag}])\non conflict (version) do nothing;\n`;
+    if (process.argv.includes("--print")) { console.log(query); process.exit(0); }
+    const token = readFileSync("C:/Users/ASUS/.supabase-centsibility/access-token", "utf8").trim();
+    if (!/^sbp_[0-9a-f]{40}$/.test(token)) { console.error("STOP: access token missing or malformed (value not shown)."); process.exit(1); }
+    const res = await fetch("https://api.supabase.com/v1/projects/uoghvqciodboxhfopuip/database/query", {
+      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ query }),
+    });
+    console.log(res.status, (await res.text()).slice(0, 2000));
+    process.exitCode = res.ok ? 0 : 1;
+
+The orchestrator ran the `--print` output of `20261107000000` twice on the PGlite replay, with a history table shaped like the CLI's. The first run recorded one row with the full 1,871-byte body. The second run changed nothing.
+
+**Order:**
 
 1. Step 0 is done: `64a8580`.
-2. **G0, the rest.** Replace step 4, `migration list`, with this read-only query through `db query --linked`:
+2. **G0:** steps 1 to 3 and 6 as written. In place of steps 4 and 5, use `mgmt-sql.mjs`:
+   - The history query is `select version from supabase_migrations.schema_migrations order by version;`. It must return every local version except `20261107000000`, and nothing else.
+   - Then run the step 5 checks in one SELECT, as the worker's `g0-https.ps1` already writes them.
+3. **G1: no fresh native backup.**
+   - `pg_dump` needs port 5432.
+   - The migration only adds one function and one cron job, and changes no data. Section 6 item 2 undoes it.
+   - The last native backup is release E's, from 30 October.
+4. **G2** as written, without the held check.
+5. **G3 over HTTPS.**
+   1. Run `node $rel\apply-migration.mjs "$rel\backend\supabase\migrations\20261107000000_market_held_refresh.sql" --print` and read it. Expect the migration, then one `insert ... on conflict (version) do nothing`.
+   2. Run it again without `--print`. Expect HTTP 201.
+   3. Run G3 step 3's checks through `mgmt-sql.mjs`. The history must now have 47 versions, including `20261107000000`.
+   - If the apply fails part way, re-running it is safe. Every statement is idempotent: `create or replace`, the grants, and `cron.schedule` by name. The history row comes last.
+6. **The G2 held check,** now that the function exists. Outside US hours, expect `{"ran":false,"reason":"market_closed"}`.
+7. **G4** through `mgmt-sql.mjs`.
+8. **J0 to J4,** then the record and the merge.
 
-       select version from supabase_migrations.schema_migrations order by version;
+**Later, when port 5432 is open.** This is not a blocker.
 
-   - Every local migration version in `$rel\backend` must be in the result, except `20261107000000`.
-   - The result must have no version without a local file.
+    $null | sb.cmd link --project-ref uoghvqciodboxhfopuip --workdir "$rel\backend"
+    sb.cmd migration list --linked --workdir "$rel\backend"
 
-   Then run steps 5 and 6 as written.
-3. **G2,** except the held check. The held check moves to part 2, because `market_held_refresh_candidates` does not exist before the migration.
-4. **J0 to J4.**
-5. Write the release record with part 1's results, then commit it alone. Do not merge yet: the migration is still pending.
-
-**Part 2, on a network where port 5432 is open:**
-
-1. **Probe first.** A TCP connection to `aws-1-ap-southeast-1.pooler.supabase.com` on port 5432 must connect within 8 seconds. If it does not, stop: the network still blocks the database port.
-2. **Link the folder.** This writes `.temp\pooler-url`, which release E's folder had and G's lacks. Give it empty input, so it cannot wait for a password:
-
-       $null | sb.cmd link --project-ref uoghvqciodboxhfopuip --workdir "$rel\backend"
-
-   `.temp\pooler-url` must name the `aws-1-ap-southeast-1` pooler on port 5432 and hold no password.
-3. Run G0 step 4 (`migration list`), then G1, G3, the G2 held check and G4.
-4. Append part 2 to the release record, commit it alone, then run the merge.
-
-Section 6's rollback is unchanged. Part 1 can need only its items 1 and 3.
+The second command must show no difference.
 
 ### Step 0: Reports fixes and the release commit (local)
 

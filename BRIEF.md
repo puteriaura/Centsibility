@@ -33,6 +33,11 @@
 2. **The held-symbol refresh falls under the accepted market data terms** (30 October): same providers, same shared budget of 6 attempts a minute.
 3. **The owner approved statement PDF v2** on 7 November ("approved, just need to fix the Centsibility icon").
 4. **Unchanged:** the deferred migrations `20261006100000` and `20261009010000`.
+5. **G runs over HTTPS with no fresh native backup** (decided 8 November).
+   - The owner's network blocks the Postgres ports, so `pg_dump`, `db push` and `db query` cannot connect.
+   - SQL goes through the Management API instead.
+   - Migration `20261107000000` only adds one function and one cron job, and changes no data. Unscheduling the job undoes it.
+   - The last native backup is release E's, from 30 October.
 
 ## Accepted market data terms risk, 30 October 2026, Asia/Kuala_Lumpur
 
