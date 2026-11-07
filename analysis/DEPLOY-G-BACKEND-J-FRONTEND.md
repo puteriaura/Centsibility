@@ -98,6 +98,43 @@ They are recorded in `BRIEF.md` ("Releases G and J"):
 
 ## 5. Steps
 
+### Order since 8 November: network split
+
+**Why the order changed.** G0 stopped because this network blocks outbound TCP 5432 and 6543. A probe to the Supabase pooler and one to `portquiz.net:5432` both timed out, while HTTPS works.
+
+- **Need port 5432 to the pooler:** `migration list`, `db push` and the native backup. The CLI stalls after "Initialising login role...".
+- **HTTPS only:** function deploys, `db query --linked` (Management API), secrets, `link` and Vercel.
+
+The function deploys change no table or data path that needs a backup: Penny answers and statements only read, and the held mode does nothing until its migration exists. So the order is now:
+
+**Part 1, now, over HTTPS:**
+
+1. Step 0 is done: `64a8580`.
+2. **G0, the rest.** Replace step 4, `migration list`, with this read-only query through `db query --linked`:
+
+       select version from supabase_migrations.schema_migrations order by version;
+
+   - Every local migration version in `$rel\backend` must be in the result, except `20261107000000`.
+   - The result must have no version without a local file.
+
+   Then run steps 5 and 6 as written.
+3. **G2,** except the held check. The held check moves to part 2, because `market_held_refresh_candidates` does not exist before the migration.
+4. **J0 to J4.**
+5. Write the release record with part 1's results, then commit it alone. Do not merge yet: the migration is still pending.
+
+**Part 2, on a network where port 5432 is open:**
+
+1. **Probe first.** A TCP connection to `aws-1-ap-southeast-1.pooler.supabase.com` on port 5432 must connect within 8 seconds. If it does not, stop: the network still blocks the database port.
+2. **Link the folder.** This writes `.temp\pooler-url`, which release E's folder had and G's lacks. Give it empty input, so it cannot wait for a password:
+
+       $null | sb.cmd link --project-ref uoghvqciodboxhfopuip --workdir "$rel\backend"
+
+   `.temp\pooler-url` must name the `aws-1-ap-southeast-1` pooler on port 5432 and hold no password.
+3. Run G0 step 4 (`migration list`), then G1, G3, the G2 held check and G4.
+4. Append part 2 to the release record, commit it alone, then run the merge.
+
+Section 6's rollback is unchanged. Part 1 can need only its items 1 and 3.
+
 ### Step 0: Reports fixes and the release commit (local)
 
 1. Make the two fixes in plan section 12, "STOP C2 review", and run their checks. Save the screenshots and geometry results under `analysis/private/release-g-j-20261108/`.
