@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Monthly statement</title><style>
+@font-face{font-family:"Baloo 2";font-weight:700;src:url("../../public/fonts/baloo-2-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:800;src:url("../../public/fonts/baloo-2-latin-800-normal.woff2") format("woff2")}
+@font-face{font-family:"Lexend";font-weight:400;src:url("../../public/fonts/lexend-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Lexend";font-weight:500;src:url("../../public/fonts/lexend-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Lexend";font-weight:600;src:url("../../public/fonts/lexend-latin-600-normal.woff2") format("woff2")}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Lexend",sans-serif;color:#151E31;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;padding:15mm 15mm 11mm;display:flex;flex-direction:column;gap:6mm;page-break-after:always;overflow:hidden}
+.page > *{flex-shrink:0}
+.top{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:3mm;font-family:"Baloo 2";font-weight:800;font-size:19pt;color:#22355B}
+.brand svg{width:11mm;height:11mm;border-radius:2.6mm;overflow:hidden;flex:none}
+.ref{text-align:right;font-size:8.5pt;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#47629A}
+.ref b{display:block;font-size:12pt;letter-spacing:0;text-transform:none;color:#151E31;font-weight:600;margin-top:.6mm}
+.title{font-family:"Baloo 2";font-weight:800;font-size:26pt;line-height:1.05;letter-spacing:-.02em}
+.sub{font-size:10pt;color:#47629A;margin-top:1.2mm}
+.hero{position:relative;border-radius:7mm;padding:8mm 9mm;background:#A0B0DA;overflow:hidden;display:grid;grid-template-columns:1.1fr 1fr;gap:6mm;align-items:center}
+.hero::before{content:"";position:absolute;width:80mm;height:80mm;border-radius:50%;background:#C7D0EA;opacity:.5;right:-24mm;top:-36mm}
+.hero > *{position:relative}
+.hero .label{font-size:10pt;font-weight:600;color:#22355B}
+.hero .big{font-family:"Baloo 2";font-weight:800;font-size:38pt;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:1.5mm}
+.stats{background:rgba(255,255,255,.72);border-radius:5mm;padding:4mm 5mm;display:grid;gap:2.4mm;font-size:10pt}
+.stats div{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.stats span{color:#344C7B}
+.stats b{font-weight:600}
+.stats .in{color:#0E7A4E}.stats .net{border-top:.3mm solid #C7D0EA;padding-top:2.2mm}
+h2{font-family:"Baloo 2";font-weight:700;font-size:15pt}
+.cats{display:grid;gap:2.6mm;margin-top:2.5mm}
+.cat{display:grid;grid-template-columns:38mm 1fr 22mm;align-items:center;gap:4mm;font-size:9.5pt}
+.cat i{height:2.6mm;border-radius:99px;background:#E2E7F4;position:relative;overflow:hidden}
+.cat i u{position:absolute;inset:0 auto 0 0;border-radius:99px}
+.cat b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.cat em{font-style:normal;color:#47629A;margin-left:1.5mm;font-size:8.5pt}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:9pt;margin-top:2.5mm}
+th{text-align:left;font-weight:500;color:#47629A;font-size:8pt;padding:0 3mm 2mm;border-bottom:.3mm solid #C7D0EA}
+th:nth-child(3),th:nth-child(4),td:nth-child(3),td:nth-child(4){text-align:right}
+td{padding:2.1mm 3mm;vertical-align:top;font-variant-numeric:tabular-nums}
+tbody tr:nth-child(even) td{background:#F5F6FA}
+td:first-child{color:#344C7B;white-space:nowrap;width:16mm}
+td b{font-weight:500;display:block}
+td small{display:block;color:#47629A;font-size:7.5pt;margin-top:.4mm}
+td.in{color:#0E7A4E;font-weight:600}td.out{font-weight:600}
+td.bal{color:#47629A;width:24mm}
+.mini{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.3mm solid #E2E7F4;padding-bottom:3mm}
+.mini b{font-family:"Baloo 2";font-weight:700;font-size:13pt}
+.mini span{font-size:9pt;color:#47629A}
+.foot{margin-top:auto;display:flex;align-items:center;gap:2mm;font-size:8pt;color:#47629A}
+.foot svg{width:4.4mm;height:4.4mm}
+.foot em{margin-left:auto;font-style:normal;font-weight:500}
+</style></head><body>
+<div class="page" id="p1">
+  <div class="top"><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><title>Centsibility app icon</title><rect width="1024" height="1024" fill="#302046"/><svg x="132" y="132" width="760" height="760" viewBox="0 0 64 64"><path d="M34 2C51 2 62 15 62 32C62 49 49 62 33 62L29 59V4Z" fill="#CBA951"/><path d="M30 2C46 1 58 14 58 31C59 48 47 61 30 62C13 62 2 49 2 33C1 16 13 3 30 2Z" fill="#E2C66B"/><circle cx="21" cy="28" r="2.8" fill="#211D17"/><circle cx="41" cy="28" r="2.8" fill="#211D17"/><path d="M24 39Q31 49 38 39" fill="none" stroke="#211D17" stroke-width="2.2" stroke-linecap="round"/></svg></svg>
+Centsibility</div><div class="ref">Monthly statement<b>November 2026</b></div></div>
+  <div><h1 class="title">Demo saver's statement</h1><p class="sub">1 to 30 Nov 2026 · Spending wallet · Amounts in RM</p></div>
+  <section class="hero">
+    <div><div class="label">Closing balance on 30 Nov</div><div class="big">RM381.15</div></div>
+    <div class="stats">
+      <div><span>Opening balance on 1 Nov</span><b>RM308.00</b></div>
+      <div><span>Money in</span><b class="in">+RM159.65</b></div>
+      <div><span>Money out</span><b>−RM86.50</b></div>
+      <div class="net"><span>Change this month</span><b class="in">+RM73.15</b></div>
+    </div>
+  </section>
+  <section><h2>Where the money went</h2><div class="cats"><div class="cat"><span>Spending<em>35%</em></span><i><u style="width:100%;background:#6B81B5"></u></i><b>RM30.50</b></div><div class="cat"><span>Loan repayment<em>23%</em></span><i><u style="width:65.57377049180327%;background:#DDC518"></u></i><b>RM20.00</b></div><div class="cat"><span>Tabung<em>18%</em></span><i><u style="width:52.459016393442624%;background:#0E7A4E"></u></i><b>RM16.00</b></div><div class="cat"><span>Investment<em>12%</em></span><i><u style="width:32.78688524590164%;background:#A0B0DA"></u></i><b>RM10.00</b></div><div class="cat"><span>Sadaqah<em>9%</em></span><i><u style="width:26.229508196721312%;background:#344C7B"></u></i><b>RM8.00</b></div><div class="cat"><span>Transfer out<em>2%</em></span><i><u style="width:6.557377049180328%;background:#C7D0EA"></u></i><b>RM2.00</b></div></div></section>
+  <section><h2>Transactions</h2><table><thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Balance</th></tr></thead><tbody><tr><td>30 Nov</td><td><b>Weekly Hibah Allowance</b><small>Allowance</small></td><td class="in">+RM25.00</td><td class="bal">RM381.15</td></tr><tr><td>28 Nov</td><td><b>Ice cream with friends</b><small>Spending</small></td><td class="out">−RM4.50</td><td class="bal">RM356.15</td></tr><tr><td>27 Nov</td><td><b>Masjid donation</b><small>Sadaqah</small></td><td class="out">−RM5.00</td><td class="bal">RM360.65</td></tr><tr><td>25 Nov</td><td><b>Kindness loan repayment</b><small>Loan repayment</small></td><td class="out">−RM10.00</td><td class="bal">RM365.65</td></tr><tr><td>23 Nov</td><td><b>Weekly Hibah Allowance</b><small>Allowance</small></td><td class="in">+RM25.00</td><td class="bal">RM375.65</td></tr><tr><td>22 Nov</td><td><b>Book fair</b><small>Spending</small></td><td class="out">−RM12.00</td><td class="bal">RM350.65</td></tr><tr><td>20 Nov</td><td><b>Saved to Tabung: Bicycle</b><small>Tabung</small></td><td class="out">−RM8.00</td><td class="bal">RM362.65</td></tr></tbody></table></section>
+  <div class="foot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8" stroke="#47629A" stroke-width="1.8" stroke-linecap="round"/><path d="M12 13c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z" fill="#A0B0DA"/><path d="M12 15c0-3.2-2.4-5.2-5.6-5.2 0 3.2 2.4 5.2 5.6 5.2z" fill="#DDC518"/></svg><span>Made with Centsibility · Practice money for families, not a bank account · Generated 7 Dec 2026</span><em>Page 1 of 2</em></div>
+</div>
+<div class="page" id="p2">
+  <div class="mini"><b>Demo saver's statement · November 2026</b><span>Continued</span></div>
+  <table><thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Balance</th></tr></thead><tbody><tr><td>18 Nov</td><td><b>Transfer from Demo saver 2</b><small>Transfer in</small></td><td class="in">+RM5.00</td><td class="bal">RM370.65</td></tr><tr><td>16 Nov</td><td><b>Weekly Hibah Allowance</b><small>Allowance</small></td><td class="in">+RM25.00</td><td class="bal">RM365.65</td></tr><tr><td>15 Nov</td><td><b>Snacks</b><small>Spending</small></td><td class="out">−RM3.20</td><td class="bal">RM340.65</td></tr><tr><td>14 Nov</td><td><b>Mission reward: Read 3 books</b><small>Reward</small></td><td class="in">+RM6.00</td><td class="bal">RM343.85</td></tr><tr><td>12 Nov</td><td><b>Kindness loan repayment</b><small>Loan repayment</small></td><td class="out">−RM10.00</td><td class="bal">RM337.85</td></tr><tr><td>11 Nov</td><td><b>Stationery</b><small>Spending</small></td><td class="out">−RM6.80</td><td class="bal">RM347.85</td></tr><tr><td>9 Nov</td><td><b>Weekly Hibah Allowance</b><small>Allowance</small></td><td class="in">+RM25.00</td><td class="bal">RM354.65</td></tr><tr><td>8 Nov</td><td><b>Saved to Tabung: Bicycle</b><small>Tabung</small></td><td class="out">−RM8.00</td><td class="bal">RM329.65</td></tr><tr><td>7 Nov</td><td><b>Transfer sent to Demo saver 2</b><small>Transfer out</small></td><td class="out">−RM2.00</td><td class="bal">RM337.65</td></tr><tr><td>6 Nov</td><td><b>Charity box</b><small>Sadaqah</small></td><td class="out">−RM3.00</td><td class="bal">RM339.65</td></tr><tr><td>5 Nov</td><td><b>Fund matured: Low Fund</b><small>Investment</small></td><td class="in">+RM20.65</td><td class="bal">RM342.65</td></tr><tr><td>4 Nov</td><td><b>Canteen</b><small>Spending</small></td><td class="out">−RM4.00</td><td class="bal">RM322.00</td></tr><tr><td>3 Nov</td><td><b>Mission reward: Tidy room</b><small>Reward</small></td><td class="in">+RM3.00</td><td class="bal">RM326.00</td></tr><tr><td>2 Nov</td><td><b>Weekly Hibah Allowance</b><small>Allowance</small></td><td class="in">+RM25.00</td><td class="bal">RM323.00</td></tr><tr><td>1 Nov</td><td><b>Market Tracker: bought SPUS</b><small>Investment</small></td><td class="out">−RM10.00</td><td class="bal">RM298.00</td></tr></tbody></table>
+  <div class="foot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8" stroke="#47629A" stroke-width="1.8" stroke-linecap="round"/><path d="M12 13c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z" fill="#A0B0DA"/><path d="M12 15c0-3.2-2.4-5.2-5.6-5.2 0 3.2 2.4 5.2 5.6 5.2z" fill="#DDC518"/></svg><span>Made with Centsibility · Practice money for families, not a bank account · Generated 7 Dec 2026</span><em>Page 2 of 2</em></div>
+</div>
+</body></html>
