@@ -101,9 +101,30 @@ They are recorded in `BRIEF.md` ("Releases G and J"):
 ### Step 0: Reports fixes and the release commit (local)
 
 1. Make the two fixes in plan section 12, "STOP C2 review", and run their checks. Save the screenshots and geometry results under `analysis/private/release-g-j-20261108/`.
+   - **Done on 8 November.** The worker's browser check stalled on a cold dev server with Playwright request interception. The orchestrator then ran the same assertions on a warm offline dev server, without interception. All of them passed at 375, 820 and 1440 px, with each page loading in under 2 seconds. The only outside requests went to the blocked port 9.
+   - The evidence and the script are in `analysis/private/release-g-j-20261108/orchestrator-reports/`.
 2. Run tsc, Vitest, Deno and the SQL replay once more.
-3. Commit C4, statement PDF v2 and the fixes on `feat/backend-g-20261107`. Stage only those files: never `analysis/private/`, the owner's screenshot folder, `scratch/` or `docs/`.
-4. Record the new tip as `$sha`.
+3. Restore `src/routeTree.gen.ts` with `git checkout -- src/routeTree.gen.ts` if a dev server changed it, and never commit it.
+4. Commit C4, statement PDF v2 and the fixes on `feat/backend-g-20261107`. Stage only these files:
+   - **Modified:**
+     - `src/features/loans/utils/loan-pdf.ts`
+     - `src/lib/edge.ts`
+     - `src/lib/finance.ts`
+     - `src/routes/parent.reports.tsx`
+     - `src/types/domain.ts`
+     - `supabase/functions/parent-finance/index.ts`
+     - `supabase/functions/parent-finance/statement.ts`
+     - `supabase/functions/parent-finance/statement_test.ts`
+   - **New:**
+     - `src/lib/pdf.ts`
+     - `src/lib/statement-pdf.ts`
+     - `src/lib/statement.ts`
+     - `supabase/functions/_shared/wallet-transactions.ts`
+     - `tests/unit/parent-reports.test.ts`
+     - `tests/unit/statement-pdf.test.ts`
+
+   Never stage `analysis/private/`, the owner's screenshot folder, `scratch/` or `docs/`.
+5. Record the new tip as `$sha`.
 
 ### Selected backend folder
 
@@ -214,7 +235,10 @@ Use release I's procedure (`analysis/RELEASE-I-20261107.md`, with release C's co
 
 - Export from `$sha` into `analysis\private\release-j-20261108\frontend`.
 - Five frontend-imported shared modules instead of four. Add `supabase/functions/_shared/wallet-transactions.ts`, because Reports and the statement PDF import it. Check that every `supabase/functions/_shared/` import under `src/` resolves inside the folder.
-- Compared with release I's folder, changes may appear only in `src/` and in `wallet-transactions.ts`.
+- Compared with release I's folder, changes may appear only in three places:
+  - `src/`;
+  - `supabase/functions/_shared/penny-intents.ts`, which `dc58d52` changed. It adds the `memory` and `family` intents and keeps both off the AI allowlist.
+  - the new `wallet-transactions.ts`.
 - As before: `.env.production` with only the two public values, plus `.vercel/project.json`. Never include `.vercelignore`, and never upload from ROOT.
 
 Deploy the preview with the usual `vercel deploy --environment preview --scope faizzzz ...` command, then wait until it is READY.
