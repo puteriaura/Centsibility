@@ -166,6 +166,28 @@ The orchestrator ran the `--print` output of `20261107000000` twice on the PGlit
    - The migration only adds one function and one cron job, and changes no data. Section 6 item 2 undoes it.
    - The last native backup is release E's, from 30 October.
 4. **G2** as written, without the held check.
+   - **Logs.** The `logs.all` endpoint was removed on 23 September (HTTP 410). Use `logs-check.mjs` below. It queries the ClickHouse `logs` table through `GET .../analytics/endpoints/logs` with `source = 'function_logs'` and a range of 24 hours or less, and prints counts only.
+   - **Done 8 November.**
+     - G2 deployed kid-finance 25, parent-finance 20 and market-refresh 2, and every HTTP check passed.
+     - The orchestrator ran the log check: each function logged one Boot event and no event message contained "error", "uncaught", "cannot find" or "failed to boot". There was no UncaughtException.
+     - The only warning was the boot check's expected "missing session token".
+     - Continue at step 5.
+
+   `logs-check.mjs`, with the function ids from G2's `functions list`:
+
+       import { readFileSync } from "node:fs";
+       const token = readFileSync("C:/Users/ASUS/.supabase-centsibility/access-token", "utf8").trim();
+       if (!/^sbp_[0-9a-f]{40}$/.test(token)) { console.error("STOP: access token missing or malformed (value not shown)."); process.exit(1); }
+       const ids = { "5952f8d6-b947-47ca-bc1d-856cdebf278d": "kid-finance", "dd5a4da7-b0bd-4893-ba8f-5e5bf3011b17": "parent-finance", "64b74ea5-fb2b-4dbf-8322-2b593a592ddf": "market-refresh" };
+       const end = new Date(), start = new Date(end.getTime() - Number(process.argv[2] ?? 120) * 60000);
+       const sql = `select log_attributes['function_id'] as function_id, log_attributes['event_type'] as event_type, log_attributes['level'] as level, count() as n,
+         countIf(positionCaseInsensitive(event_message, 'error') > 0 or positionCaseInsensitive(event_message, 'uncaught') > 0 or positionCaseInsensitive(event_message, 'cannot find') > 0 or positionCaseInsensitive(event_message, 'failed to boot') > 0) as error_like
+         from logs where source = 'function_logs' group by function_id, event_type, level order by function_id, event_type, level`;
+       const url = `https://api.supabase.com/v1/projects/uoghvqciodboxhfopuip/analytics/endpoints/logs?iso_timestamp_start=${encodeURIComponent(start.toISOString())}&iso_timestamp_end=${encodeURIComponent(end.toISOString())}&sql=${encodeURIComponent(sql)}`;
+       const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+       const body = await res.json().catch(() => ({}));
+       if (!res.ok || body.error) { console.log("STOP", res.status, JSON.stringify(body.error ?? body).slice(0, 300)); process.exit(1); }
+       for (const r of body.result ?? []) console.log(ids[r.function_id] ?? "other", r.event_type, r.level, "n=" + r.n, "error_like=" + r.error_like);
 5. **G3 over HTTPS.**
    1. Run `node $rel\apply-migration.mjs "$rel\backend\supabase\migrations\20261107000000_market_held_refresh.sql" --print` and read it. Expect the migration, then one `insert ... on conflict (version) do nothing`.
    2. Run it again without `--print`. Expect HTTP 201.
