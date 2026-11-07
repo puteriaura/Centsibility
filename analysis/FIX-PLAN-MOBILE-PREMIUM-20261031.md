@@ -424,7 +424,7 @@ Phase R stays mobile-first: the phone layout from A and B stays as it is. The CS
 
 **Reference:** `analysis/design/statement-pdf-preview-p1.png` and `-p2.png`, with the matching 2-page `.pdf` and the `.html` source. It uses demo data only.
 
-**Status:** the build starts only after the owner approves the preview.
+**Status:** the owner approved the preview on 7 November ("approved, just need to fix the Centsibility icon"). The preview was re-rendered with the icon fix below.
 
 **Today:** "Print / Save PDF" calls `window.print()` on the statement area. That is clumsy on iPhone and prints the on-screen card. The header also says "Centsibility Digital Bank" and "Official Statement", but the app is practice money, not a bank.
 
@@ -432,6 +432,7 @@ Phase R stays mobile-first: the phone layout from A and B stays as it is. The CS
 
 1. **Page 1 header.**
    - The app icon and "Centsibility" in Baloo 2 800 on the left.
+   - Draw the app icon at 11 mm with rounded corners (2.6 mm radius), clipped exactly as in the loan PDF. A square-cornered icon reads as a dark block.
    - "MONTHLY STATEMENT" over the month on the right.
 2. **Title.**
    - "<name>'s statement" in Baloo 2 800 at about 26 pt.
