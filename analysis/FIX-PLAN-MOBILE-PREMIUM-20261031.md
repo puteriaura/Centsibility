@@ -236,6 +236,31 @@ These apply to every change in this plan. Values marked "starting value" are not
 - `market-quotes` returns the last 30 closes for each visible row, read only from `market_daily_closes`, with no provider call.
 - The picker shows a bklit **Sparkline** per row.
 
+**STOP C (verified 7 November).**
+
+- **Checks re-run:** Deno 112, SQL replay 138, Vitest 207, tsc 0 and build OK.
+- **C1:**
+  - `market_held_refresh_candidates` runs as service_role only and returns at most 6 rows.
+  - The `market-held-refresh` cron is guarded like the others.
+  - The function returns early outside the NYSE session.
+- **C2:**
+  - The memory, family, balance, Tabung and spending answers are built on the server from the signed-in account's own rows.
+  - None of them calls the AI.
+  - Logs record the intent only.
+  - Parent `penny-chat` is PIN-gated.
+
+**C4. Correct statement balances (found 7 November).**
+
+- **The bug.** `parent.reports.tsx` computes running balances backwards from the child's *current* balance (`stmt.kid.balance`). Every month other than the current one therefore shows wrong balances.
+- **Server fix.** `get-statement` in parent-finance also returns `openingBalance` and `closingBalance` for the period:
+  - `closingBalance` is the current balance minus the net of wallet transactions after the period end.
+  - `openingBalance` is `closingBalance` minus the period's net.
+  - Use the same wallet and debit rules as `src/lib/finance.ts` (`isWalletTransaction`, `isDebitTransaction`), shared rather than copied, so both sides agree.
+- **Frontend fix.** `parent.reports.tsx` computes running balances back from `closingBalance`. If the field is missing (an old backend), hide the balance column and the opening and closing figures rather than showing wrong numbers.
+- **Tests.**
+  - Deno: a past month, the current month, and transactions after the period.
+  - Vitest: the page falls back when the field is missing.
+
 ## 7. Phase D
 
 Nothing is open. Bklit was decided in B9 and C3.
@@ -394,3 +419,49 @@ Phase R stays mobile-first: the phone layout from A and B stays as it is. The CS
   - a signature both present and missing.
 
 **STOP P.** Submit two side-by-side images, generated PDF and approved preview, rendered at the same size, from both a short and a long name and reason. Report the file size (target under 300 kB). Then release H can follow.
+
+## 12. Parent monthly statement PDF, version 2 (owner: "Parent's report PDF need redesign too", 7 November)
+
+**Reference:** `analysis/design/statement-pdf-preview-p1.png` and `-p2.png`, with the matching 2-page `.pdf` and the `.html` source. It uses demo data only.
+
+**Status:** the build starts only after the owner approves the preview.
+
+**Today:** "Print / Save PDF" calls `window.print()` on the statement area. That is clumsy on iPhone and prints the on-screen card. The header also says "Centsibility Digital Bank" and "Official Statement", but the app is practice money, not a bank.
+
+**Layout** (A4 portrait, 15 mm margins, as the loan PDF v2):
+
+1. **Page 1 header.**
+   - The app icon and "Centsibility" in Baloo 2 800 on the left.
+   - "MONTHLY STATEMENT" over the month on the right.
+2. **Title.**
+   - "<name>'s statement" in Baloo 2 800 at about 26 pt.
+   - Subtitle: "<first> to <last day> · Spending wallet · Amounts in RM".
+3. **Periwinkle hero card.**
+   - Left: "Closing balance on <last day>" with the amount in Baloo 2 800 at about 38 pt.
+   - Right: a white 72% panel with "Opening balance on <first day>", "Money in" (green, +), "Money out" (−), and a hairline above "Change this month".
+4. **"Where the money went":** up to 6 categories, then "Other". Each row has a label with its share of money out in %, a rounded bar on `#E2E7F4` scaled to the largest category, and the amount. Bar colours in order: `#6B81B5`, `#DDC518`, `#0E7A4E`, `#A0B0DA`, `#344C7B`, `#C7D0EA`.
+5. **"Transactions":** a table with Date, Description (the label, with the type label below in small text), Amount (green "+" for in, ink "−" for out) and Balance (muted). Rows are zebra-shaded `#F5F6FA` and listed newest first, as on screen.
+6. **Pagination.**
+   - The table continues on later pages under a compact header: "<name>'s statement · <month>" with "Continued".
+   - The header row repeats on each page, and a row never splits across pages.
+7. **Footer on every page:** the sprout, "Made with Centsibility · Practice money for families, not a bank account · Generated <date>", and "Page X of Y".
+
+**Build.**
+
+- **Reuse the loan PDF v2 module.** Use the same jsPDF approach: the embedded Fontsource TTFs with the Helvetica fallback, the app tokens only, and the share-sheet flow with `doc.save` as the fallback.
+- **Files.**
+  - Put the shared pieces (font loading, colours, header, footer, share) in one small module that both PDFs import.
+  - File name: `statement-<yyyy-mm>.pdf`, without the child's name.
+- **Data.**
+  - Use the statement's wallet transactions (`isWalletTransaction`) and the same category labels as the page (`transactionTypeLabel`).
+  - Balances come from C4's `openingBalance` and `closingBalance`. Without them, leave out the Balance column and the opening and closing figures.
+- **Screen.**
+  - The button becomes "Save PDF" and uses this PDF. Remove the `@media print` statement styles once nothing uses them.
+  - Change the on-screen header copy from "Centsibility Digital Bank" and "Official Statement" to "Monthly statement" and "<name>'s statement".
+- **Tests:**
+  - pagination: a 40-row month spans pages, with the header repeated and no split rows;
+  - category percentages and "Other";
+  - the missing-balances fallback;
+  - the file name.
+
+**STOP C2:** Submit side-by-side images of the generated PDF next to the approved preview: page 1 and page 2 of a 22-transaction demo month, and page 1 of a 3-transaction month. Report the file size and the check results for C4.
