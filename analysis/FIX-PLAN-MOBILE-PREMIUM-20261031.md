@@ -495,3 +495,52 @@ Phase R stays mobile-first: the phone layout from A and B stays as it is. The CS
 - Screenshots of the header and the summary cards at 375, 820 and 1440 px.
 - Geometry: no card sits alone next to an empty cell, the picker is at least 120 px wide and shows the child's name, and nothing overflows horizontally.
 - tsc, and the Vitest Reports test.
+
+## 13. Kid to parent always asks for the PIN (owner, 8 November)
+
+The owner wrote: "kid to parent account should always ask for pin code".
+
+**Today, release J:**
+
+- The kid menu's "Switch to parent view" signs the kid out and opens `/login`.
+- `/login` sends a device that still holds the parent's Google session straight to `/parent` (`src/routes/login.tsx`, the effect on `session`).
+- `ParentLayout` then skips the PIN while `parentSessionValidUntil` is still valid. That flag lasts 30 minutes, in this tab's sessionStorage (`src/routes/parent.tsx`, step 2).
+- So a child who picks up the device within 30 minutes of the parent's unlock opens the parent account with no PIN. The server PIN token (`centsibility.parent.pinSession`) is still in sessionStorage too.
+
+**Rule:** any kid screen ends the parent unlock on that tab. The next parent view then asks for the PIN.
+
+1. **Add `endParentUnlock()` to `src/lib/admin-bypass.ts`.** It already imports from `edge.ts`, so this adds no new import cycle. It does exactly what `clearParentSession()` in `parent.tsx` does today:
+   - remove `parentSessionValidUntil`;
+   - call `clearParentPinSession()`;
+   - call `setParentBypassed(false)`.
+
+   `parent.tsx` then uses it instead of its local copy.
+2. **Call it in two places:**
+   - when the kid layout mounts (`src/routes/kid.tsx`, `KidLayout`, in an effect);
+   - in `AppShell`'s `switchMode` for both directions, before it navigates. The parent branch already calls `setParentBypassed(false)`; replace that call.
+3. **No other change.**
+   - No parent screen opens a kid route, so parents are never locked out mid-flow. Checked: the only `/kid` links in shared code are kid-mode items.
+   - A parent who stays in the parent view keeps the 30-minute unlock.
+   - A parent with no PIN yet still gets the first-run setup.
+   - The server needs no change: PIN-gated actions need the PIN token, which is now gone from the tab.
+
+**Checks:**
+
+- **Vitest:** a test that fails if a kid screen stops ending the parent unlock. Both sessionStorage keys must be gone after the kid layout mounts, and after `switchMode` in each direction.
+- **Offline browser,** on a warm offline dev server (`analysis/private/release-g-j-20261108/orchestrator-reports/check-reports-orch.mjs` shows the pattern):
+  - With the dev bypass, `parentSessionValidUntil` and a PIN session set, open any kid page. All three are cleared.
+  - `/parent` then shows the sign-in or PIN screen, never the dashboard.
+  - The demo parent bypass alone still opens the parent dashboard.
+- tsc, Vitest and the build.
+
+### Release K (frontend only)
+
+1. **Build** on `feat/kid-parent-pin-20261108`, cut from the live branch.
+2. **Release.** Use `analysis/DEPLOY-G-BACKEND-J-FRONTEND.md` J0 to J4 with these changes:
+   - **Preflight:** production serves J, `dpl_9kn38hbhCAhFMiTFJZR6ym4VtKP9`, with entry `/assets/index-CJxNOxJp.js`.
+   - **Selected folder:** export from the fix commit, with the same five shared modules. Compared with J's folder, changes may appear only in `src/`.
+   - **Rollback:** promote J back.
+3. **Record and merge.**
+   - Write `analysis/RELEASE-K-<date>.md` and commit it alone.
+   - Merge the branch into `codex/local-upgrade-rehearsal` with `git merge --no-ff`.
+   - No push.
