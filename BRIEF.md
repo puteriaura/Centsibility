@@ -25,6 +25,15 @@
 4. **Signed-in owner checks are optional.** Market on the test child, and Penny, become an optional final step, not a gate.
 5. **No GitHub push.** The Vercel release uploads a selected folder and does not need one.
 
+## Releases G and J, 8 November 2026, Asia/Kuala_Lumpur
+
+**Status:** decided by the orchestrator under the owner's 30 October delegation. This entry grants no deployment authority. The go-ahead for production steps comes from the owner, directly to the worker.
+
+1. **G and J ship without the full pre-release gate**, as E, F, H and I did. Each has its own preflight, fresh backup, boot checks and rollback, in `analysis/DEPLOY-G-BACKEND-J-FRONTEND.md`.
+2. **The held-symbol refresh falls under the accepted market data terms** (30 October): same providers, same shared budget of 6 attempts a minute.
+3. **The owner approved statement PDF v2** on 7 November ("approved, just need to fix the Centsibility icon").
+4. **Unchanged:** the deferred migrations `20261006100000` and `20261009010000`.
+
 ## Accepted market data terms risk, 30 October 2026, Asia/Kuala_Lumpur
 
 Status: the owner accepted on 30 October 2026 (recorded 02:56 +08:00) with "Accept the risk", answering "Do you accept the market data terms risk for the final-year project and private family use?"

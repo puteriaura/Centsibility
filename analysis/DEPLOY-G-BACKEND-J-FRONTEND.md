@@ -1,0 +1,304 @@
+# DEPLOY-G: backend release G (Phase C and statement balances), then frontend release J
+
+**Status:** plan, 8 November 2026, Asia/Kuala_Lumpur. Nothing below has been run yet.
+
+**This document grants no authority.**
+
+- Production steps need the owner's go-ahead, given directly to the worker. One go-ahead may cover the whole sequence, step 0 to the merge.
+- Once started, follow the stop rules in section 4.
+- Report once, at the end, or at the first stop.
+
+## 1. Why
+
+Production runs backend E (kid-finance v24, parent-finance v19, market-refresh v1, from `67e8d55`) and frontend I (`dpl_HtDWCKTQhPFjLYq941ewGdN1agzR`). The owner's 31 October phone check left these items for the backend and the statement:
+
+| Item | Effect in production today | Plan section |
+|---|---|---|
+| C1 held-symbol refresh | Holdings go stale during the US session; only the post-close sweep refreshes them. | 6 |
+| C2 Penny account answers | Account questions go to the AI without the numbers. | 6 |
+| C3 picker sparklines | The share picker has no price charts. | 6 |
+| C4 statement balances | Reports compute past months' balances from today's balance, so they are wrong. | 6 |
+| Statement PDF v2 | "Print / Save PDF" prints the screen, is clumsy on iPhone and says "Digital Bank". | 12 |
+
+The plan is `analysis/FIX-PLAN-MOBILE-PREMIUM-20261031.md`.
+
+## 2. Release commit
+
+The release commit is the tip of `feat/backend-g-20261107` after step 0. Record its SHA as `$sha`. It is made of:
+
+- live `d955f9d`;
+- the plan commits up to this document;
+- `dc58d52`, Phase C (C1 to C3), which the orchestrator verified at STOP C;
+- the step 0 commit: C4, statement PDF v2 and the two Reports fixes. The orchestrator verified C4 and the PDF at STOP C2 (plan section 12, "STOP C2 review").
+
+`supabase/` did not change between `67e8d55` (production's source) and `d955f9d`. Confirm with `git diff --quiet 67e8d55 d955f9d -- supabase`.
+
+## 3. What ships
+
+### G (backend)
+
+**Edge Functions:**
+
+- `kid-finance`: Penny account answers (C2);
+- `parent-finance`: Penny family answers (C2) and statement opening and closing balances (C4);
+- `market-refresh`: the held mode (C1).
+
+**Database:** one migration, `20261107000000_market_held_refresh.sql`.
+
+- It adds `market_held_refresh_candidates`, a read-only function that only `service_role` may execute.
+- It schedules `market-held-refresh` (`*/15 13-21 * * 1-5`, UTC), which posts `{"mode":"held"}` to market-refresh.
+- It changes no table, no existing grant and no financial function.
+
+**Secrets:** none new. The job reuses the Vault secrets `market_refresh_url` and `market_refresh_token`.
+
+### J (frontend)
+
+- C3 sparklines on the share picker;
+- C4 on Reports: Opening and Closing Balance, with running balances from the server;
+- statement PDF v2, with **Save PDF** and the share sheet, instead of `window.print()`;
+- the loan PDF on the shared PDF module (same output);
+- the two Reports layout fixes.
+
+J degrades safely on backend E: Reports hide the balances and the picker shows no charts. A G rollback therefore never forces a J rollback.
+
+### Not shipped
+
+- `20261006100000_fund_ups_and_downs`;
+- `20261009010000_market_selected_additions`.
+
+Both stay deferred, by the owner's decision of 25 October.
+
+## 4. Before any step
+
+### Decisions: settled
+
+They are recorded in `BRIEF.md` ("Releases G and J"):
+
+1. G and J ship without the full pre-release gate, as E, F, H and I did.
+2. The held refresh falls under the market data terms the owner accepted on 30 October: same providers, same shared budget of 6 attempts a minute.
+
+### Stop rules
+
+1. **Stop at the first failed check or unexpected result.** Write what you saw, then report. Do not improvise a fix in production.
+2. **A function that answers 5xx after G2:** roll the functions back at once (section 6, item 1), then stop.
+3. **A production check that fails after J is promoted:** roll the frontend back at once (section 6, item 3), then stop.
+4. **No other production change** than the steps below:
+   - no `--include-all`, `--prune` or `--no-verify-jwt`;
+   - no deploy from ROOT;
+   - no GitHub push;
+   - no change to Vercel project settings, domains, protection or Git integration.
+5. **No secrets or child data in output.** Never print, paste or commit a token, key, PIN, access code or secret value. Never write child names or usernames in records.
+
+### Rules
+
+- Run the Supabase CLI only through `C:\Users\ASUS\.supabase-centsibility\sb.cmd`.
+- Run read-only SQL as a single SELECT, or inside `begin read only; ... rollback;`.
+- Do not run G or J while another release is in progress.
+- Until the end, do not merge `feat/backend-g-20261107` into ROOT's live branch.
+
+## 5. Steps
+
+### Step 0: Reports fixes and the release commit (local)
+
+1. Make the two fixes in plan section 12, "STOP C2 review", and run their checks. Save the screenshots and geometry results under `analysis/private/release-g-j-20261108/`.
+2. Run tsc, Vitest, Deno and the SQL replay once more.
+3. Commit C4, statement PDF v2 and the fixes on `feat/backend-g-20261107`. Stage only those files: never `analysis/private/`, the owner's screenshot folder, `scratch/` or `docs/`.
+4. Record the new tip as `$sha`.
+
+### Selected backend folder
+
+Build it as in DEPLOY-E section 4, with a new folder and the new commit:
+
+    $rel = "C:\Users\ASUS\Documents\Projects\gilbertglob\FYP\4 - Copy\Centsibility\analysis\private\deploy-g-20261108"
+    New-Item -ItemType Directory -Force "$rel\backend" | Out-Null
+    git archive --format=tar --output "$rel\backend.tar" $sha -- supabase/config.toml supabase/functions supabase/migrations
+    tar -xf "$rel\backend.tar" -C "$rel\backend"
+    Remove-Item "$rel\backend\supabase\migrations\20261006100000_fund_ups_and_downs.sql", "$rel\backend\supabase\migrations\20261009010000_market_selected_additions.sql"
+    New-Item -ItemType Directory -Force "$rel\backend\supabase\.temp" | Out-Null
+    Set-Content -NoNewline -Encoding ascii "$rel\backend\supabase\.temp\project-ref" "uoghvqciodboxhfopuip"
+
+Check that:
+
+- the folder has no `supabase\functions\.env`;
+- the last three migration files are `20261026000000_market_close_refresh.sql`, `20261030000000_hibah_schedule.sql` and `20261107000000_market_held_refresh.sql`;
+- `supabase\config.toml` contains `[functions.market-refresh]` with `verify_jwt = false`.
+
+### Helper script
+
+Copy `call-refresh.mjs` from `analysis\private\deploy-e-20261030\` (DEPLOY-D section 3.2) into `$rel\`, and change only its `body` line, so that the argument `held` sends the held mode:
+
+    body: JSON.stringify(process.argv[2] === "probe" ? { probe: true } : process.argv[2] === "held" ? { mode: "held" } : {}),
+
+The token file stays where it is, in `C:\Users\ASUS\.supabase-centsibility\deploy-d\`. `make-token.mjs` and `vault-set.mjs` are not needed: the token and both Vault secrets already exist.
+
+### G0: read-only preflight
+
+1. `sb.cmd projects list -o json` lists `uoghvqciodboxhfopuip` as `ACTIVE_HEALTHY`.
+2. `functions list`: kid-finance 24 (`verify_jwt` false), parent-finance 19 (true), market-refresh 1 (false).
+3. `secrets list`, **names only**: `MARKET_REFRESH_TOKEN` is present.
+4. `migration list --linked --workdir "$rel\backend"`: the only local-only version is `20261107000000`, and there are no remote-only versions.
+5. Read-only SQL through `sb.cmd db query --linked --workdir "$rel\backend"`:
+
+       select extname, extversion from pg_extension where extname in ('pg_cron', 'pg_net', 'supabase_vault');
+       select jobname, schedule, active from cron.job order by jobname;
+       select name from vault.secrets where name in ('market_refresh_url', 'market_refresh_token') order by name;
+       select count(*) filter (where is_active) as active,
+              count(*) filter (where is_active and next_run_at <= now()) as overdue
+       from public.scheduled_hibahs;
+
+   - All three extensions are listed.
+   - `cron.job` has exactly two active rows: `execute-due-hibahs` (`*/15 * * * *`) and `market-close-refresh` (`*/15 17-23 * * 1-5`).
+   - Both Vault names are listed.
+6. Production still serves release I: deployment `dpl_HtDWCKTQhPFjLYq941ewGdN1agzR` with entry `/assets/index-CuOY73Aq.js`. This catches a stray deploy early.
+
+Continue if everything matches. Otherwise stop.
+
+### G1: native backup
+
+Run DEPLOY-D D2 unchanged: take a fresh native backup with `analysis/native-backup.py`, restore-check it with `analysis/restore-native-backup.py`, and record its path, size and SHA-256.
+
+### G2: deploy the three functions
+
+1. Run:
+
+       sb.cmd functions deploy kid-finance parent-finance market-refresh --project-ref uoghvqciodboxhfopuip --use-api --workdir "$rel\backend"
+
+2. Run `functions list`. Each version went up; record the new numbers, since release E saw a bundling bump. `verify_jwt` is unchanged: false, true, false.
+3. Boot checks. None needs a sign-in, and none may answer 5xx.
+   - **kid-finance:** prints `401` with `"code":"session_invalid"`:
+
+         node -e "fetch('https://uoghvqciodboxhfopuip.supabase.co/functions/v1/kid-finance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'market-symbols'})}).then(async r=>console.log(r.status,(await r.text()).slice(0,120)))"
+
+   - **parent-finance:** `OPTIONS` returns 200 or 204.
+   - **market-refresh gate:** a POST with no token returns 401, and a GET returns 405 (DEPLOY-D D1 step 4).
+   - **Sweep:** `node $rel\call-refresh.mjs` returns 200 with `"ran":true` and `"failed":0`. Friday's close has settled, so `refreshed` is probably 0.
+   - **Held:** `node $rel\call-refresh.mjs held` returns 200. Outside US market hours, expect `{"ran":false,"reason":"market_closed"}`. During them, expect `"ran":true`, `"mode":"held"` and `"failed":0`.
+   - **Logs:** recent logs for all three functions show no boot or import error. Read them in memory only and save no raw log lines.
+
+### G3: schedule the held refresh
+
+1. `sb.cmd db push --linked --dry-run --workdir "$rel\backend"` must list exactly `20261107000000_market_held_refresh.sql`.
+2. `sb.cmd db push --linked --workdir "$rel\backend"`. Then `migration list` shows every local version applied.
+3. Read-only checks:
+
+       select jobname, schedule, active from cron.job order by jobname;
+       select has_function_privilege('anon', 'public.market_held_refresh_candidates(timestamptz)', 'execute') as anon,
+              has_function_privilege('authenticated', 'public.market_held_refresh_candidates(timestamptz)', 'execute') as authenticated,
+              has_function_privilege('service_role', 'public.market_held_refresh_candidates(timestamptz)', 'execute') as service_role;
+
+   - `cron.job` has three active rows: the two from G0 and `market-held-refresh` (`*/15 13-21 * * 1-5`).
+   - The privileges are false, false, true.
+
+### G4: verify
+
+1. **Hibah:** re-run the G0 counts. `overdue` must be 0. A gift can fall due between runs, so if it is not 0, re-check after the next quarter hour.
+2. **Held refresh, during the next US session.** This is not a blocker for J; it goes in the follow-up section of the record.
+   - The next session opens Monday 9 November at 14:30 UTC (22:30 Malaysia time).
+   - After 15:00 UTC, read-only:
+
+         select d.status, count(*) from cron.job_run_details d
+         join cron.job j on j.jobid = d.jobid
+         where j.jobname = 'market-held-refresh' and d.start_time > now() - interval '1 hour'
+         group by d.status;
+
+     Expect only `succeeded`.
+   - Then check that every symbol in an active market investment has a `market_quotes.fetched_at` within the last 30 minutes. Report counts only.
+
+### J0: frontend preflight
+
+Run release I's preflight. Production serves `dpl_HtDWCKTQhPFjLYq941ewGdN1agzR` and `/assets/index-CuOY73Aq.js`, and the Git integration is still disconnected.
+
+### J1: selected folder and preview
+
+Use release I's procedure (`analysis/RELEASE-I-20261107.md`, with release C's commands), with these changes:
+
+- Export from `$sha` into `analysis\private\release-j-20261108\frontend`.
+- Five frontend-imported shared modules instead of four. Add `supabase/functions/_shared/wallet-transactions.ts`, because Reports and the statement PDF import it. Check that every `supabase/functions/_shared/` import under `src/` resolves inside the folder.
+- Compared with release I's folder, changes may appear only in `src/` and in `wallet-transactions.ts`.
+- As before: `.env.production` with only the two public values, plus `.vercel/project.json`. Never include `.vercelignore`, and never upload from ROOT.
+
+Deploy the preview with the usual `vercel deploy --environment preview --scope faizzzz ...` command, then wait until it is READY.
+
+### J2: check the folder locally
+
+The preview itself is behind Vercel sign-in. Build the same folder with Vite into a temp directory.
+
+- The build passes. The chunk-size warning already existed.
+- The JavaScript contains "Practice money for families, not a bank account" and "Penny's AI sees your question with names and numbers removed."
+- It contains neither "Centsibility Digital Bank" nor "Official Statement" nor `execute-scheduled-hibahs`.
+- The 13-marker forbidden scan has 0 hits, and `uoghvqciodboxhfopuip` is the only backend referenced.
+
+### J3: promote
+
+1. Promote the preview with `vercel promote <preview> --yes --timeout 60s --scope faizzzz`.
+2. Poll every 10 seconds for up to 5 minutes until production serves the new entry. Promoting a preview rebuilds a new production deployment, so a first answer of "still I" is normal.
+3. If production still serves I after 5 minutes, stop and report. Do not promote twice.
+
+### J4: check production
+
+1. Run release I's production checks:
+   - routes and security headers;
+   - manifest and `/launch`;
+   - the Baloo 2 font;
+   - the forbidden-marker scan;
+   - signed-out `/parent` lands on `/login`;
+   - for 10 seconds after loading `/`, there is no request to `parent-finance`;
+   - no horizontal overflow at 390, 820 and 1440 px.
+2. Also check:
+   - all five files under `/fonts/pdf/` return 200 and match the selected files byte for byte;
+   - `/icons/app-192.png` returns 200, because the PDFs draw it.
+
+### Record and merge
+
+1. Write `analysis/RELEASE-G-J-<date>.md`. Include:
+   - function versions and the backup's SHA-256;
+   - the J deployment id and entry asset;
+   - check results;
+   - the G4 held-refresh follow-up time.
+
+   Commit it alone.
+2. Merge `feat/backend-g-20261107` into ROOT's `codex/local-upgrade-rehearsal` with `git merge --no-ff`. This is a local step.
+   - Stop if anything is staged.
+   - Stop if a merged path is dirty.
+   - Leave ROOT on the live branch.
+3. No push.
+
+## 6. Rollback
+
+Run these when a stop rule calls for them, if the owner's go-ahead covers the run. Otherwise ask the owner first.
+
+**1. Functions.**
+
+- Export `supabase/config.toml supabase/functions` from `d955f9d` into `$rel\rollback`, and write the same `.temp\project-ref`.
+- Confirm that `supabase/` there is production's source, using the `git diff` in section 2.
+- Run `sb.cmd functions deploy kid-finance parent-finance market-refresh --project-ref uoghvqciodboxhfopuip --use-api --workdir "$rel\rollback"`.
+
+**2. Held schedule:** `select cron.unschedule('market-held-refresh');`.
+
+- Leave `market_held_refresh_candidates` and the migration row in place. They are harmless once unscheduled.
+- Never touch `execute-due-hibahs` or `market-close-refresh`.
+
+**3. Frontend:** promote release I back with `vercel promote dpl_HtDWCKTQhPFjLYq941ewGdN1agzR --yes --timeout 60s --scope faizzzz`, then poll until `/assets/index-CuOY73Aq.js` is served.
+
+## 7. Report and optional owner check
+
+**Report to the owner once, in plain words.** Cover:
+
+- what shipped;
+- the function versions and J's deployment;
+- the check results;
+- the backup's SHA-256;
+- the time of the held-refresh follow-up.
+
+**Optional, about 3 minutes, on the owner's phone.** These are not gates.
+
+1. As a parent, open Reports for October 2026. Opening and Closing Balance show, and **Save PDF** opens the share sheet with `statement-2026-10.pdf`.
+2. On the phone, the summary cards sit in two even rows, with Net Change full width.
+3. As the test child, the share picker shows small price charts on shares with stored price history.
+4. Ask Penny "What is my balance?" The answer gives the spending balance at once, without the AI.
+
+## 8. Known limits
+
+- Statement balances are exact from October 2026. Earlier months can be off if a balance changed outside the ledger before direct writes were locked on 29 September.
+- The held refresh covers at most 6 symbols every 15 minutes, oldest quotes first.
+- The PDF fonts cover Latin text only, as in the loan PDF. A name in another script may not render in the PDF.

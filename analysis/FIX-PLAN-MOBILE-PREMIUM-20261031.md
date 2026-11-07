@@ -466,3 +466,32 @@ Phase R stays mobile-first: the phone layout from A and B stays as it is. The CS
   - the file name.
 
 **STOP C2:** Submit side-by-side images of the generated PDF next to the approved preview: page 1 and page 2 of a 22-transaction demo month, and page 1 of a 3-transaction month. Report the file size and the check results for C4.
+
+### STOP C2 review (orchestrator, 8 November)
+
+**Verified.** Phase C is committed as `dc58d52`. C4 and statement PDF v2 are uncommitted in ROOT.
+
+- **Checks re-run:** Deno 115, SQL replay 138, Vitest 212, tsc 0, and the build. The PDF code is a lazy chunk; the entry chunk is 205.6 kB gzip.
+- **PDF:** all three side-by-side pages match the preview, including the rounded icon. Every running balance adds up row by row. Both PDFs embed Baloo 2 and Lexend (5 font files), at 49,001 and 42,285 bytes. The category and type labels follow the app's own labels ("Withdrawal", "Hibah"), the same as on the Reports screen. That is accepted.
+- **C4 against the database:** every final SQL function that changes `kids.balance` also writes a ledger row whose wallet sign matches `walletDeltaCents`. INVEST_GAIN and INVEST_LOSS only record the pot; the payout is in INVEST_OUT. No Edge Function writes `balance`, and `adjust_kid_balance` has no caller.
+- **Loan PDF refactor:** the drawing calls are unchanged, including the footer sprout coordinates.
+
+**Fix before committing** (`src/routes/parent.reports.tsx`, found on the offline dev server):
+
+1. **Summary cards.**
+   - At 375 px, five cards in two columns leave Closing Balance alone on the last row. At 820 px, three columns leave an empty cell.
+   - Order the cards Opening Balance, Closing Balance, Total Deposits, Total Outflow, Net Change.
+   - Grid: `grid grid-cols-2 gap-3`, plus `min-[1180px]:grid-cols-5` when there are balances, or `min-[1180px]:grid-cols-3` when there are none.
+   - Net Change: `col-span-2 min-[1180px]:col-span-1`.
+   - Give Opening Balance and Closing Balance the same number style as the other cards (`text-lg sm:text-xl font-bold`, ink colour).
+   - Phones and tablets then show two even rows with Net Change full width below. Wide screens show one row.
+2. **Child picker, live since release I.**
+   - From 640 px the header row squeezes the picker to 38 px, so the child's name is hidden.
+   - Add `shrink-0` to the picker and month wrapper (`flex items-center gap-2`), so the description wraps instead.
+   - Measured offline: the picker grows to 140 px at 640 and 820 px, with no horizontal overflow.
+
+**Checks for the fix:**
+
+- Screenshots of the header and the summary cards at 375, 820 and 1440 px.
+- Geometry: no card sits alone next to an empty cell, the picker is at least 120 px wide and shows the child's name, and nothing overflows horizontally.
+- tsc, and the Vitest Reports test.
