@@ -544,3 +544,38 @@ The owner wrote: "kid to parent account should always ask for pin code".
    - Write `analysis/RELEASE-K-<date>.md` and commit it alone.
    - Merge the branch into `codex/local-upgrade-rehearsal` with `git merge --no-ff`.
    - No push.
+
+## 14. Release L: remove the unauthenticated Hibah trigger (backend)
+
+**Why.** Release E kept the `execute-scheduled-hibahs` action in `parent-finance` as a fallback for cached browsers. The action runs before the parent check, so anyone holding the public anon key can call it. DEPLOY-E section 8 said to remove it once the schedule had run cleanly for a week.
+
+**That condition is met.** The orchestrator checked on 8 November over HTTPS:
+
+- `execute-due-hibahs` has 851 runs since 30 October 13:45 UTC, all succeeded;
+- overdue gifts: 0;
+- nothing in `src/`, `tests/` or the 95 served assets calls the action. Release F removed the browser trigger.
+
+**Change** (`supabase/functions/parent-finance/index.ts` only):
+
+- delete the `execute-scheduled-hibahs` branch before the parent check, and its comment;
+- delete `handleExecuteScheduledHibahs`.
+
+The cron job calls the SQL function `execute_due_hibahs` directly, so payment is unaffected.
+
+**Checks:** Deno tests, the SQL replay, and a grep showing no remaining `execute-scheduled-hibahs` outside `supabase/migrations/`.
+
+**Release.** Use `analysis/DEPLOY-G-BACKEND-J-FRONTEND.md`, all over HTTPS, for one function only.
+
+1. **Preflight.** `functions list` shows parent-finance 20 (`verify_jwt` true). Production serves K, `dpl_7nzMiFQCBMdLXPcyLtYBftg8ra9r`.
+2. **Selected backend folder.** Export from the fix commit as in DEPLOY-G, minus the two deferred migrations. No database change, so no backup and no migration step.
+3. **Deploy:** `sb.cmd functions deploy parent-finance --project-ref uoghvqciodboxhfopuip --use-api --workdir "$rel\backend"`. The version goes up and `verify_jwt` stays true.
+4. **Boot checks:**
+   - `OPTIONS` returns 200 or 204.
+   - A POST of `{"action":"execute-scheduled-hibahs"}` carrying the public anon key (read from `.env`, never printed) now returns 401 instead of 200.
+   - `logs-check.mjs` shows a Boot event and no errors.
+   - With `mgmt-sql.mjs`, overdue Hibahs are 0, and `execute-due-hibahs` runs in the last hour all succeeded.
+5. **Rollback,** if any check fails or a 5xx appears: export `supabase/config.toml supabase/functions` from `2b4fc92` and redeploy parent-finance from it. `supabase/` there is release G's source: `git diff --quiet 64a8580 2b4fc92 -- supabase`.
+6. **Record and merge.**
+   - Write `analysis/RELEASE-L-<date>.md` and commit it alone.
+   - Merge the branch into `codex/local-upgrade-rehearsal` with `git merge --no-ff`.
+   - No push.
