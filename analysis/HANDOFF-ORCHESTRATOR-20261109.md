@@ -53,7 +53,7 @@ There are three parties.
 
 **Git:**
 
-- ROOT is `C:\Users\ASUS\Documents\Projects\gilbertglob\FYP\4 - Copy\Centsibility`, checked out on the live line `codex/local-upgrade-rehearsal` at `c6b9533`. The tree is clean apart from untracked private folders.
+- ROOT is `C:\Users\ASUS\Documents\Projects\gilbertglob\FYP\4 - Copy\Centsibility`, checked out on the live line `codex/local-upgrade-rehearsal`. Its tip is this handoff's commit, on top of the runbook commit `c6b9533`. The tree is clean apart from untracked private folders.
 - The live line has no upstream. Nothing was pushed. GitHub `origin/mobile-refactor` is a cleaned history unrelated to ours; the `cent-clean` worktree holds it.
 - **Never push** without the owner's explicit yes for that push. A push to `mobile-refactor` used to deploy production.
 - My worktree is `.claude/worktrees/app-design-wisteria-refresh-0ede06`, on `orchestrator/kid-pin-20261108`, at the same commit.
