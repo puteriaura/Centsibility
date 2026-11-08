@@ -330,6 +330,26 @@ Run DEPLOY-D D2 unchanged: take a fresh native backup with `analysis/native-back
 
      Expect only `succeeded`.
    - Then check that every symbol in an active market investment has a `market_quotes.fetched_at` within the last 30 minutes. Report counts only.
+   - **How to run it,** written 8 November, after releases G to L.
+     - Run the three queries below with `mgmt-sql.mjs`, one SELECT per file.
+     - If it is earlier than 15:00 UTC on a US trading day (23:00 Malaysia time, Monday to Friday), stop and report the time instead. Before the session there is nothing to check.
+
+         select d.status, count(*) from cron.job_run_details d join cron.job j on j.jobid = d.jobid
+         where j.jobname = 'market-held-refresh' and d.start_time > now() - interval '1 hour' group by d.status;
+
+         select status_code, count(*) from net._http_response
+         where created > now() - interval '1 hour' group by status_code;
+
+         select count(*) as held,
+                count(*) filter (where q.fetched_at > now() - interval '30 minutes') as fresh
+         from (select distinct symbol from public.investments where mode = 'market' and status = 'active') h
+         left join public.market_quotes q using (symbol);
+
+     - **Pass:**
+       - the held job's runs are all `succeeded`;
+       - every recent `net._http_response` row is 200;
+       - `fresh` equals `held`. A shortfall of at most 6 is acceptable if the next quarter-hour run closes it. Re-check once 15 minutes later.
+     - **Record:** append a "Follow-up" section to `analysis/RELEASE-G-J-20261108.md` and commit it alone on the live branch. No push.
 
 ### J0: frontend preflight
 
