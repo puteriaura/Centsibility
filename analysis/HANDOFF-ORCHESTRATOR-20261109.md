@@ -15,6 +15,17 @@ This is for the next Opus who takes over as orchestrator. Read it once, then rea
 >   - the open-network tasks (item 3);
 >   - anything the owner asks for next.
 > - Sections 4 and 8 below describe the state before this update.
+>
+> **Update, 10 November: the open-network maintenance is done too.** It is recorded in `analysis/MAINTENANCE-20261110.md` (`54db524`).
+>
+> - Port 5432 was open on the owner's network that day.
+> - `migration list` shows all 47 versions matched, ending at `20261107000000`, with no local-only or remote-only version.
+> - **Fresh native backup:** `analysis/private/maintenance-20261110/backup/production.dump`, 695,966 bytes, SHA-256 `45ba6368e788f276e51346f14e470335b759a8520866c8eb0c2b6b44b62199bb`.
+>   - The restore check passed on an isolated PostgreSQL 17.11 cluster.
+>   - I re-hashed the file and listed the archive: 63 table-data entries.
+>   - This is now the backup to roll back to, replacing the 30 October one.
+> - The owner says the worker already covered the phone checks.
+> - **Nothing is pending.** Wait for the owner's next request.
 
 ## 1. Your role and how the loop works
 
