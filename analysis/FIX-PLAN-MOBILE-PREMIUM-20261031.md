@@ -579,3 +579,82 @@ The cron job calls the SQL function `execute_due_hibahs` directly, so payment is
    - Write `analysis/RELEASE-L-<date>.md` and commit it alone.
    - Merge the branch into `codex/local-upgrade-rehearsal` with `git merge --no-ff`.
    - No push.
+
+## 15. Responsive pass 2: every screen, small phone to large desktop (owner, 10 November)
+
+The owner wrote: "This is mobile first app, but i still want it to be responsive to desktop/tablet/phone/etc."
+
+**Orchestrator sweep, 10 November.** It ran on the offline dev server against live code `f5fdec4`.
+
+- **Coverage:** 25 screens (public, kid and parent) at 320, 375, 430, 768, 1024, 1280 and 1920 px, which is 175 pages, plus phones held sideways at 667×375, 844×390 and 932×430.
+- **Location:** the scripts, baseline results and contact sheets are in `analysis/private/responsive-20261110/`.
+
+**What already works.**
+
+- Nothing scrolls sideways at any width.
+- The tablet rail, the 720 px tablet column, the desktop sidebar and the two-column Home, Investment and Insights pages all behave as Phase R specified.
+- The only out-of-bounds elements are the decorative confetti on kid Home at 320 and 375 px. They are clipped and intended.
+
+**What to fix.**
+
+1. **Desktop, 1180 px and up: single-column pages stretch to 1040–1120 px.**
+   - Affected: Wallet, Tabung, Missions, Sadaqah, Loans, History, Notifications, More, Approvals and Settings.
+   - Rows run very long, and buttons such as Create Tabung, Agreement and Repay Now span about 500–1070 px (baseline `zoom-desktop.png`).
+   - **Fix,** one rule in `src/responsive-shell.css` inside `@media (min-width: 1180px)`:
+
+         .app-shell__main > :not(.page-wide):not(:has(.page-split)) {
+           max-width: 760px;
+           margin-inline: auto;
+         }
+
+   - Add `page-wide` to the root element of `parent.reports.tsx`, a data page with the five-card row and the table.
+   - Pages that contain `.page-split` keep their two columns.
+   - Pages that already cap themselves narrower stay as they are: Card, Send and both Penny chats.
+   - Tablet is unaffected, because its column is already 720 px.
+2. **Phones held sideways, 768–1179 px wide and short: the rail hides items.**
+   - At 844×390 and 932×430 the rail scrolls internally, and the profile and notification buttons cover its bottom. Only Send and Home show.
+   - Kid **More** and parent **Approvals**, **Insights** and **Settings** cannot be seen (baseline `parent_parent-844x390.png`).
+   - **Fix,** in `@media (min-width: 768px) and (max-height: 560px)`, make the rail compact:
+     - icon-only items, with labels visually hidden but still read by screen readers;
+     - 44 px targets and smaller vertical gaps;
+     - a smaller logo, or none;
+     - account items at 44 px.
+   - Every rail and account item must be fully visible with no rail scrolling.
+   - Taller tablets and desktops are unchanged.
+3. **Small phones, 320 px.**
+   - **Reports:** the child picker shrinks until the name reads "Aim" (baseline `zoom-320.png`).
+     - In the header, give the picker and month wrapper `flex-wrap`, with `sm:shrink-0` kept.
+     - Give the picker `min-w-[8rem] flex-1` and the month input `min-w-[10rem] flex-1`.
+     - They wrap to two full-width rows only when they don't fit, which is at 320 px; from 375 px they share one row.
+   - **Kid Insights:** the month select between the arrows truncates to "November 202".
+     - Give its `<label>` `flex-1 min-w-0 flex justify-center`, and the select `w-full max-w-[14rem]`. The full month and year then show from 320 px.
+
+**Not changed.**
+
+- The `/launch` chooser stays as a small centred card on desktop. It is clean, and it is the app's start screen.
+- The landing page stays as it is, per R5.
+
+**Checks.**
+
+- Start the offline server with `node analysis/private/responsive-20261110/dev-offline.mjs` (port 4381). Load each screen once to warm it, using `resp-sweep.mjs <dir> warm`.
+- Then run `resp-sweep.mjs <dir>`, `resp-landscape.mjs <dir>` and `resp-summary.mjs <dir>`, and build the contact sheets with `resp-sheets.mjs <dir> <width>`.
+- **Pass criteria:**
+  - no horizontal overflow at any of the 7 widths;
+  - at 1280 and 1920 px, the affected single-column pages are at most 760 px wide and centred;
+  - Home, Investment, Insights (kid and parent) and Reports keep their current widths;
+  - in landscape, `belowFold` is empty at 844×390 and 932×430;
+  - at 320 px, the Reports picker is at least 120 px wide and shows the whole name, and the Insights select shows "November 2026" in full;
+  - at 375, 768, 1024 and 1280 px, the contact sheets show no other change from the baseline.
+- tsc, Vitest and the build.
+
+### Release M (frontend only)
+
+1. **Build** on `feat/responsive-pass-20261110`, cut from the live branch.
+2. **Release.** Use DEPLOY-G J0 to J4 with these changes:
+   - **Preflight:** production serves K, `dpl_7nzMiFQCBMdLXPcyLtYBftg8ra9r`, with entry `/assets/index-Cc2mU26X.js`.
+   - **Selected folder:** export from the fix commit, with the five shared modules. Compared with K's folder, changes may appear only in `src/`.
+   - **Rollback:** promote K back.
+3. **Record and merge.**
+   - Write `analysis/RELEASE-M-<date>.md` and commit it alone.
+   - Merge the branch into `codex/local-upgrade-rehearsal` with `git merge --no-ff`.
+   - No push.
