@@ -204,6 +204,35 @@ The orchestrator ran the `--print` output of `20261107000000` twice on the PGlit
 
 The second command must show no difference.
 
+### Open-network maintenance (10 November)
+
+**The network now allows it.** On 10 November the orchestrator probed this network: TCP 5432 and 6543 to `aws-1-ap-southeast-1.pooler.supabase.com` both connected, and so did `portquiz.net:5432`. The direct host `db.<ref>.supabase.co` is still IPv6-only, which is why the link step is needed.
+
+**These steps only read production.** No deploy, no migration push and no setting change.
+
+1. **Probe.** A TCP connection to the pooler on port 5432 must connect within 8 seconds. If it does not, stop and report.
+2. **Link** with `$rel = analysis\private\deploy-g-20261108`:
+
+       $null | sb.cmd link --project-ref uoghvqciodboxhfopuip --workdir "$rel\backend"
+
+   `.temp\pooler-url` must name the `aws-1-ap-southeast-1` pooler on port 5432 and hold no password.
+3. **Migration history:**
+
+       sb.cmd migration list --linked --workdir "$rel\backend"
+
+   - Every local version must also be remote: 47, ending at `20261107000000`.
+   - There must be no local-only and no remote-only version.
+   - The folder has no new migration since `64a8580`; release L changed only `parent-finance`.
+4. **Fresh native backup,** using release E's E2 procedure in a new private folder, `analysis\private\maintenance-20261110\backup`.
+   1. Copy `analysis\private\deploy-e-20261030\save-dump-plan.mjs`. Change its two paths: the `--workdir` becomes `$rel\backend`, and the output becomes the new folder's `dump-command.private.txt`. Run it. It saves the dump plan privately and prints nothing secret.
+   2. `python analysis\native-backup.py --directory analysis/private/maintenance-20261110/backup`.
+   3. Restore-check the archive with `analysis\restore-native-backup.py` into an isolated loopback cluster, as release E did.
+   4. Record the archive's path, size and SHA-256, and the restore counts.
+   - Both scripts refuse to overwrite an archive and keep everything inside the ignored `analysis/private/`.
+5. **Record.** Write `analysis/MAINTENANCE-20261110.md`, then commit it alone on the live branch. No push.
+
+**Stop rules.** Stop at the first failure and report it. Never print or commit the dump plan, a password or a connection string. If the backup fails, the 30 October backup remains the last good one.
+
 ### Step 0: Reports fixes and the release commit (local)
 
 1. Make the two fixes in plan section 12, "STOP C2 review", and run their checks. Save the screenshots and geometry results under `analysis/private/release-g-j-20261108/`.
