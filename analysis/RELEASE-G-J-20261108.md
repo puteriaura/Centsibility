@@ -22,3 +22,7 @@ Both releases shipped from `64a8580983fe382429b32ae934b8f539cafe663e`. G adds US
 ## Follow-up
 
 After 23:00 Malaysia time (15:00 UTC) on Monday 9 November, check that the first live held-refresh runs succeeded and count active market symbols with quotes older than 30 minutes. Also reconcile the linked migration list when port 5432 is reachable.
+
+### Held-refresh verification
+
+Passed at 16:26 UTC on Monday 9 November 2026 (00:26 Malaysia time on Tuesday 10 November). In the preceding hour, all four held-refresh cron runs succeeded and all four recorded HTTP responses were 200. The one held symbol had a quote fetched within 30 minutes (fresh 1 of 1). No recheck was needed.
