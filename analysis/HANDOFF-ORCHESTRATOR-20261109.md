@@ -2,6 +2,20 @@
 
 This is for the next Opus who takes over as orchestrator. Read it once, then read the files it points to before you act.
 
+> **Update, 10 November: every planned release item is done.**
+>
+> - The held-refresh follow-up passed on 9 November at 16:26 UTC and is recorded in `c71cb20`.
+> - I verified it over HTTPS at 16:32 UTC:
+>   - `market-held-refresh` had 15 runs from 13:00 UTC, all succeeded;
+>   - all 15 retained HTTP responses were 200;
+>   - the one held symbol's quote was fetched at 16:30 UTC;
+>   - Hibah had 96 runs in 24 hours, all succeeded, with 0 overdue.
+> - No worker prompt is pending. What remains is optional:
+>   - the owner's phone checks (section 4, item 2);
+>   - the open-network tasks (item 3);
+>   - anything the owner asks for next.
+> - Sections 4 and 8 below describe the state before this update.
+
 ## 1. Your role and how the loop works
 
 There are three parties.
