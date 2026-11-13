@@ -26,6 +26,25 @@ This is for the next Opus who takes over as orchestrator. Read it once, then rea
 >   - This is now the backup to roll back to, replacing the 30 October one.
 > - The owner says the worker already covered the phone checks.
 > - **Nothing is pending.** Wait for the owner's next request.
+>
+> **Update, 13 November: releases M and N are live, and the copy is synced.** I verified all of it myself.
+>
+> - **Release M, responsive pass 2** (plan section 15):
+>   - single-column pages are capped at 760 px on desktop;
+>   - the side rail is compact on landscape phones;
+>   - the 320 px pickers fit.
+> - **Release N, notifications and names** (plan sections 16 and 16b):
+>   - Migration `20261113000000` gives 48 versions. Every send, request outcome, Hibah payment, parent deposit and loan repayment now notifies the other person.
+>   - The child's "History" is now "Transactions", and the parent's "Reports" is now "Statements". Penny's guide was regenerated.
+>   - The source serves `dpl_2ZGrcxg3UVt79hN9Sri3A9YHK1DK` with entry `/assets/index-BuIFHbIm.js`. Functions: kid-finance 26, parent-finance 22, market-refresh 2.
+>   - Records: `RELEASE-N-20261113.md`; merge `cab0526`.
+> - **Copy sync** (plan section 17):
+>   - https://centsibility-two.vercel.app serves `/assets/index-C-7PMbAU.js`, and its bundle references only the copy's database.
+>   - The copy repo `main` is at `b481f24`.
+>   - Record: `COPY-SYNC-20261113.md`.
+> - **Vercel logins are now separate.** Source commands use `--global-config C:\Users\ASUS\.vercel-centsibility`; the copy keeps the default login.
+> - **Rollback targets:** source frontend M, `dpl_2kr9wks8ckXtEWrBjxr2rEuuvKDN`. Functions from `3b72ec8`. The database from the saved function definitions in `analysis/private/`.
+> - **Next:** the owner runs the read-only final check in `analysis/FINAL-CHECK-PROMPT.md` with another model. Turn its findings, `analysis/FINAL-CHECK-<date>.md`, into fixes, and review its `analysis/VIVA-GUIDE.md`.
 
 ## 1. Your role and how the loop works
 
