@@ -751,6 +751,37 @@ The Hibah row is a bug. The child's message, "You received RM… from your sched
    - Merge the branch into `codex/local-upgrade-rehearsal` with `git merge --no-ff`.
    - No push of this repo.
 
+### 16b. Resume after the Vercel stop (13 November)
+
+**Done and verified by the orchestrator over HTTPS:**
+
+- Migration `20261113000000` is live, giving 48 versions.
+- `execute_due_hibahs`, `resolve_approval`, `resolve_reward` and `parent_move_money` now write `kid_notifications`, and `kid_repay_loan` notifies the parent.
+- All three cron jobs are active. There have been 12 successful Hibah runs since, with 0 overdue.
+- The local fix is `42f405f`.
+
+**Why the frontend stopped.** The Vercel CLI keeps one global login. The 12 November copy work left it signed in to the copy's account (team `miffy-s-projects1`), which cannot see team `faizzzz`.
+
+**1. Separate Vercel logins,** in the same way `sb.cmd` and `sbc.cmd` are kept apart.
+
+- Run `vercel login --global-config C:\Users\ASUS\.vercel-centsibility` in a terminal tab. The owner finishes the sign-in in the browser with the account that owns team `faizzzz` (`whoami` shows `masalahakukemasalahkauha-6889`).
+- Check it with `vercel whoami --global-config C:\Users\ASUS\.vercel-centsibility` and `vercel teams ls --global-config C:\Users\ASUS\.vercel-centsibility`. The second must list `faizzzz`.
+- From now on every source-project Vercel command carries `--global-config C:\Users\ASUS\.vercel-centsibility`. The copy keeps the default login.
+
+**2. Penny's app guide still says "History".**
+
+- `supabase/functions/_shared/penny-app-guide.ts` is generated from the route files by `analysis/generate-penny-guide.mjs`, and the Edge Functions use it.
+- Run the generator on the N branch.
+- Review the diff. It should show the label changes ("Transactions", "Statements") plus any button text that changed since the last run, and nothing else.
+- Run Deno, then commit.
+- Deploy **kid-finance and parent-finance** over HTTPS from a selected backend folder exported from that commit, as in DEPLOY-G G2.
+- **Checks:** the boot checks, `logs-check.mjs`, and versions up by one with `verify_jwt` unchanged.
+- **Rollback:** redeploy both from `3b72ec8`, whose `supabase/functions` is what production ran before N.
+
+**3. Then resume** the frontend (J0 to J4 with section 16's preflight, using the isolated Vercel login), the record, the merge, and section 17.
+
+**Change to section 17:** release N now also changes kid-finance and parent-finance. The copy sync must therefore deploy both to the copy project with `sbc.cmd functions deploy kid-finance parent-finance --project-ref fkpxrlbumxbmmcahzura --use-api --workdir <clone>`, after the database and before the push.
+
 ## 17. Copy sync after release N (owner, 13 November)
 
 The owner wrote: "i copied the project to another vercel, github, and supabase account yesterday through CLI. Do the same thing."
