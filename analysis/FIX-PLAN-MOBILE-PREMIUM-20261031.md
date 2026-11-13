@@ -658,3 +658,146 @@ The owner wrote: "This is mobile first app, but i still want it to be responsive
    - Write `analysis/RELEASE-M-<date>.md` and commit it alone.
    - Merge the branch into `codex/local-upgrade-rehearsal` with `git merge --no-ff`.
    - No push.
+
+## 16. Release N: notifications reach the other person, and clearer names (owner, 13 November)
+
+**The owner's notes for the final presentation,** translated from Malay:
+
+- "History: change it to transactions or statements."
+- "Notifications: check again that they really arrive once something is sent."
+- "Make sure all the buttons work."
+
+Their supervisor added three reminders:
+
+- try every function;
+- know what you are doing;
+- examiners may ask the team to change some code to test their understanding.
+
+Plan section 18's final check and viva guide cover those.
+
+**Notification audit by the orchestrator.** It used the PGlite replay of all 47 migrations, reading the final function bodies.
+
+| Action | SQL function | Child notified | Parent notified |
+|---|---|---|---|
+| Parent sends to child | `parent_send_to_kid` | yes | n/a |
+| Child sends to parent | `kid_send_to_parent` | yes (sender) | yes |
+| Child sends to sibling | `kid_send_to_sibling` | both children | yes |
+| Sadaqah | `kid_give_sadaqah` | yes | yes |
+| Quest reward | `kid_quest_answer` | yes | n/a |
+| Investment settles | `kid_investments_settle` | yes | n/a |
+| Child request (deposit, withdrawal, loan, reward) | kid-finance `notifyParent` | n/a | yes |
+| Request approved or declined | `resolve_approval` | **TRANSFER only** | n/a |
+| Reward approved or declined | `resolve_reward` | **no** | n/a |
+| Scheduled Hibah paid | `execute_due_hibahs` | **no** | **wrong table** |
+| Parent adds or removes money directly | `parent_move_money` | **no** | n/a |
+| Child repays a loan | `kid_repay_loan` | n/a | **no** |
+
+The Hibah row is a bug. The child's message, "You received RM… from your scheduled Hibah!", is written to the parent's `notifications` table, so the child never sees it and the parent reads a message meant for the child.
+
+**Fix:** one migration, `supabase/migrations/20261113000000_family_notifications.sql`. It `create or replace`s each function below from its latest definition and adds only notification inserts, in the same transaction, after the money has moved.
+
+1. **`execute_due_hibahs`:**
+   - Insert a `kid_notifications` row for the child: "You received RM x Hibah", linking to the Transactions page (`/kid/history`).
+   - Reword the parent's row: "RM x Hibah paid to <child's name>".
+2. **`resolve_approval`:** notify the child on approve and on decline for WITHDRAWAL, DEPOSIT and QARD. TRANSFER already does this.
+   - Messages read like "Your withdrawal of RM x was approved" or "… was declined".
+   - Link to `/kid/wallet` or `/kid/loans`.
+3. **`resolve_reward`:** notify the child on approve and on decline.
+4. **`parent_move_money`:** notify the child: "Your parent added RM x" or "Your parent took out RM x".
+5. **`kid_repay_loan`:** notify the parent: "<child's name> repaid RM x of a loan".
+
+**Rules for the messages:**
+
+- At most 300 characters; `kid_notifications` has a check constraint.
+- Amounts formatted like the existing ones, with `to_char(amount, 'FM999999990.00')`.
+- Never a PIN, code or token.
+- Diff each new body against the previous one. Only the added inserts and the Hibah parent wording may differ.
+
+**Tests:** `tests/sql/family-notifications.test.mjs`, with one test per table row above. Each asserts the exact rows in `kid_notifications` and `notifications`. The existing 138 tests still pass.
+
+**Names** (frontend):
+
+- The child's "History" becomes "Transactions":
+  - the title map in `src/lib/navigation.ts`;
+  - the More tile (`src/routes/kid.more.tsx`);
+  - the Wallet shortcut (`src/routes/kid.wallet.tsx`);
+  - any other user-facing "History" for the transaction list, such as Penny navigation text.
+- Keep the route `/kid/history`, so existing links still work.
+- The parent home quick action "Reports" becomes "Statements" (`src/routes/parent.index.tsx`). The page title already says "Statements".
+- Update tests that assert the old labels.
+
+### Release N
+
+1. **Branch and checks.**
+   - Branch `feat/notifications-names-20261113`, cut from the live branch.
+   - Run the SQL replay (138 plus the new tests), Deno, Vitest, tsc and the build.
+   - Offline browser: the child's More and Wallet show "Transactions", and the parent home shows "Statements".
+2. **Backend: database only.** No Edge Function changes. Run it all over HTTPS with the DEPLOY-G helpers.
+   1. **Backup.** Probe TCP 5432 to the pooler. If it connects, take a fresh native backup with the `MAINTENANCE-20261110` procedure into `analysis/private/release-n-<date>/backup`. If it is blocked, the 10 November backup stands.
+   2. **Rollback file.** Save the current definitions of the five functions with `mgmt-sql.mjs` and `select pg_get_functiondef('public.<name>'::regproc)`, into the same private folder.
+   3. **Apply.** Run `apply-migration.mjs` with `--print`, then without it.
+   4. **Verify:**
+      - 48 versions;
+      - all five definitions contain the new inserts;
+      - the three cron jobs are active;
+      - overdue Hibah is 0, and `execute-due-hibahs` runs succeed after the next quarter hour.
+   - **Rollback:** run the saved definitions through `mgmt-sql.mjs`, then delete the `20261113000000` history row.
+3. **Frontend:** DEPLOY-G J0 to J4.
+   - **Preflight:** production serves M, `dpl_2kr9wks8ckXtEWrBjxr2rEuuvKDN`, with entry `/assets/index-CrcKMveb.js`.
+   - **Selected folder:** export from the fix commit, with the five shared modules. Changes may appear only in `src/`.
+   - **Rollback:** promote M back.
+4. **Record and merge.**
+   - Write `analysis/RELEASE-N-<date>.md` and commit it alone.
+   - Merge the branch into `codex/local-upgrade-rehearsal` with `git merge --no-ff`.
+   - No push of this repo.
+
+## 17. Copy sync after release N (owner, 13 November)
+
+The owner wrote: "i copied the project to another vercel, github, and supabase account yesterday through CLI. Do the same thing."
+
+The second-account copy was synced to release M on 12 November. After N, bring it to the new live commit the same way.
+
+**Targets.** Never touch the source project (`uoghvqciodboxhfopuip`, Vercel team `faizzzz`) from copy work.
+
+- **GitHub** `puteriaura/Centsibility`, private, branch `main`.
+  - Its history is separate from this repo's.
+  - Someone edits it outside these sessions, so always `git fetch` first and build on `origin/main`. Never force-push.
+  - Commits there carry the puteriaura noreply identity and **no** Claude co-author line. The owner asked for that.
+- **Vercel** team `miffy-s-projects1`, project `centsibility`, production https://centsibility-two.vercel.app.
+  - It is Git-connected: a push to `main` deploys production in about a minute.
+  - `vercel` is not on PATH. Use `C:\Users\ASUS\AppData\Local\npm-cache\_npx\69f9afb961c37556\node_modules\.bin\vercel.cmd` with `--scope miffy-s-projects1`.
+- **Supabase** project `fkpxrlbumxbmmcahzura`, using the isolated login `C:\Users\ASUS\.supabase-centsibility-copy` (wrapper `sbc.cmd`).
+  - `sbc.cmd projects list -o json` must list only the copy project.
+  - For SQL, make copies of the DEPLOY-G helpers that use the copy's ref and the copy's token file, never the source token.
+- **gh** holds three accounts, so check `gh api user --jq .login`.
+  - Push with `git -c credential.helper= -c "credential.helper=!gh auth git-credential"`, to a remote URL that carries `puteriaura@`.
+
+**Recipe** (the one that worked on 12 November):
+
+1. **Prepare the clone.**
+   - Clone the copy repo and set `core.autocrlf false` in it.
+   - Replace its tree with a `git archive` of the live commit for the root config files, `public`, `src`, `supabase` and `tests`.
+   - Keep the copy's `.gitignore`, `.vercelignore` and README.
+   - Swap the source ref in `vercel.json` (CSP) for the copy ref.
+   - Drop `supabase/.temp`, and drop the tests that need `analysis/` or `seed.ts`. Point the `penny-red-team.mjs` output at `test-results/`.
+2. **Scan and check.**
+   - Scan for secrets and for the source ref.
+   - Run `tsc`, `vitest run tests/unit`, `node tests/sql/run.mjs` and `npm run build`.
+3. **Database.**
+   - Compare the copy's migration history with the live replay.
+   - Apply only `20261113000000`, through the Management API with the copy helpers. Expect 48 versions.
+   - Release N changes no Edge Function, so there is nothing to deploy. The 12 November sync left the copy's functions on M's code.
+4. **Push and verify.**
+   - Commit and push `main`. Order: database first, then the push.
+   - Check that the routes on https://centsibility-two.vercel.app return 200, that the bundle references only the copy ref, and that "Transactions" and "Statements" appear.
+5. **Record.** Write `analysis/COPY-SYNC-<date>.md` in this repo and commit it alone on the live branch. No push of this repo.
+
+**Stop rules:**
+
+- Stop at the first failure.
+- Never print a token, key or connection string.
+- Stop and ask before writing any secret. Release N needs none.
+
+## 18. Final check and viva preparation (owner, 13 November)
+
+After N and the copy sync, a separate model runs a very detailed, read-only final check. It also writes a viva guide for the team. The prompt is in `analysis/FINAL-CHECK-PROMPT.md`. Its findings come back to the orchestrator, which turns them into fixes.
