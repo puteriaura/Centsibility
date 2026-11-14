@@ -279,3 +279,74 @@ Effort: S under half a day, M about a day, L more.
 14. **Hibah job.** Run the read-only cron query from the handoff (section 7) and confirm no run failed this week.
 15. **Database plan.** Check whether the project can pause when idle, and the date of the last backup.
 16. **Google sign-in** on production from a clean browser profile, through to the first PIN setup.
+
+## 11. Follow-up status (Releases O to R)
+
+All 64 findings (`FC-01` to `FC-64`) were addressed across Phases V1 to V4 and shipped in Releases O (`cfc4f8e8`), P (`be79b740`), Q (`3640991f`), and R (`f8e4a81d`).
+
+| ID | Resolution summary | Commit | Release | Decision |
+|---|---|---|---|---|
+| FC-01 | Replaced "You can lose some money" with honest savings-bonus wording ("Practice savings grow slowly and never fall") | `fb4735aa` | O | D1 |
+| FC-02 | Set Qard Hasan admin fee to RM0.00 in SQL and `src/lib/qard.ts` ("Qard Hasan has no interest or fees") | `fb4735aa` | O | D2 |
+| FC-03 | Removed non-functional Hibah percentage preference and "Hibah 5%" wallet label | `fb4735aa` | O | D3 |
+| FC-04 | Added standard back arrow to `/kid/card` (`PracticeCard`) header | `fb4735aa` | O |  |
+| FC-05 | Added privacy notice and consent columns in O; expanded with EN/BM notice, retention rule, PIN-gated JSON export, and full account deletion in R | `fb4735aa`, `9f87eb2e` | O, R | D9 |
+| FC-06 | Aligned `tests/sql` harness with production migrations (excluding the 2 deferred files) | `fb4735aa` | O |  |
+| FC-07 | Added dated nisab `RM33,996` in `src/lib/nisab.ts` with state Zakat authority guidance | `fb4735aa` | O | D4 |
+| FC-08 | Renamed remaining "transaction history" strings to "Transactions" and updated Penny's guide | `fb4735aa` | O |  |
+| FC-09 | Marked parent notifications read only on Activity tab; Approvals dock badge counts pending requests | `fb4735aa` | O |  |
+| FC-10 | Published child unread notification count from the shell across all child screens | `fb4735aa` | O |  |
+| FC-11 | Fixed open child card layout at 390 px so numbers stay on one line and sibling cards keep natural height | `17c7df0f` | P |  |
+| FC-12 | Added positive two-decimal bounded amount validation on deposit requests, parent deposits, and repayments | `fb4735aa` | O |  |
+| FC-13 | Added server validation for Hibah frequency/dates, avatar, child name/birth date, loan `dueDays`, signature size, and Sadaqah cause | `fb4735aa` | O |  |
+| FC-14 | Documented scheduled Hibah catch-up rule on `execute_due_hibahs` | `fb4735aa` | O | D5 |
+| FC-15 | Switched streak day calculation to Malaysia time (UTC+8) | `fb4735aa` | O |  |
+| FC-16 | Switched loan Overdue badge comparison to Malaysia time (UTC+8) | `fb4735aa` | O |  |
+| FC-17 | Rendered per-route `document.title` values across all screens | `17c7df0f` | P |  |
+| FC-18 | Converted investment and statement unlock cards to keyboard-accessible buttons | `17c7df0f` | P |  |
+| FC-19 | Added accessible names on Reports pickers and Add child date field; fixed Missions tab and list roles | `17c7df0f` | P |  |
+| FC-20 | Added swipe-to-dismiss drag support on shared modal sheets | `17c7df0f` | P |  |
+| FC-21 | Enforced `Content-Security-Policy` in `vercel.json` (removed report-only header and Google Fonts) | `17c7df0f`, `858c4ead` | P |  |
+| FC-22 | Added route-based code splitting and landing performance optimizations | `17c7df0f` | P |  |
+| FC-23 | Labelled Sadaqah as a pledge for the parent to pass on and credited Hadith to its collection in `src/content/lessons.ts` | `ffebdba9`, `c165194f` | Q | D6 |
+| FC-24 | Updated `/parent/insights` recap wording to match actual transaction types | `ffebdba9` | Q | D8 |
+| FC-25 | Redesigned `/launch` with Centsibility branding, logo, and Penny | `17c7df0f` | P |  |
+| FC-26 | Added bilingual English and Bahasa Melayu UI translation layer (`src/i18n/`) | `ffebdba9`, `c165194f` | Q |  |
+| FC-27 | Simplified child-facing terminology and added age-friendly explanations | `ffebdba9`, `c165194f` | Q | D7 |
+| FC-28 | Added parent weekly digest (`WeeklyDigestCard.tsx`) and Web Push notifications (`_shared/web-push.ts`, `public/sw.js`) | `9f87eb2e`, `7191ed5d` | R | D10 |
+| FC-29 | Rebalanced quest/chore point rewards and reward store pricing tiers | `ffebdba9` | Q | D6, D7 |
+| FC-30 | Added inline contextual lesson cards (`src/content/lessons.ts`) across save, give, and borrow flows | `ffebdba9` | Q | D7 |
+| FC-31 | Cleaned up `/kid/more` redirect-only tile routes | `17c7df0f` | P |  |
+| FC-32 | Standardized sentence case across headings, labels, and buttons | `17c7df0f` | P |  |
+| FC-33 | Standardized "points" naming across screens and notifications | `17c7df0f` | P |  |
+| FC-34 | Standardized RM formatting and notification sentence punctuation | `17c7df0f` | P |  |
+| FC-35 | Added kind-specific notification icons/links and included reward names in approval messages | `17c7df0f` | P |  |
+| FC-36 | Kept unread indicators visible while reading `/kid/notifications` | `17c7df0f` | P |  |
+| FC-37 | Returned `/kid/chat` close action to the previous route | `17c7df0f` | P |  |
+| FC-38 | Updated child detail back arrows to navigate up one level | `17c7df0f` | P |  |
+| FC-39 | Added transfer step history navigation and network retry action | `17c7df0f` | P |  |
+| FC-40 | Standardized spacing below top cards on Tabung, Sadaqah, Zakat, and Missions | `17c7df0f` | P |  |
+| FC-41 | Fixed `/parent` shortcut label spacing at 320 px | `17c7df0f` | P |  |
+| FC-42 | Fixed one-line labels and placeholder truncation at 375 px on `/kid-login` and `/kid/loans` | `17c7df0f` | P |  |
+| FC-43 | Balanced `/kid/more` grid rows | `17c7df0f` | P |  |
+| FC-44 | Improved 7-digit and 8-digit amount wrapping and scaling | `17c7df0f` | P |  |
+| FC-45 | Adjusted desktop Penny panel layout to avoid covering content | `17c7df0f` | P |  |
+| FC-46 | Fixed streak flame affordance, backspace icon, success button hierarchy, and Ask shortcut | `17c7df0f` | P |  |
+| FC-47 | Reduced route-change script work | `17c7df0f` | P |  |
+| FC-48 | Extended DailyWelcome readability and dismissal control | `17c7df0f` | P |  |
+| FC-49 | Replaced `transition-all` with transform/opacity transitions | `17c7df0f` | P |  |
+| FC-50 | Raised reward store price text contrast to >= 4.5:1 | `17c7df0f` | P |  |
+| FC-51 | Added main landmarks, level-one headings, focusable landing strip, and valid heading order | `17c7df0f`, `858c4ead` | P |  |
+| FC-52 | Increased interactive touch targets to >= 44 px | `17c7df0f` | P |  |
+| FC-53 | Improved button and dark-mode card boundary contrast | `17c7df0f` | P |  |
+| FC-54 | Removed parent email from child profile and child name from WhatsApp/email share text | `fb4735aa` | O |  |
+| FC-55 | Synced privacy eye state across browser tabs | `17c7df0f` | P |  |
+| FC-56 | Sanitized Edge Function unhandled error responses | `fb4735aa` | O |  |
+| FC-57 | Revoked `anon` and `authenticated` execute on `increment_quiz_total_correct()` | `fb4735aa` | O |  |
+| FC-58 | Mitigated sibling PIN lockout abuse with rate limiting and clear lockout notice | `17c7df0f`, `858c4ead` | P |  |
+| FC-59 | Checked global Penny limit before consuming a child's daily quota | `fb4735aa` | O |  |
+| FC-60 | Aligned child age bounds to 6..17 on the server | `fb4735aa` | O |  |
+| FC-61 | Computed loan due date in Malaysia time (UTC+8) and enforced RM1.00 minimum Sadaqah | `fb4735aa` | O |  |
+| FC-62 | Added real `/robots.txt`, `/sitemap.xml`, `/favicon.ico`, `/og-image.png`, 404s (P) and `public/sw.js` offline shell (R) | `17c7df0f`, `9f87eb2e` | P, R |  |
+| FC-63 | Updated `supabase/config.toml` project id | `fb4735aa` | O |  |
+| FC-64 | Clarified Penny's greeting and AI data minimization disclaimer | `fb4735aa` | O |  |
