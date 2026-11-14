@@ -233,6 +233,27 @@ Branch `feat/final-check-v3-<date>`. Release Q. Use the mockups.
 - all suites;
 - the responsive sweep.
 
+### V3 review and release Q (orchestrator, 15 November)
+
+The orchestrator checked commit `ffebdba9` in a detached worktree and inspected the `STOP V3` captures in `analysis/private/final-check-v3-20261115/`.
+
+- **Suites:** `vite build` clean (1725 modules), `tsc --noEmit` exit 0, Vitest 46 files / 223 passed, Deno 120 passed (6 steps) / 0 failed, SQL 149 passed / 0 failed (`chores.test.mjs` 4/4 passed).
+- **Schema and copy:** `20261115000000_chores.sql` enforces RLS, `SECURITY DEFINER` RPCs, positive bounded amounts, `already_resolved` idempotency, both-way notifications, and strict `service_role` execute grants; Islamic lines sit in `src/content/lessons.ts` with verified sources; Ramadan and Syawal dates for 2026 and 2027 match JAKIM e-Solat with giving points off.
+
+**Fix before the release (V3.1):**
+
+1. **Goal completion trigger (`use-kid-data.ts`).** Read schema fields `saved` and `target` (with fallback) so Penny's `goal_reached` mood triggers on real server goal rows.
+2. **Zero and NaN sprout guard (`SproutIllustration.tsx`, `kid.goals.tsx`, and verification mock).** Guard `!Number.isFinite(pct) || pct <= 0` in `getSproutStage` so `0 / 0` or missing targets never fall through to `Bloom`, and fix the Tabung mock shape (`name`, `saved`, `target`) so goal screenshots render real titles, amounts, and stages.
+3. **Parent approvals chore queue and `CHORE` ledger mappers.** Wire pending `DONE` chores (one-tap approve and decline) into `src/routes/parent.approvals.tsx` alongside the notification link `/parent/approvals`, and register `CHORE` in `src/lib/labels.ts`, `supabase/functions/_shared/penny-ai.ts` (`typeLabel`, `categoryLabel`, and `isMoneyIn`), `TX_ICON_MAP`, and `kid.notifications.tsx` (plus unit tests).
+4. **Glossary inline alignment and complete Bahasa Melayu copy.** Keep `Term.tsx` triggers inline without parenthetical gaps on `/kid/loans`, translate remaining child strings (`to spend`, `days`, `Ages ...`, and Sadaqah banner) cleanly in Bahasa Melayu, and re-run `node analysis/generate-penny-guide.mjs` if static labels change.
+5. **Genuine motion strips and complete STOP V3 screenshots.** Re-capture `sprout-growth`, `send-moment` (through PIN `123456` into `SuccessState`), `penny-reacts`, `streak-level`, and `lesson-flip` without clipping, plus corrected `/kid/goals`, `/kid/loans`, BM open-glossary, and Ramadan/Raya captures.
+
+**Release Q** follows Release O's migration and J0-J4 procedure:
+
+1. **Backend (`uoghvqciodboxhfopuip`):** preflight check (`49` migrations), inspect `20261115000000_chores.sql` with `apply-migration.mjs --print`, apply over the Management API, verify `versions = 50` and strict `service_role` function grants, deploy `kid-finance` and `parent-finance` via `sb.cmd` (`--use-api`), and verify boot and `logs-check`. Rollback target: remove chore functions and table cleanly and redeploy functions from `be79b740`.
+2. **Frontend (J0 to J4):** selected upload folder under `analysis/private/release-q-20261115/frontend` (`--global-config C:\Users\ASUS\.vercel-centsibility --scope faizzzz`, re-deriving shared `_shared` modules), verify preview before promoting. Rollback target: Release P `dpl_DqVnQ3khkZYeFr222ZiC4Xgvmmxo`.
+3. **Production checks, record, and merge:** verify live routes, CSP headers, asset crawl, `0` console/page/CSP errors, commit `analysis/RELEASE-Q-20261115.md` alone on `feat/final-check-v3-20261115`, and merge `--no-ff` into `codex/local-upgrade-rehearsal`. No push.
+
 ### V4: privacy and reach
 
 Branch `feat/final-check-v4-<date>`. Release R.
