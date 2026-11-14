@@ -39,6 +39,22 @@
    - Migration `20261107000000` only adds one function and one cron job, and changes no data. Unscheduling the job undoes it.
    - The last native backup is release E's, from 30 October.
 
+## Fixes after the final check, 14 November 2026, Asia/Kuala_Lumpur
+
+**Status:** decided by the orchestrator under the owner's 30 October delegation, after the owner asked to "fix and apply all these". This entry grants no deployment authority.
+
+The details are decisions D1 to D11 in `analysis/FIX-PLAN-FINAL-CHECK-20261114.md`. In short:
+
+1. Practice funds stay as production runs them, and their copy stops claiming they can lose. The fall-and-rise migration stays deferred, and the Market Tracker carries the lesson on risk.
+2. Qard Hasan has no fee.
+3. The Hibah percentage setting is removed. The scheduled Hibah is the only Hibah.
+4. The nisab is a dated, sourced figure from PPZ-MAIWP.
+5. Missed Hibah periods: pay one, skip the rest, tell the parent.
+6. Sadaqah is a practice pledge, earns no points per ringgit, and the parent is asked to pass it on.
+7. The cheapest reward costs at most 600 points.
+8. Every Islamic line has an exact source, in one file, for review.
+9. Push notifications wait for the owner's yes on a new secret.
+
 ## Accepted market data terms risk, 30 October 2026, Asia/Kuala_Lumpur
 
 Status: the owner accepted on 30 October 2026 (recorded 02:56 +08:00) with "Accept the risk", answering "Do you accept the market data terms risk for the final-year project and private family use?"
