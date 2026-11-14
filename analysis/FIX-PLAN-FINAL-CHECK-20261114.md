@@ -270,6 +270,25 @@ Branch `feat/final-check-v4-<date>`. Release R.
 - **F2: offline shell.** Cache the app shell only, never balances.
 - **STOP V4:** tests, and proof that export and delete work on a test family in the offline database replay.
 
+### V4 review and release R (orchestrator, 15 November)
+
+V4 (`9f87eb2e`) and V4.1 (`7191ed5d`) on `feat/final-check-v4-20261115` were audited against the V4 checklist and independently verified in a detached worktree: `npm run build` (`10.68s`), `npx tsc --noEmit` (`0` errors), `npx vitest run` (`47` files, `226` tests passed), `deno test` (`122` passed, `0` failed), and `node tests/sql/run.mjs` (`152` passed, `0` failed, including `tests/sql/privacy-push.test.mjs` offline replay proof of family JSON export excluding secrets and full account deletion without touching other families).
+
+V4.1 fixes applied and verified:
+
+1. Mounted `PushNotificationCard` (`role="kid"`) inside `src/routes/kid.notifications.tsx` so children can subscribe to request/approval push alerts alongside parents.
+2. Added client-side `!hasPin` guard in `src/routes/parent.settings.tsx` so family JSON export and account deletion prompt clearly for a 6-digit Dashboard PIN first.
+3. Re-captured settled V4 screenshots under `analysis/private/final-check-v4-20261115/` (`privacy-notice.png`, `offline-banner.png`, `parent-settings-privacy-push.png`, `parent-insights-digest.png`, `kid-notifications-push.png`).
+
+D10 gate reached cleanly before generating or setting any real VAPID secrets (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `VITE_VAPID_PUBLIC_KEY`).
+
+**Release R** follows Release Q's migration and J0-J4 procedure after owner approval of D10 VAPID secrets:
+
+1. **VAPID secret setup (D10):** after explicit owner yes in chat, generate a P-256 VAPID key pair in memory without printing the private key, set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` on Supabase (`uoghvqciodboxhfopuip`) via `sb.cmd secrets set`, and pass public `VITE_VAPID_PUBLIC_KEY` in the Vercel production upload folder `.env.production`.
+2. **Backend (`uoghvqciodboxhfopuip`):** preflight check (`50` migrations), inspect `20261116000000_privacy_and_push.sql` with `apply-migration.mjs --print`, apply over the Management API, verify `versions = 51`, `public.push_subscriptions` `relrowsecurity = true`, and strict `service_role`-only grants on `parent_export_family_data(uuid)` and `parent_delete_account_data(uuid)`. Export clean `HEAD` archive without deferred migrations and deploy `kid-finance` and `parent-finance` via `sb.cmd` (`--use-api`), then verify boot and `logs-check`.
+3. **Frontend (J0 to J4):** selected upload folder under `analysis/private/release-r-20261115/frontend` (`--global-config C:\Users\ASUS\.vercel-centsibility --scope faizzzz`, including `public/sw.js` and dynamically derived `_shared` modules), verify preview before promoting. Rollback target: Release Q `dpl_B1PkboL2XA3gBfYZpHxmSr7F4ra6`.
+4. **Production checks, record, and merge:** verify live routes, `/sw.js` (`no-cache`), enforced CSP with zero console/page/CSP errors, commit `analysis/RELEASE-R-20261115.md` alone on `feat/final-check-v4-20261115`, and merge `--no-ff` into `codex/local-upgrade-rehearsal`. No push. Never run account deletion against production.
+
 ### V5: wrap-up
 
 - **`VIVA-GUIDE.md`:** update the file and line references and the answers that changed (fee removed, Hibah, funds, chores, push and privacy).
