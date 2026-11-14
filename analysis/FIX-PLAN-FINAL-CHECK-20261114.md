@@ -99,6 +99,64 @@ Branch `feat/final-check-v1-20261114`. Release O.
   - replay output showing each of these: no Qard fee; -5, 0.001 and 999,999,999 refused; the Hibah catch-up rule; no Sadaqah points;
   - screenshots at 375 px of the fund copy, the loan form, the Wallet Hibah line, the card back arrow, the privacy notice, the Add child consent and the Zakat nisab line.
 
+### V1 review and release O (orchestrator, 14 November)
+
+The orchestrator imported `64f01fd` from the worker's bundle and checked it.
+
+- **Suites:** SQL 145 of 145 on production's migration set, Deno 118, tsc clean, Vitest 217.
+- **Migration:**
+  - no Qard fee rows;
+  - no Sadaqah points;
+  - the Hibah catch-up rule;
+  - Malaysia dates for repayment;
+  - truthful fund labels from the server;
+  - consent columns;
+  - the grant revoked.
+- **Islamic lines:** correctly sourced (Tirmidhi 2616; Qur'an 2:276, 7:31 and 6:152).
+- **Server input checks:** sound.
+- **Evidence screenshots:** match the plan, with the exceptions below.
+
+**Fix before the release (V1.1):**
+
+1. **Zakat nisab line.** On `/kid/sadaqah?tab=zakat` at 375 px, the sentence "Nisab RM33,996.00 (PPZ-MAIWP, 14 November 2026). Your state's figure may differ." breaks into three columns, because it sits in a flex row. Put it on its own line as plain inline text with the link inside.
+2. **Fund copy must match the production engine** (D1).
+   - The tier picker says "Low: moves up to 0.5% each update, Medium: up to 1%, High: up to 2%". Two strings in `kid.invest.tsx` (around line 101) say "Can move up to 1%/2% each update".
+   - Those numbers come from the deferred engine. Production grows by up to 1%, 3% and 5% per update and never falls.
+   - Take the text from the server's tier rates, or match them exactly, and say "grow", not "move".
+   - The offline demo's fund ranges in `src/lib/edge.ts` (around line 437) still allow losses, so the demo shows a fund at "-0.90%". Make them non-negative.
+3. **Migration re-run safety.** Use `ADD COLUMN IF NOT EXISTS` for the two consent columns.
+
+**Release O** follows release N's procedure.
+
+1. **Backend.**
+   - Probe 5432. Take a fresh backup if it is open.
+   - Save the current definitions of `execute_due_hibahs`, `resolve_approval`, `parent_move_money`, `kid_repay_loan`, `kid_give_sadaqah` and `investment_fund_options`.
+   - Apply `20261114000000` with `apply-migration.mjs`: `--print` first.
+   - Verify:
+     - 49 versions;
+     - the six bodies;
+     - the consent columns;
+     - the revoked grant;
+     - cron jobs active and overdue Hibah 0.
+   - Deploy kid-finance and parent-finance, with boot checks and `logs-check`.
+   - **Rollback:**
+     - the saved definitions through `mgmt-sql.mjs`, then delete the history row;
+     - functions redeployed from `859e5b6`, whose `supabase/functions` matches what release N deployed;
+     - the consent columns and the revoke can stay.
+2. **Frontend:** J0 to J4 with `--global-config C:\Users\ASUS\.vercel-centsibility`.
+   - **Preflight:** production serves N, `dpl_2ZGrcxg3UVt79hN9Sri3A9YHK1DK`, with entry `/assets/index-BuIFHbIm.js`.
+   - **Selected folder:** the frontend now imports eight shared modules. The three new ones are `final-check-input`, `privacy-version` and `reward-catalogue`. Re-derive the list with `grep -rhoE "supabase/functions/_shared/[A-Za-z0-9_-]+" src` and include every one.
+   - **Rollback:** promote N back.
+   - **Production checks:** as before, plus:
+     - `/privacy` returns 200;
+     - the bundle contains "Practice savings grow slowly and never fall" and "Qard Hasan has no interest or fees";
+     - the bundle no longer contains "You can lose some money".
+3. **Record and merge.**
+   - Write `analysis/RELEASE-O-<date>.md` and commit it alone.
+   - Merge the branch into `codex/local-upgrade-rehearsal` with `git merge --no-ff`. No push.
+   - If ROOT's `.git` is still read-only for you, commit in your isolated checkout and leave a git bundle. The orchestrator imports it and does the merge.
+4. **Second-account copy:** not now. It syncs once, at V5.
+
 ### V2: accessibility, layout and polish (frontend, plus CSP)
 
 Branch `feat/final-check-v2-<date>`. Release P.

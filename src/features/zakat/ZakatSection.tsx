@@ -8,6 +8,7 @@ import { KidLoadError } from "@/features/kid/components";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppIcon } from "@/components/ui/app-icon";
 import { calculateZakat, DEFAULT_NISAB, DEFAULT_ZAKAT_RATE } from "@/lib/math";
+import { NISAB } from "@/lib/nisab";
 import { Money } from "@/features/privacy/Money";
 
 /**
@@ -102,11 +103,11 @@ export function ZakatSection() {
             )}
           </p>
           <p
-            className="deposit-hero__link"
-            style={{ cursor: "default", textDecoration: "none" }}
+            className="m-0 text-sm leading-snug"
           >
-            Nisab RM{NISAB_RM.toLocaleString()} · Rate{" "}
-            {(ZAKAT_RATE * 100).toFixed(1)}%
+            Nisab RM{NISAB_RM.toLocaleString("en-MY", { minimumFractionDigits: 2 })} (<a className="underline" href={NISAB.source}>PPZ-MAIWP, {NISAB.checkedOn}</a>). Your state’s figure may differ.
+          </p>
+          <p className="m-0 text-sm">Rate {(ZAKAT_RATE * 100).toFixed(1)}%
           </p>
         </div>
         <div className="deposit-hero__mascot" aria-hidden="true">
