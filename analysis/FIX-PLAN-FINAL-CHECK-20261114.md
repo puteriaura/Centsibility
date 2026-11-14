@@ -179,6 +179,33 @@ Branch `feat/final-check-v2-<date>`. Release P.
   - landing LCP under 2.5 s on the throttled phone profile;
   - an enforced CSP with zero violations on every screen.
 
+### V2 review and release P (orchestrator, 15 November)
+
+The orchestrator checked `17c7df0f` in a detached worktree and audited `analysis/private/final-check-v2-20261115/`:
+
+- **Suites:** `vite build` clean, `tsc --noEmit` zero errors, Vitest 45 files / 217 passed, Deno 119 passed (6 steps) / 0 failed, SQL 145 passed / 0 failed.
+- **Landing LCP & layout:** `dist-check.json` measured landing LCP at `1316 ms` (`<img>`, under 2.5 s) and zero horizontal overflow across all five sweeps (`light`, `dark`, `land`, `warm`, `text200`).
+- **CSP & 404:** `vercel.json` switches to enforced `Content-Security-Policy` with Google Fonts origins removed, `theme-init.js` externalized, `public/404.html` and explicit route rewrites added, `supabase/config.toml` updated to `uoghvqciodboxhfopuip`.
+
+**Fix before the release (V2.1):**
+
+1. **`checkKidLoginPin` locks valid logins (`supabase/functions/kid-finance/pin.ts`):** `hit(admin, "login-pin-lock", callerKey, 5, 900)` runs before checking the PIN and therefore increments on successful logins too, locking a legitimate child after 5 valid logins in 15 minutes. Read-check the active `login-pin-fail` row in `rate_limits` for the current 900s window before `bcrypt.compare` instead of hitting a pre-check counter; only call `hit(admin, "login-pin-fail", callerKey, 5, 900)` on wrong PINs, clear `"login-pin-fail"` for `callerKey` on a valid PIN, and add a regression test in `pin_test.ts` verifying 6+ consecutive valid logins never lock while 5 wrong PINs still lock only that caller.
+2. **`Select month` focus ring (`src/routes/parent.reports.tsx:223`):** `a11y-v2.json` still flags `noRing: ["Select month"]` because only `focus-within:*` classes are present. Add explicit `focus:*` and `focus-visible:*` outline and border classes so direct focus checks pass with `noRing: []`.
+3. **Aborted view transition on viewport resize (`src/router.tsx:14`):** `errors-text200.json` caught `InvalidStateError: Transition was aborted because of invalid state. Viewport size changed` on `/`. Handle `.ready`, `.finished`, and `.updateCallbackDone` rejections on `activeViewTransition()`.
+4. **Sweep a11y & touch targets:**
+   - `/kid` (`src/routes/kid.index.tsx`): add an `aria-label` on `<Link to="/kid/loans" className="list-row">` inside `<details className="home-alert">` so collapsed rows are not flagged as unnamed links, and avoid duplicate `<h1>Home</h1>` at desktop widths (`AppShell.tsx:446` + `kid.index.tsx:161`).
+   - `/kid/goals` (`src/routes/kid.goals.tsx:281`): add `min-h-[44px]` to the "Investments are on the Investment page" link.
+   - `/kid/sadaqah`: give the radio `<input>` in `src/routes/kid.sadaqah.tsx` `aria-label={c.name}` and card-sized transparent hit area (`absolute inset-0 w-full h-full opacity-0 cursor-pointer`) with `has-[:focus-visible]` focus ring on `<label>` instead of a `1x1` `sr-only` box. Check Zakat checkbox touch target if flagged without hurting layout.
+5. **Link-preview image (`public/og-image.png`):** replace the unlabelled square icon on plain grey with a 1200x630 branded Centsibility preview card showing the app mark, "Centsibility", and "Pocket money that teaches." (no `$`, no pig, no "bank").
+6. **Authenticated CSP coverage (`analysis/private/final-check-v2-20261115/dist-check.mjs`):** inject mock kid/parent session keys in `localStorage` and mock Supabase responses so `/kid/*` and `/parent/*` render authenticated views under enforced CSP across all 30 routes in `vercel.json` (including `/kid/zakat`, `/kid/rewards`, `/kid/quiz`, `/kid/quest/q1`) with 0 CSP violations and 0 console/page errors.
+
+**Release P** ships V2 + V2.1:
+
+1. **Backend:** `supabase/functions/_shared/penny-app-guide.ts` changed in V2 and is imported via `penny-ai.ts` / `penny-safety.ts` by both `kid-finance` and `parent-finance`. Export a clean snapshot via `git archive` (removing deferred migrations `20261006100000` and `20261009010000`), verify zero pending SQL migrations needed, and deploy both `kid-finance` and `parent-finance` with `C:\Users\ASUS\.supabase-centsibility\sb.cmd functions deploy <fn> --project-ref uoghvqciodboxhfopuip --use-api` (never `--no-verify-jwt`). Verify Edge Function boot (`kid-finance` 401 `session_invalid`, `parent-finance` OPTIONS 200) and `logs-check.mjs`. Rollback target: Release O commit `cfc4f8e8`.
+2. **Frontend (J0 to J4):** selected upload folder under `analysis/private/release-p-20261115/vercel-upload` (no `.vercelignore`, `--global-config C:\Users\ASUS\.vercel-centsibility --scope faizzzz`, re-deriving shared modules from `src/`), verify preview before promoting to production. Rollback target: Release O `dpl_5HK47fjQFMrLQXQ7w9WpSPcdMpev`.
+3. **Production checks:** enforced `Content-Security-Policy` header present, `/`, `/launch`, `/privacy`, `/robots.txt`, `/sitemap.xml`, `/favicon.ico`, `/og-image.png`, true HTTP 404 on unknown route, zero CSP violations, and V2 bundles live.
+4. **Record and merge:** write `analysis/RELEASE-P-20261115.md` and commit it alone, then merge `feat/final-check-v2-20261115` into `codex/local-upgrade-rehearsal` with `--no-ff`. No push.
+
 ### V3: delight, the top 10 ideas
 
 Branch `feat/final-check-v3-<date>`. Release Q. Use the mockups.
