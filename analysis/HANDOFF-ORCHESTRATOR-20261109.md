@@ -2,6 +2,8 @@
 
 This is for the next Opus who takes over as orchestrator. Read it once, then read the files it points to before you act.
 
+> **Superseded on 14 November** by `analysis/HANDOFF-ORCHESTRATOR-20261114.md`. Start there. This file stays as the history of releases G to N.
+
 > **Update, 10 November: every planned release item is done.**
 >
 > - The held-refresh follow-up passed on 9 November at 16:26 UTC and is recorded in `c71cb20`.
