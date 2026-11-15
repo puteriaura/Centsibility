@@ -294,3 +294,106 @@ D10 gate reached cleanly before generating or setting any real VAPID secrets (`V
 - **`VIVA-GUIDE.md`:** update the file and line references and the answers that changed (fee removed, Hibah, funds, chores, push and privacy).
 - **Follow-up table:** add one at the end of `FINAL-CHECK-20261113.md` mapping each FC ID to the commit and release that fixed it, or the reason it was not fixed.
 - **Copy sync:** sync the second-account copy to the final live commit with the plan section 17 recipe, including every new migration and function.
+
+### Final verification and release S (orchestrator, 15 November)
+
+The owner reported that every phase was finished. I checked the live tip `12fa70a` and production myself.
+
+**What holds:**
+
+- **Suites on `12fa70a`:**
+  - TypeScript clean;
+  - Vitest 226 in 47 files;
+  - SQL 152;
+  - Deno 122;
+  - Vite build clean.
+- **Production,** read-only on 15 November:
+  - **Database:**
+    - 51 migrations, the last `20261116000000`. The two deferred migrations are absent.
+    - 3 cron jobs active, 0 failed runs in 24 hours, 0 overdue Hibah.
+    - Row Level Security is on for `chores` and `push_subscriptions`.
+    - The delete, export and chore functions, and `increment_quiz_total_correct()`, are closed to `anon` and `authenticated`.
+  - **Functions:** kid-finance 31, parent-finance 27, market-refresh 3.
+  - **Frontend:** release R, `index-DIn8udq_.js`.
+    - The CSP is enforced, without Google Fonts, and with `worker-src 'self' blob:`. The 5 security headers are present.
+    - 13 routes return 200, and unknown pages return a real 404.
+  - **Push keys:** the VAPID public key is in the bundle. The private key exists only as a Supabase secret, and no key is in git.
+- **Code review:**
+  - **Export and delete:**
+    - Both take the parent from the JWT and are PIN-gated.
+    - Deletion requires typing "DELETE". It removes avatars and the sign-in, and covers every family table: every foreign key cascades, and the two tables without one are cleared explicitly.
+  - **Chores:** the SQL functions lock the row and are idempotent. The child's ID comes from the session.
+  - **Web Push** follows RFC 8291 and 8292, and a failed push never fails the action that sent it.
+  - **The service worker** handles same-origin GET requests only, skips API paths, and fetches pages network-first.
+- **Copy:**
+  - 51 migrations and the same grants as production.
+  - Site `index-CTyVTqKh.js`, which references only the copy's database.
+  - Repo `main` at `4662743`, with no co-author trailer.
+
+**What does not hold:**
+
+1. **FC-40 is not fixed.** On Tabung, Sadaqah, Zakat and Missions, the next element touches the top card (0 px at 375 px). `.deposit-hero { margin: 0 }` is in `src/reference-theme.css:66`, and V2 added no spacing.
+2. **FC-41 is not fixed.** At 320 px on `/parent`, the shortcut labels "Approve", "Statements" and "Add child" are 1 to 4 px apart, and "Statements" and "Add child" visually merge. See `src/routes/parent.index.tsx:255`.
+3. **FC-46 is partly fixed.**
+   - The backspace icon, the success-screen button order and the Ask label are fixed.
+   - The streak flame is still a mustard badge with a 3D edge that does nothing (`src/routes/kid.index.tsx:261`; `.home-streak-badge` in `src/reference-theme.css:164`).
+4. **Export and account deletion need no PIN when the parent has none.**
+   - `requirePinSession` (`supabase/functions/parent-finance/index.ts:211`) allows the call when no PIN row exists.
+   - The V4.1 guard is client-side only. V4 required the PIN.
+5. **The parent's chores list shows raw statuses twice:** "RM3.50 · OPEN" plus an "OPEN" badge, and "DONE" (`src/routes/parent.index.tsx:364` and `:390`). This breaks D11's sentence case.
+6. **FC-58 is partly fixed.**
+   - The per-device lock works.
+   - The per-username cap (20 attempts an hour, `preAuthLimit` in `supabase/functions/_shared/rate-limit.ts`) still lets a sibling block a child for the rest of that hour.
+   - Keep the cap, because it stops distributed guessing, and record it as a known limit.
+7. **The FC follow-up table** claims FC-40, FC-41, FC-46 and FC-58 as fixed.
+8. **`COPY-SYNC-20261115.md`** gives the copy's functions as 15, 15 and 3. They are 16, 16 and 4, all deployed at 22:32 UTC on 14 November.
+9. **Push is off on the copy,** because `VITE_VAPID_PUBLIC_KEY` is not set on the copy's Vercel project.
+10. **Notes, with no change needed:**
+    - `20261116000000` is dated ahead, so any new migration must sort after it.
+    - Production has 0 push subscriptions, so real delivery to a phone is untested. That is the owner's phone check below.
+    - The V3 evidence screenshots were taken 550 ms after load and miss the Tabung ring animation. The rings do render.
+
+**Fix batch S1.** Branch `fix/post-check-s1-<date>` from `12fa70a`.
+
+1. **FC-40:** on the four screens, the element after the top card sits as far below it as other cards sit from each other (at least 12 px), at 375 and 1280 px.
+2. **FC-41:** at 320 px, the four shortcut labels have at least 8 px between them and are not cut off. Check 320, 375 and 768 px.
+3. **FC-46 flame:** make the streak tile a link to `/kid/more`, where the streak and level card lives, with an accessible name. If that does not fit, flatten the badge so it no longer looks like a button.
+4. **PIN for export and delete:**
+   - `export-family-data` and `delete-parent-account` return 403 "Set a 6-digit PIN first" when no PIN is configured.
+   - Deno tests:
+     - no PIN gives 403;
+     - a PIN without a session gives 403;
+     - a valid session passes the gate.
+5. **Chore statuses:** show each status once, in sentence case:
+   - "Waiting for <child>";
+   - "Done, needs your OK";
+   - "Paid";
+   - "Not approved".
+
+   Use the same words in Approvals.
+6. **Records:**
+   - Correct FC-40, FC-41 and FC-46 in the follow-up table to the S1 commit and release S.
+   - Mark FC-58 "partly fixed" with the known limit.
+   - Correct the function versions in `COPY-SYNC-20261115.md`.
+7. **STOP S1 evidence:**
+   - all suites;
+   - screenshots in light and dark of:
+     - the four top-card screens at 375 px;
+     - `/parent` at 320 px;
+     - the child home streak tile;
+     - the parent's chores list.
+
+**Release S** follows release R's procedure, with no migration: deploy parent-finance for the PIN gate, then the frontend.
+
+**Copy sync of S:**
+
+- Deploy parent-finance to the copy.
+- Push the copy repo. A push deploys the copy site, so it needs the owner's yes.
+- Optionally, set `VITE_VAPID_PUBLIC_KEY` on the copy's Vercel project and redeploy. This is a public value, but it is a change to the copy's settings, so it also needs the owner's yes.
+
+**The owner's phone check after S (push):**
+
+1. The parent adds the app to the iPhone Home Screen and turns on alerts in Settings.
+2. The child sends a request. The parent should get a push.
+3. The child turns on alerts in Notifications.
+4. The parent approves. The child should get a push.
