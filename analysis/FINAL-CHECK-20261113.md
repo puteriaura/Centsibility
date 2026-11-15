@@ -282,7 +282,7 @@ Effort: S under half a day, M about a day, L more.
 
 ## 11. Follow-up status (Releases O to R)
 
-All 64 findings (`FC-01` to `FC-64`) were addressed across Phases V1 to V4 and shipped in Releases O (`cfc4f8e8`), P (`be79b740`), Q (`3640991f`), and R (`f8e4a81d`).
+All 64 findings (`FC-01` to `FC-64`) were addressed across Phases V1 to V4 and shipped in Releases O (`cfc4f8e8`), P (`be79b740`), Q (`3640991f`), and R (`f8e4a81d`), with the exceptions below. The orchestrator's check of the live tip on 15 November found FC-40, FC-41 and the streak flame of FC-46 not fixed, and FC-58 only partly fixed. Fix batch S1 (`8a1fb517`) corrects FC-40, FC-41 and FC-46; it ships in release S, which is pending. FC-58 stays partly fixed, with its known limit in its row.
 
 | ID | Resolution summary | Commit | Release | Decision |
 |---|---|---|---|---|
@@ -325,13 +325,13 @@ All 64 findings (`FC-01` to `FC-64`) were addressed across Phases V1 to V4 and s
 | FC-37 | Returned `/kid/chat` close action to the previous route | `17c7df0f` | P |  |
 | FC-38 | Updated child detail back arrows to navigate up one level | `17c7df0f` | P |  |
 | FC-39 | Added transfer step history navigation and network retry action | `17c7df0f` | P |  |
-| FC-40 | Standardized spacing below top cards on Tabung, Sadaqah, Zakat, and Missions | `17c7df0f` | P |  |
-| FC-41 | Fixed `/parent` shortcut label spacing at 320 px | `17c7df0f` | P |  |
+| FC-40 | Restored the gap below the top card on Tabung, Sadaqah, Zakat, and Missions (24 px at 375 and 1280 px). Release P left it at 0 px, because `.deposit-hero { margin: 0 }` wiped the screen's `space-y` gap | `8a1fb517` | S |  |
+| FC-41 | Kept the four `/parent` shortcut labels at least 13.9 px apart at 320 px, with none cut off (11px labels below 360 px). Release P left them 0.9 px apart | `8a1fb517` | S |  |
 | FC-42 | Fixed one-line labels and placeholder truncation at 375 px on `/kid-login` and `/kid/loans` | `17c7df0f` | P |  |
 | FC-43 | Balanced `/kid/more` grid rows | `17c7df0f` | P |  |
 | FC-44 | Improved 7-digit and 8-digit amount wrapping and scaling | `17c7df0f` | P |  |
 | FC-45 | Adjusted desktop Penny panel layout to avoid covering content | `17c7df0f` | P |  |
-| FC-46 | Fixed streak flame affordance, backspace icon, success button hierarchy, and Ask shortcut | `17c7df0f` | P |  |
+| FC-46 | Fixed the backspace icon, success button hierarchy, and Ask shortcut in P. The streak tile on `/kid` now links to `/kid/more`, where the streak and level card lives, in S | `17c7df0f`, `8a1fb517` | P, S |  |
 | FC-47 | Reduced route-change script work | `17c7df0f` | P |  |
 | FC-48 | Extended DailyWelcome readability and dismissal control | `17c7df0f` | P |  |
 | FC-49 | Replaced `transition-all` with transform/opacity transitions | `17c7df0f` | P |  |
@@ -343,7 +343,7 @@ All 64 findings (`FC-01` to `FC-64`) were addressed across Phases V1 to V4 and s
 | FC-55 | Synced privacy eye state across browser tabs | `17c7df0f` | P |  |
 | FC-56 | Sanitized Edge Function unhandled error responses | `fb4735aa` | O |  |
 | FC-57 | Revoked `anon` and `authenticated` execute on `increment_quiz_total_correct()` | `fb4735aa` | O |  |
-| FC-58 | Mitigated sibling PIN lockout abuse with rate limiting and clear lockout notice | `17c7df0f`, `858c4ead` | P |  |
+| FC-58 | Partly fixed. The per-device lock works. Known limit: the per-username cap of 20 attempts an hour (`preAuthLimit` in `supabase/functions/_shared/rate-limit.ts`) still lets a sibling block a child for the rest of that hour. The cap stays because it stops distributed PIN guessing | `17c7df0f`, `858c4ead` | P |  |
 | FC-59 | Checked global Penny limit before consuming a child's daily quota | `fb4735aa` | O |  |
 | FC-60 | Aligned child age bounds to 6..17 on the server | `fb4735aa` | O |  |
 | FC-61 | Computed loan due date in Malaysia time (UTC+8) and enforced RM1.00 minimum Sadaqah | `fb4735aa` | O |  |
