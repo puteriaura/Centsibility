@@ -391,6 +391,35 @@ The owner reported that every phase was finished. I checked the live tip `12fa70
 - Push the copy repo. A push deploys the copy site, so it needs the owner's yes.
 - Optionally, set `VITE_VAPID_PUBLIC_KEY` on the copy's Vercel project and redeploy. This is a public value, but it is a change to the copy's settings, so it also needs the owner's yes.
 
+**S1 review (orchestrator, 15 November).** A Sonnet session built S1 on `fix/post-check-s1-20261115`: `8a1fb517` is the code and tests, and `0b59cd51` is the records. I checked it myself on `0b59cd51`.
+
+- **Suites:**
+  - TypeScript clean;
+  - Vitest 227 in 47 files;
+  - SQL 152;
+  - Deno 128, including the 6 PIN-gate tests;
+  - Vite build clean.
+- **Offline browser measurements:**
+  - **Gap under the top card:** 24 px on Tabung, Sadaqah, Zakat and Missions at 375 and 1280 px. Loans gets 16 px and Invest 20 px. Nothing scrolls sideways.
+  - **`/parent` shortcuts at 320 px:** the labels are 34, 16.5 and 13.9 px apart, each on one line.
+  - **Streak tile:** a link to `/kid/more`.
+  - **Parent chores:** they read "Waiting for <child>" and "Done, needs your OK", and no raw status remains.
+- **Code:**
+  - The PIN gate now lives in `pin-gate.ts`, with the same behaviour, plus 403 "Set a 6-digit PIN first" for export and delete when no PIN is set.
+  - The `.deposit-hero` change only frees block margins. The full-bleed first-card rule still sets its own margins.
+- **Small leftovers, not blocking:**
+  - the child's Missions screen still shows each chore status twice;
+  - the "Chore declined" toast wording is unchanged.
+- **Push on the copy:** it stays off. Its VAPID public key was not saved, so turning push on would need a new key pair, which is a secret write and needs the owner's yes.
+
+**Release S:**
+
+- **Backend:** no migration. Deploy parent-finance only; kid-finance is unchanged.
+- **Frontend:**
+  - Ship it from `0b59cd51`, with all 8 shared modules.
+  - `.env.production` must keep all three public values: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_VAPID_PUBLIC_KEY`.
+- **Rollback:** promote R, `dpl_4BUKLAD19wpdid7aMWExadro2TQR`, and redeploy parent-finance from `12fa70a`.
+
 **The owner's phone check after S (push):**
 
 1. The parent adds the app to the iPhone Home Screen and turns on alerts in Settings.
