@@ -4,9 +4,9 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { Button } from "@/components/ui/button";
 import { sfx } from "@/lib/sounds";
 import {
-  getPublicVapidKey,
-  isIosNeedsHomeScreen,
-  isPushSupported,
+  getPushReadiness,
+  readPushEnvironment,
+  registerAppServiceWorker,
   subscribeBrowserPush,
   unsubscribeBrowserPush,
 } from "@/lib/push";
@@ -28,9 +28,8 @@ export function PushNotificationCard({ role, kidCode }: PushNotificationCardProp
   const [count, setCount] = useState(0);
   const [serverConfigured, setServerConfigured] = useState(false);
   const [busy, setBusy] = useState(false);
-  const supported = isPushSupported();
-  const iosNeedsInstall = isIosNeedsHomeScreen();
-  const clientVapidReady = Boolean(getPublicVapidKey());
+  const [readiness, setReadiness] = useState(() => getPushReadiness(readPushEnvironment()));
+  const [lastError, setLastError] = useState("");
 
   const loadStatus = async () => {
     try {
@@ -48,12 +47,17 @@ export function PushNotificationCard({ role, kidCode }: PushNotificationCardProp
   };
 
   useEffect(() => {
+    const next = getPushReadiness(readPushEnvironment());
+    setReadiness(next);
+    // Register early so the worker is already active when the tap arrives.
+    if (next === "ready") void registerAppServiceWorker();
     void loadStatus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role, kidCode]);
 
   const enablePush = async () => {
     setBusy(true);
+    setLastError("");
     try {
       const subscription = await subscribeBrowserPush();
       if (role === "parent") {
@@ -73,7 +77,10 @@ export function PushNotificationCard({ role, kidCode }: PushNotificationCardProp
       await loadStatus();
     } catch (err) {
       sfx.error();
-      toast.error(err instanceof Error ? err.message : "Could not enable notifications");
+      const message = err instanceof Error ? err.message : "Could not enable notifications";
+      setLastError(message);
+      toast.error(message);
+      setReadiness(getPushReadiness(readPushEnvironment()));
     } finally {
       setBusy(false);
     }
@@ -117,21 +124,45 @@ export function PushNotificationCard({ role, kidCode }: PushNotificationCardProp
         </div>
       </div>
 
-      {iosNeedsInstall && (
-        <p className="m-0 rounded-xl bg-[var(--action-tint)] px-3 py-2 text-xs text-[var(--ink)] leading-relaxed">
-          On iPhone or iPad, add Centsibility to your Home Screen first (tap Share, then Add to Home Screen), and open it from your Home Screen to enable push alerts.
+      {readiness === "ios-needs-install" && (
+        <div
+          role="note"
+          className="m-0 space-y-1 rounded-xl bg-[var(--action-tint)] px-3 py-2 text-xs text-[var(--ink)] leading-relaxed"
+        >
+          <p className="m-0 font-semibold">Add Centsibility to your Home Screen first</p>
+          <p className="m-0">
+            On iPhone and iPad, alerts only work from the Home Screen app, not from a Safari tab. Tap Share, then Add to Home Screen, then open Centsibility from your Home Screen and come back here.
+          </p>
+        </div>
+      )}
+
+      {readiness === "unsupported" && (
+        <p role="note" className="m-0 text-xs text-[var(--text-muted)]">
+          This browser does not support push alerts. On iPhone, update to iOS 16.4 or later.
         </p>
       )}
 
-      {!supported && !iosNeedsInstall && (
-        <p className="m-0 text-xs text-[var(--text-muted)]">
-          This browser does not support Web Push notifications.
+      {readiness === "denied" && (
+        <p role="note" className="m-0 text-xs text-[var(--text-muted)]">
+          Notifications are blocked for Centsibility. Turn them on in your device settings (Settings, Notifications, Centsibility), then open this page again.
         </p>
       )}
 
-      {supported && (!clientVapidReady || !serverConfigured) && (
+      {readiness === "no-vapid" && (
+        <p role="note" className="m-0 text-xs text-[var(--text-muted)]">
+          Push alerts are not switched on in this version of the app yet.
+        </p>
+      )}
+
+      {readiness === "ready" && !serverConfigured && (
         <p className="m-0 text-xs text-[var(--text-muted)]">
-          Push alerts will activate once the server VAPID key is configured.
+          Push alerts will start arriving once the server key is configured.
+        </p>
+      )}
+
+      {lastError && readiness === "ready" && (
+        <p role="alert" className="m-0 text-xs text-[var(--error-text)]">
+          {lastError}
         </p>
       )}
 
@@ -140,8 +171,9 @@ export function PushNotificationCard({ role, kidCode }: PushNotificationCardProp
           type="button"
           size="sm"
           variant="primary"
-          disabled={busy || !supported || iosNeedsInstall || !clientVapidReady}
+          disabled={busy}
           onClick={enablePush}
+          className={readiness === "ready" ? undefined : "hidden"}
         >
           {busy ? "Working…" : "Enable push alerts"}
         </Button>
