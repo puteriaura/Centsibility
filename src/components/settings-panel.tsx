@@ -20,7 +20,8 @@ export function SettingsPanel({
     if (!el) return;
     el.focus({ preventScroll: true });
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    el.scrollIntoView?.({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    // Bring the row and its panel to the top together, so the row that was tapped stays visible.
+    (el.previousElementSibling ?? el).scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
   }, []);
   return (
     <div
