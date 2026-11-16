@@ -333,3 +333,10 @@ button.shell-topbar__logo-btn:active { transform: translateX(-50%) scale(.94); }
 :root[data-motion="reduced"] button.shell-topbar__logo-btn:active { transform: translateX(-50%); }
 .shell-topbar__penny-wide { display: none; }
 @media (min-width: 768px) { .shell-topbar__penny-wide { display: contents; } }
+
+/* Penny buddy: the walking Penny on the child's home, with an occasional speech bubble. */
+.penny-buddy { flex: none; }
+.penny-buddy__btn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.penny-buddy__live { position: absolute; top: calc(100% + 8px); right: 0; z-index: 5; pointer-events: none; }
+.penny-buddy__bubble { position: relative; margin: 0; width: max-content; max-width: min(260px, calc(100vw - 2 * var(--page-pad, 16px))); padding: 10px 14px; border-radius: 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); box-shadow: var(--paper-shadow); font-size: 13px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.penny-buddy__bubble::before { content: ""; position: absolute; top: -7px; right: 68px; width: 12px; height: 12px; transform: rotate(45deg); background: var(--surface); border-left: 1px solid var(--line-strong); border-top: 1px solid var(--line-strong); }
