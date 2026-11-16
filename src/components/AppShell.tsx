@@ -444,10 +444,24 @@ function TopBar({
   if (kind === "home") {
     return (
       <header className="shell-topbar shell-topbar--home">
-        <img src="/icons/centsibility-app.svg" alt="Centsibility" width={36} height={36} className="shell-topbar__logo" />
+        {isKid ? (
+          <button
+            type="button"
+            className="shell-topbar__logo shell-topbar__logo-btn"
+            aria-label="Ask Penny"
+            onClick={() => {
+              sfx.pop();
+              openPenny({ context: { page: title } });
+            }}
+          >
+            <img src="/icons/centsibility-app.svg" alt="" width={36} height={36} />
+          </button>
+        ) : (
+          <img src="/icons/centsibility-app.svg" alt="Centsibility" width={36} height={36} className="shell-topbar__logo" />
+        )}
         <div className="shell-home-title font-display font-bold text-[var(--ink)] leading-[1.25] tracking-[-0.01em]" aria-hidden="true">Home</div>
         <div className="shell-topbar__left" />
-        <div className="shell-topbar__right">{isKid && <PennyButton title={title} />}</div>
+        <div className="shell-topbar__right">{isKid && <span className="shell-topbar__penny-wide"><PennyButton title={title} /></span>}</div>
       </header>
     );
   }

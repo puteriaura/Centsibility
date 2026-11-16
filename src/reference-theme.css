@@ -323,3 +323,13 @@ button[data-variant="selected"], .tab-pill.is-active, .tab-pill[aria-selected="t
 .penny-drawer__full-link { white-space: nowrap; flex: none; }
 @media (max-width: 359px) { .penny-drawer__title-group .penny-chat__beta { display: none; } }
 .penny-chat__privacy { display: flex; justify-content: center; align-items: center; min-height: 44px; padding-inline: var(--page-pad); font-size: var(--fs-caption); text-decoration: underline; color: var(--ink); }
+
+/* App icon: the artwork carries its own rounded shape and ring. */
+.app-icon-img { display: block; margin-inline: auto; border-radius: 22.5%; }
+.shell-topbar__logo { border-radius: 22.5%; }
+button.shell-topbar__logo-btn { bottom: 10px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 14px; -webkit-tap-highlight-color: transparent; transition: transform var(--motion-fast) var(--ease-standard); }
+button.shell-topbar__logo-btn img { display: block; width: 36px; height: 36px; border-radius: 22.5%; }
+button.shell-topbar__logo-btn:active { transform: translateX(-50%) scale(.94); }
+:root[data-motion="reduced"] button.shell-topbar__logo-btn:active { transform: translateX(-50%); }
+.shell-topbar__penny-wide { display: none; }
+@media (min-width: 768px) { .shell-topbar__penny-wide { display: contents; } }
