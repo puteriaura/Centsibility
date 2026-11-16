@@ -11,6 +11,7 @@ import {
   type PennyContextValue,
 } from "./types";
 import { PennyDrawer } from "./PennyDrawer";
+import { pickJoke } from "../../../supabase/functions/_shared/penny-jokes";
 import { loadCachedMessages, pennyPerson, removeLegacySessionChat, saveCachedMessages } from "./storage";
 import { getKidSession } from "@/lib/kid-session";
 import {
@@ -67,10 +68,14 @@ function getInitialGreeting(
       text: `Salam${target}! I'm Penny, your family's Shariah money coach.\n\nI can help you review your children's habits, give you gentle conversation starters, or suggest next steps for allowance and saving. What would you like to explore?`,
     };
   }
+  // Now and then the child's greeting carries one fixed meme joke, always corrected at once.
+  const joke = Math.random() < 0.25 ? `
+
+${pickJoke("6-9").text}` : "";
   return {
     id: "welcome",
     role: "assistant",
-    text: `Salam and hi there! I'm Penny, your money buddy.\n\nAsk me about spending breakdowns, Tabung, sadaqah, or rewards. Centsibility can use your activity to help answer. Penny's AI sees your question with names and numbers removed.`,
+    text: `Salam and hi there! I'm Penny, your money buddy.\n\nAsk me about spending breakdowns, Tabung, sadaqah, or rewards. Centsibility can use your activity to help answer. Penny's AI sees your question with names and numbers removed.${joke}`,
   };
 }
 

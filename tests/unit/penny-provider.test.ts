@@ -26,12 +26,18 @@ class MockStorage {
   clear() {
     this.store.clear();
   }
+  get length() {
+    return this.store.size;
+  }
+  key(i: number) {
+    return [...this.store.keys()][i] ?? null;
+  }
 }
 
 const mockStorage = new MockStorage();
 
 (globalThis as unknown as { window: unknown }).window = {
-  sessionStorage: mockStorage,
+  localStorage: mockStorage,
 };
 
 describe("Penny message persistence (T34)", () => {
@@ -44,14 +50,14 @@ describe("Penny message persistence (T34)", () => {
   });
 
   it("constructs correct storage keys for kid and parent modes", () => {
-    expect(getPennyStorageKey("kid")).toBe(`${PENNY_STORAGE_KEY_PREFIX}kid`);
+    expect(getPennyStorageKey("kid:k1")).toBe(`${PENNY_STORAGE_KEY_PREFIX}kid:k1`);
     expect(getPennyStorageKey("parent")).toBe(
       `${PENNY_STORAGE_KEY_PREFIX}parent`,
     );
   });
 
   it("returns null when no messages are cached", () => {
-    expect(loadCachedMessages("kid")).toBeNull();
+    expect(loadCachedMessages("kid:k1")).toBeNull();
     expect(loadCachedMessages("parent")).toBeNull();
   });
 
@@ -62,15 +68,15 @@ describe("Penny message persistence (T34)", () => {
       { id: "a-1", role: "assistant", text: "You spent RM 12.50 on snacks." },
     ];
 
-    saveCachedMessages("kid", testMessages);
+    saveCachedMessages("kid:k1", testMessages);
 
     // Verify raw storage
-    const raw = mockStorage.getItem(`${PENNY_STORAGE_KEY_PREFIX}kid`);
+    const raw = mockStorage.getItem(`${PENNY_STORAGE_KEY_PREFIX}kid:k1`);
     expect(raw).toBeTruthy();
-    expect(JSON.parse(raw!)).toEqual(testMessages);
+    expect(JSON.parse(raw!).items.map((item: { message: ChatMessage }) => item.message)).toEqual(testMessages);
 
     // Verify loading back (simulating closing drawer and opening full page)
-    const reloaded = loadCachedMessages("kid");
+    const reloaded = loadCachedMessages("kid:k1");
     expect(reloaded).toEqual(testMessages);
     expect(reloaded?.length).toBe(3);
     expect(reloaded?.[2].text).toBe("You spent RM 12.50 on snacks.");
@@ -84,36 +90,36 @@ describe("Penny message persistence (T34)", () => {
       { id: "welcome-parent", role: "assistant", text: "Salam parent!" },
     ];
 
-    saveCachedMessages("kid", kidMessages);
+    saveCachedMessages("kid:k1", kidMessages);
     saveCachedMessages("parent", parentMessages);
 
-    expect(loadCachedMessages("kid")).toEqual(kidMessages);
+    expect(loadCachedMessages("kid:k1")).toEqual(kidMessages);
     expect(loadCachedMessages("parent")).toEqual(parentMessages);
   });
 
   it("safely handles corrupted storage without throwing", () => {
-    mockStorage.setItem(`${PENNY_STORAGE_KEY_PREFIX}kid`, "invalid-json{}}");
-    expect(loadCachedMessages("kid")).toBeNull();
+    mockStorage.setItem(`${PENNY_STORAGE_KEY_PREFIX}kid:k1`, "invalid-json{}}");
+    expect(loadCachedMessages("kid:k1")).toBeNull();
 
     mockStorage.setItem(
-      `${PENNY_STORAGE_KEY_PREFIX}kid`,
+      `${PENNY_STORAGE_KEY_PREFIX}kid:k1`,
       JSON.stringify("not-an-array"),
     );
-    expect(loadCachedMessages("kid")).toBeNull();
+    expect(loadCachedMessages("kid:k1")).toBeNull();
 
-    mockStorage.setItem(`${PENNY_STORAGE_KEY_PREFIX}kid`, JSON.stringify([]));
-    expect(loadCachedMessages("kid")).toBeNull();
+    mockStorage.setItem(`${PENNY_STORAGE_KEY_PREFIX}kid:k1`, JSON.stringify([]));
+    expect(loadCachedMessages("kid:k1")).toBeNull();
   });
 
   it("clears cached messages on request", () => {
     const testMessages: ChatMessage[] = [
       { id: "welcome", role: "assistant", text: "Salam!" },
     ];
-    saveCachedMessages("kid", testMessages);
+    saveCachedMessages("kid:k1", testMessages);
     saveCachedMessages("parent", testMessages);
 
-    clearCachedMessages("kid");
-    expect(loadCachedMessages("kid")).toBeNull();
+    clearCachedMessages("kid:k1");
+    expect(loadCachedMessages("kid:k1")).toBeNull();
     expect(loadCachedMessages("parent")).toEqual(testMessages);
 
     clearCachedMessages();
