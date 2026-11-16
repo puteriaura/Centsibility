@@ -17,7 +17,7 @@ All of those still apply.
 - **The final-check fix plan is shipped.** Releases O, P, Q, R and S and the V5 wrap-up are all live, and I verified them myself.
   - The plan is `analysis/FIX-PLAN-FINAL-CHECK-20261114.md`. Its last two sections are "Final verification and release S" and "S1 review".
 - **The owner's phone check failed:** no push alert arrived.
-- **The owner then sent seven more requests,** listed in section 3. None of them is released yet.
+- **The owner then sent eight more requests,** listed in section 3. None of them is released yet.
   - One is fixed and verified on a branch: double-tap zoom.
   - The other six are open.
 
@@ -130,6 +130,15 @@ Treat them as one batch, T. Its build branch starts from `fix/double-tap-zoom-20
   - the fixed replies in `supabase/functions/_shared/penny-intents.ts`;
   - the child's prompt in `supabase/functions/_shared/penny-ai.ts`.
 - This needs a kid-finance deploy. Regenerate Penny's guide only if navigation names change.
+
+**9. Read-aloud voice. On hold.**
+- The owner added a Fish Audio key as `FISH_AUDIO_API` in ROOT `.env.local`, which is gitignored. The aim is to replace the "old man" read-aloud voice.
+- Then the owner said "nvm". Do nothing until they raise it again.
+- **If it comes back:**
+  - Call Fish Audio only from an Edge Function, with the key as a Supabase secret, which needs the owner's yes.
+  - Never use a `VITE_` variable, which would ship the key in the bundle.
+  - Never print or commit the key.
+  - Add the TTS host to the CSP only if audio is fetched from it directly.
 
 **Small leftovers from S1, fine to fold into T:**
 - The child's Missions screen shows each chore status twice: `src/routes/kid.missions.tsx` around line 248.
