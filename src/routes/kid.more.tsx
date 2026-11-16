@@ -48,7 +48,7 @@ const groups = [
   {
     title: "Help and activity",
     items: [
-      { to: "/kid/history", label: "History", icon: "history" },
+      { to: "/kid/history", label: "Transactions", icon: "history" },
       { to: "/kid/chat", label: "Ask Penny", icon: "chat" },
       { to: "/kid/notifications", label: "Notifications", icon: "bell" },
     ],

@@ -96,6 +96,10 @@ export const PENNY_APP_GUIDE = [
         "label": "View"
       },
       {
+        "to": "/kid/more",
+        "label": ""
+      },
+      {
         "to": "/kid/goals",
         "label": ""
       },
@@ -298,7 +302,7 @@ export const PENNY_APP_GUIDE = [
       },
       {
         "to": "/kid/history",
-        "label": "History"
+        "label": "Transactions"
       },
       {
         "to": "/kid/chat",
@@ -671,7 +675,6 @@ export const PENNY_APP_GUIDE = [
     "path": "/parent/settings",
     "title": "Settings",
     "buttons": [
-      "Sign out",
       "Saving...",
       "Save Comfort Name",
       "Turn off PIN",
@@ -682,11 +685,16 @@ export const PENNY_APP_GUIDE = [
       "Delete my account",
       "Unmute sounds",
       "Mute sounds",
+      "Sign out",
       "Retrying…",
       "Try again",
       "Trying again…"
     ],
     "links": [
+      {
+        "to": "/privacy",
+        "label": "Read privacy & retention notice"
+      },
       {
         "to": "/parent/penny",
         "label": "Ask Penny"
@@ -694,10 +702,6 @@ export const PENNY_APP_GUIDE = [
       {
         "to": "/parent/reports",
         "label": "Monthly statements"
-      },
-      {
-        "to": "/privacy",
-        "label": "Read privacy & retention notice"
       }
     ]
   },

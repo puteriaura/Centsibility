@@ -63,9 +63,7 @@ export function PennyDrawer() {
                   if (wide) void navigate({ to });
                 }}
               >
-                <span className="penny-drawer__full-long">Open full chat</span>
-                <span className="penny-drawer__full-short" aria-hidden="true">Full chat</span>
-                <span aria-hidden="true"> ↗</span>
+                Open full chat ↗
               </button>
             </Drawer.Close>
             <Drawer.Close asChild>

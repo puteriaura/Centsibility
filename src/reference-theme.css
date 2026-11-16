@@ -321,9 +321,5 @@ button[data-variant="selected"], .tab-pill.is-active, .tab-pill[aria-selected="t
 .penny-drawer__title-group { min-width: 0; flex-shrink: 1; }
 .penny-drawer__header-actions { flex: none; gap: 4px; }
 .penny-drawer__full-link { white-space: nowrap; flex: none; }
-.penny-drawer__full-short { display: none; }
-@media (max-width: 389px) {
-  .penny-drawer__full-long { display: none; }
-  .penny-drawer__full-short { display: inline; }
-}
+@media (max-width: 359px) { .penny-drawer__title-group .penny-chat__beta { display: none; } }
 .penny-chat__privacy { display: flex; justify-content: center; align-items: center; min-height: 44px; padding-inline: var(--page-pad); font-size: var(--fs-caption); text-decoration: underline; color: var(--ink); }
