@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import type { SeasonPreviewMode } from "@/content/ramadan";
 
 export type ThemePreference = "light" | "dark" | "system";
@@ -34,9 +34,53 @@ export const KID_THEME_KEY = "centsibility.kid-theme";
 export const LANG_KEY = "centsibility.lang";
 export const SEASON_PREVIEW_KEY = "centsibility.season-preview";
 const changeEvent = "centsibility:appearance";
+const KID_SESSION_KEY = "centsibility.kid";
 const fallback: Record<string, string> = {};
-function read(key: string) {
+
+/**
+ * Appearance is stored per person on the device: `<key>:parent` and
+ * `<key>:kid:<kidId>`. A person who has not chosen anything yet falls back to
+ * the old shared `<key>` value, which is how each person is seeded.
+ */
+let activeScope: string | null = null;
+export function scopedKey(key: string, scope: string | null) {
+  return scope ? `${key}:${scope}` : key;
+}
+export function getThemeScope() {
+  return activeScope;
+}
+/** Which person's appearance applies on this route. Landing and sign-in pages use the shared value. */
+export function themeScopeForPath(pathname: string, kidId?: string | null): string | null {
+  if (pathname === "/parent" || pathname.startsWith("/parent/")) return "parent";
+  if ((pathname === "/kid" || pathname.startsWith("/kid/")) && kidId) return `kid:${kidId}`;
+  return null;
+}
+function storedKidId(): string | null {
+  try {
+    const raw = window.localStorage.getItem(KID_SESSION_KEY);
+    const id = raw ? (JSON.parse(raw) as { kidId?: unknown }).kidId : null;
+    return typeof id === "string" && id ? id : null;
+  } catch {
+    return null;
+  }
+}
+/** Test hook: the scope normally comes from the route through useThemeScope. */
+export function __setScopeForTest(scope: string | null) {
+  activeScope = scope;
+}
+/** Call while rendering so the first paint of every child already uses the right person's values. */
+export function useThemeScope(pathname: string) {
+  const scope = themeScopeForPath(pathname, typeof window === "undefined" ? null : storedKidId());
+  activeScope = scope;
+  useLayoutEffect(() => {
+    window.dispatchEvent(new Event(changeEvent));
+  }, [scope]);
+}
+function readRaw(key: string) {
   try { return window.localStorage.getItem(key) ?? fallback[key] ?? null; } catch { return fallback[key] ?? null; }
+}
+function read(key: string) {
+  return readRaw(scopedKey(key, activeScope)) ?? readRaw(key);
 }
 export function normalizeTheme(value: unknown): ThemePreference {
   return value === "light" || value === "dark" ? value : "system";
@@ -90,7 +134,8 @@ function subscribe(listener: () => void) {
     motion.removeEventListener("change", listener);
   };
 }
-function persist(key: string, value: string) {
+function persist(baseKey: string, value: string) {
+  const key = scopedKey(baseKey, activeScope);
   try { window.localStorage.setItem(key, value); delete fallback[key]; } catch { fallback[key] = value; }
   window.dispatchEvent(new Event(changeEvent));
 }
