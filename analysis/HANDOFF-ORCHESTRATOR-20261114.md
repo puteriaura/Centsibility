@@ -1,5 +1,7 @@
 # Orchestrator handoff, 14 November 2026
 
+> **Superseded on 16 November** by `analysis/HANDOFF-ORCHESTRATOR-20261116.md`. Start there. Sections 2, 7, 8, 9 and 10 below still hold the loop, the recipes, git, the gotchas and the hard rules.
+
 This is for the next Opus 5.5 who takes over as orchestrator of Centsibility. It replaces `HANDOFF-ORCHESTRATOR-20261109.md` as the place to start. That file stays as the history of releases G to N.
 
 Read this once, then the files it points to, before you act.
