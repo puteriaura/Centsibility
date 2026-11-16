@@ -55,6 +55,7 @@ export function PennyDrawer() {
                 type="button"
                 data-vaul-no-drag
                 className="penny-drawer__full-link"
+                aria-label="Open full chat"
                 onClick={() => {
                   const to = mode === "kid" ? "/kid/chat" : "/parent/penny";
                   target.current = wide ? null : to;
@@ -63,7 +64,7 @@ export function PennyDrawer() {
                   if (wide) void navigate({ to });
                 }}
               >
-                Open full chat ↗
+                Full chat ↗
               </button>
             </Drawer.Close>
             <Drawer.Close asChild>

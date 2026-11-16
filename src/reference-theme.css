@@ -321,7 +321,7 @@ button[data-variant="selected"], .tab-pill.is-active, .tab-pill[aria-selected="t
 .penny-drawer__title-group { min-width: 0; flex-shrink: 1; }
 .penny-drawer__header-actions { flex: none; gap: 4px; }
 .penny-drawer__full-link { white-space: nowrap; flex: none; }
-@media (max-width: 359px) { .penny-drawer__title-group .penny-chat__beta { display: none; } }
+
 .penny-chat__privacy { display: flex; justify-content: center; align-items: center; min-height: 44px; padding-inline: var(--page-pad); font-size: var(--fs-caption); text-decoration: underline; color: var(--ink); }
 
 /* App icon: the artwork carries its own rounded shape and ring. */
@@ -331,8 +331,6 @@ button.shell-topbar__logo-btn { bottom: 10px; display: flex; align-items: center
 button.shell-topbar__logo-btn img { display: block; width: 36px; height: 36px; border-radius: 22.5%; }
 button.shell-topbar__logo-btn:active { transform: translateX(-50%) scale(.94); }
 :root[data-motion="reduced"] button.shell-topbar__logo-btn:active { transform: translateX(-50%); }
-.shell-topbar__penny-wide { display: none; }
-@media (min-width: 768px) { .shell-topbar__penny-wide { display: contents; } }
 
 /* Penny buddy: the walking Penny on the child's home, with an occasional speech bubble. */
 .penny-buddy { flex: none; }
@@ -340,6 +338,11 @@ button.shell-topbar__logo-btn:active { transform: translateX(-50%) scale(.94); }
 .penny-buddy__live { position: absolute; top: calc(100% + 8px); right: 0; z-index: 5; pointer-events: none; }
 .penny-buddy__bubble { position: relative; margin: 0; width: max-content; max-width: min(260px, calc(100vw - 2 * var(--page-pad, 16px))); padding: 10px 14px; border-radius: 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); box-shadow: var(--paper-shadow); font-size: 13px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .penny-buddy__bubble::before { content: ""; position: absolute; top: -7px; right: 68px; width: 12px; height: 12px; transform: rotate(45deg); background: var(--surface); border-left: 1px solid var(--line-strong); border-top: 1px solid var(--line-strong); }
-@media (min-width: 768px) { button.shell-topbar__logo-btn { display: none; } }
 .penny-drawer__title-group > svg { flex: none; }
 .settings-list__item { scroll-margin-top: 72px; }
+
+/* Penny sheet header: title and Beta never shrink or overlap; the actions drop to their own row only when there is no room. */
+.penny-drawer__header { flex-wrap: wrap; row-gap: 0; }
+.penny-drawer__title-group { flex: none; white-space: nowrap; }
+.penny-drawer__header-actions { margin-inline-start: auto; }
+.penny-drawer__full-link { padding-inline: 10px; }

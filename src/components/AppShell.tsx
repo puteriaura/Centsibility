@@ -461,7 +461,7 @@ function TopBar({
         )}
         <div className="shell-home-title font-display font-bold text-[var(--ink)] leading-[1.25] tracking-[-0.01em]" aria-hidden="true">Home</div>
         <div className="shell-topbar__left" />
-        <div className="shell-topbar__right">{isKid && <span className="shell-topbar__penny-wide"><PennyButton title={title} /></span>}</div>
+        <div className="shell-topbar__right" />
       </header>
     );
   }
