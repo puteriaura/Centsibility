@@ -11,13 +11,13 @@ import {
   type PennyContextValue,
 } from "./types";
 import { PennyDrawer } from "./PennyDrawer";
-import { loadCachedMessages, saveCachedMessages } from "./storage";
+import { loadCachedMessages, pennyPerson, removeLegacySessionChat, saveCachedMessages } from "./storage";
+import { getKidSession } from "@/lib/kid-session";
 import {
   edgeKidPennyChat,
   edgeParentPennyChat,
   extractEdgeErrorMessage,
 } from "@/lib/edge";
-import { getKidSession } from "@/lib/kid-session";
 import { isKidBypassed } from "@/lib/admin-bypass";
 import { buildSpendingSummary, pennyReply } from "@/lib/penny-insights";
 import { useKidData } from "@/hooks/use-kid-data";
@@ -87,8 +87,10 @@ export function PennyProvider({ children, mode }: PennyProviderProps) {
     user?.user_metadata as { comfort_name?: string } | undefined
   )?.comfort_name?.trim();
 
+  const person = pennyPerson(mode, mode === "kid" ? getKidSession()?.kidId : null);
   const [messages, setMessages] = React.useState<ChatMessage[]>(() => {
-    const cached = loadCachedMessages(mode);
+    removeLegacySessionChat();
+    const cached = loadCachedMessages(person);
     if (cached && cached.length > 0) {
       return cached.some((message) => message.id === "welcome")
         ? cached
@@ -118,9 +120,9 @@ export function PennyProvider({ children, mode }: PennyProviderProps) {
   // Sync to session storage on change
   React.useEffect(() => {
     if (messages.length > 0) {
-      saveCachedMessages(mode, messages);
+      saveCachedMessages(person, messages);
     }
-  }, [messages, mode]);
+  }, [messages, person]);
 
   const kidSummary = React.useMemo(() => {
     if (mode !== "kid" || !kidData?.data?.txs) return null;
@@ -326,8 +328,8 @@ export function PennyProvider({ children, mode }: PennyProviderProps) {
     sfx.tap();
     const fresh = [getInitialGreeting(mode, parentComfortName)];
     setMessages(fresh);
-    saveCachedMessages(mode, fresh);
-  }, [mode, parentComfortName]);
+    saveCachedMessages(person, fresh);
+  }, [mode, person, parentComfortName]);
 
   const contextValue: PennyContextValue = React.useMemo(
     () => ({

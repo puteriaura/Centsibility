@@ -1,3 +1,4 @@
+import { clearCachedMessages } from "@/features/penny/storage";
 // Kid client-side session: code stored in localStorage; server validates on every call.
 const KEY = "centsibility.kid";
 
@@ -37,5 +38,7 @@ export function setKidSession(s: KidSession) {
 }
 
 export function clearKidSession() {
+  const kidId = getKidSession()?.kidId;
+  if (kidId) clearCachedMessages(`kid:${kidId}`);
   localStorage.removeItem(KEY);
 }
