@@ -246,7 +246,7 @@ function KidGoals() {
             }}
           >
             <span>{data.goals.length} Tabung</span>
-            <AppIcon name="info" size={14} color="#fff" />
+            <AppIcon name="info" size={14} color="var(--on-brand-card)" />
           </button>
         </div>
         <div

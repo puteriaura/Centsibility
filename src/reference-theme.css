@@ -297,6 +297,12 @@ button[data-variant="selected"], .tab-pill.is-active, .tab-pill[aria-selected="t
 
 :root[data-motion="reduced"] :is(.press-feedback, .crew-card__summary, .shell-bottomnav a):active { scale: none; }
 
+/* Heroes follow the person's chosen card theme, like the balance card does. */
+.deposit-hero { background: var(--brand-card); color: var(--on-brand-card); }
+.deposit-hero :is(h1, h2, h3, h4, strong, small, p, span) { color: var(--on-brand-card); }
+.deposit-hero__link { color: var(--on-brand-card); }
+.deposit-hero__link:hover { color: var(--on-brand-card); }
+.deposit-hero__mascot { background: color-mix(in srgb, var(--on-brand-card) 14%, transparent); }
 .deposit-hero:has(.deposit-hero__eye) .deposit-hero__label { padding-inline-end: 44px; }
 .deposit-hero__eye {
   position: absolute;
@@ -305,3 +311,19 @@ button[data-variant="selected"], .tab-pill.is-active, .tab-pill[aria-selected="t
   z-index: 1;
   color: white;
 }
+
+/* Penny sheet on phones: anchored to the visible viewport so the keyboard never leaves a blank gap, and a header that fits at 320 px. */
+@media (max-width: 767px) {
+  .penny-drawer__content { bottom: var(--keyboard-inset, 0px); }
+  :root[data-keyboard="open"] .penny-drawer__content { height: var(--viewport-height); max-height: var(--viewport-height); }
+}
+.penny-drawer__header { gap: 8px; }
+.penny-drawer__title-group { min-width: 0; flex-shrink: 1; }
+.penny-drawer__header-actions { flex: none; gap: 4px; }
+.penny-drawer__full-link { white-space: nowrap; flex: none; }
+.penny-drawer__full-short { display: none; }
+@media (max-width: 389px) {
+  .penny-drawer__full-long { display: none; }
+  .penny-drawer__full-short { display: inline; }
+}
+.penny-chat__privacy { display: flex; justify-content: center; align-items: center; min-height: 44px; padding-inline: var(--page-pad); font-size: var(--fs-caption); text-decoration: underline; color: var(--ink); }

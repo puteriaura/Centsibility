@@ -222,7 +222,7 @@ function KidSadaqah() {
               </p>
             </div>
             <div className="deposit-hero__mascot" aria-hidden="true">
-              <AppIcon name="sadaqah" size={32} color="#fff" />
+              <AppIcon name="sadaqah" size={32} color="var(--on-brand-card)" />
             </div>
           </section>
 
@@ -241,29 +241,29 @@ function KidSadaqah() {
           {season.mode !== "none" && (
             <section
               aria-label={season.mode === "raya" ? "Raya mode" : "Ramadan mode"}
-              className="rounded-3xl bg-[#101629] p-5 text-[#F6E7A8] space-y-4"
+              className="rounded-3xl bg-[var(--season-night)] p-5 text-[var(--season-lamp)] space-y-4"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-display text-base font-bold text-white">
+                <span className="font-display text-base font-bold text-[var(--season-text)]">
                   {season.mode === "raya" ? "Hari Raya" : "Ramadan"}
                 </span>
-                <span className="rounded-full bg-[#1B2447] px-3 py-1 text-xs font-bold text-[#F6E7A8]">
+                <span className="rounded-full bg-[var(--season-night-2)] px-3 py-1 text-xs font-bold text-[var(--season-lamp)]">
                   {season.mode === "raya"
                     ? `Syawal Day ${season.syawalDay}`
                     : `Day ${season.ramadanDay} of 30`}
                 </span>
               </div>
 
-              <div className="rounded-2xl bg-[#1B2447] p-4 text-center space-y-3">
-                <div className="mx-auto relative h-14 w-14 overflow-hidden rounded-full bg-[#101629]">
+              <div className="rounded-2xl bg-[var(--season-night-2)] p-4 text-center space-y-3">
+                <div className="mx-auto relative h-14 w-14 overflow-hidden rounded-full bg-[var(--season-night)]">
                   <motion.div
                     initial={reduced ? false : { x: -28 }}
                     animate={{ x: Math.round(-28 + (season.ramadanDay / 30) * 28) }}
                     transition={reduced ? { duration: 0.12 } : { duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                    className="h-14 w-14 rounded-full bg-[#F6E7A8]"
+                    className="h-14 w-14 rounded-full bg-[var(--season-lamp)]"
                   />
                 </div>
-                <p className="text-xs text-white/85">
+                <p className="text-xs text-[color-mix(in_srgb,var(--season-text)_85%,transparent)]">
                   A little each day. One lamp lights for every day you give (no points in Ramadan mode).
                 </p>
                 <div
@@ -276,7 +276,7 @@ function KidSadaqah() {
                       <span
                         key={idx}
                         className={`h-4 w-4 rounded-full ${
-                          lit ? "bg-[#F6E7A8] shadow-[0_0_8px_#F6E7A8]" : "bg-[#2A3558]"
+                          lit ? "bg-[var(--season-lamp)] shadow-[0_0_8px_var(--season-lamp)]" : "bg-[var(--season-lamp-off)]"
                         }`}
                       />
                     );
@@ -285,15 +285,15 @@ function KidSadaqah() {
               </div>
 
               {season.mode === "raya" && (
-                <div className="rounded-2xl bg-[#1B2447] p-4 text-center space-y-3">
+                <div className="rounded-2xl bg-[var(--season-night-2)] p-4 text-center space-y-3">
                   <button
                     type="button"
                     onClick={() => setRayaOpen((v) => !v)}
-                    className="min-h-[44px] rounded-xl bg-[#0E7A4E] px-4 py-2 text-xs font-bold text-white"
+                    className="min-h-[44px] rounded-xl bg-[var(--season-green)] px-4 py-2 text-xs font-bold text-white"
                   >
                     {rayaOpen ? "Close Raya packet" : "Open Raya packet"}
                   </button>
-                  <div className="mx-auto max-w-[220px] overflow-hidden rounded-2xl bg-[#0E7A4E] p-4 text-white">
+                  <div className="mx-auto max-w-[220px] overflow-hidden rounded-2xl bg-[var(--season-green)] p-4 text-[var(--season-text)]">
                     <motion.div
                       animate={
                         rayaOpen
@@ -303,14 +303,14 @@ function KidSadaqah() {
                           : { rotateX: 0 }
                       }
                       transition={reduced ? { duration: 0.12 } : { type: "spring", stiffness: 195, damping: 20.1 }}
-                      className="mx-auto mb-2 h-6 w-24 rounded-t-xl bg-[#169B65]"
+                      className="mx-auto mb-2 h-6 w-24 rounded-t-xl bg-[var(--season-green-2)]"
                     />
                     {rayaOpen && (
                       <motion.div
                         initial={reduced ? { opacity: 0 } : { y: 46, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
                         transition={reduced ? { duration: 0.12 } : { duration: 0.4, ease: "easeOut" }}
-                        className="rounded-xl bg-[#F6E7A8] px-3 py-2 text-xs font-extrabold text-[#262101]"
+                        className="rounded-xl bg-[var(--season-lamp)] px-3 py-2 text-xs font-extrabold text-[var(--on-sun)]"
                       >
                         Duit raya from {data.parent?.display_name || "Parent"}
                       </motion.div>
@@ -319,7 +319,7 @@ function KidSadaqah() {
                 </div>
               )}
 
-              <p className="text-[11px] leading-relaxed text-white/75">
+              <p className="text-[11px] leading-relaxed text-[color-mix(in_srgb,var(--season-text)_75%,transparent)]">
                 {season.sightingNote}
               </p>
             </section>

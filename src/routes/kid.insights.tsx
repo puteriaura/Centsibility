@@ -393,7 +393,7 @@ function KidInsights() {
             position: "fixed",
             inset: 0,
             zIndex: 200,
-            background: "#000",
+            background: "var(--media-scrim)",
             display: "flex",
             flexDirection: "column",
             padding: "16px 16px calc(20px + env(safe-area-inset-bottom))",
@@ -412,7 +412,7 @@ function KidInsights() {
                   flex: 1,
                   height: "3.5px",
                   borderRadius: "999px",
-                  background: "rgba(255, 255, 255, 0.28)",
+                  background: "color-mix(in srgb, var(--on-media) 28%, transparent)",
                   overflow: "hidden",
                 }}
               >
@@ -420,7 +420,7 @@ function KidInsights() {
                   style={{
                     height: "100%",
                     borderRadius: "999px",
-                    background: "#ffffff",
+                    background: "var(--on-media)",
                     width: "100%",
                     transformOrigin: "left",
                     transform: `scaleX(${i < storyIdx ? 1 : i === storyIdx ? slideProgress / 100 : 0})`,
@@ -447,11 +447,11 @@ function KidInsights() {
               padding: "20px 20px 24px",
               display: "flex",
               flexDirection: "column",
-              color: "#fff",
+              color: "var(--on-media)",
               cursor: "pointer",
               position: "relative",
               overflow: "hidden",
-              backgroundImage: `linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.12)), url("${backgrounds[storyIdx % backgrounds.length]}")`,
+              backgroundImage: `linear-gradient(color-mix(in srgb, var(--media-scrim) 30%, transparent), color-mix(in srgb, var(--media-scrim) 12%, transparent)), url("${backgrounds[storyIdx % backgrounds.length]}")`,
               backgroundSize: "cover",
               backgroundPosition: "center",
               touchAction: "manipulation",
@@ -494,14 +494,14 @@ function KidInsights() {
                     width: 32,
                     height: 32,
                     borderRadius: "50%",
-                    background: "rgba(255, 255, 255, 0.2)",
-                    border: "1.5px solid rgba(255, 255, 255, 0.4)",
+                    background: "color-mix(in srgb, var(--on-media) 20%, transparent)",
+                    border: "1.5px solid color-mix(in srgb, var(--on-media) 40%, transparent)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <AppIcon name="penny" size={18} color="#fff" />
+                  <AppIcon name="penny" size={18} color="var(--on-media)" />
                 </div>
                 <strong className="text-white text-sm font-bold tracking-tight">
                   {slides[storyIdx].title}
@@ -519,12 +519,12 @@ function KidInsights() {
                 style={{
                   border: "none",
                   background: "transparent",
-                  color: "#fff",
+                  color: "var(--on-media)",
                   padding: "6px",
                   cursor: "pointer",
                 }}
               >
-                <AppIcon name="close" size={22} color="#fff" />
+                <AppIcon name="close" size={22} color="var(--on-media)" />
               </button>
             </div>
 
@@ -536,7 +536,7 @@ function KidInsights() {
                 lineHeight: 1.35,
                 margin: 0,
                 flex: 1,
-                color: "#ffffff",
+                color: "var(--on-media)",
                 letterSpacing: "-0.01em",
               }}
             >
@@ -575,7 +575,7 @@ function KidInsights() {
             }}
           >
             <span
-              style={{ fontSize: "0.75rem", color: "rgba(255, 255, 255, 0.7)" }}
+              style={{ fontSize: "0.75rem", color: "color-mix(in srgb, var(--on-media) 70%, transparent)" }}
             >
               Based on your transactions from {summary.rangeLabel}
             </span>
@@ -594,16 +594,16 @@ function KidInsights() {
                   width: 44,
                   height: 44,
                   borderRadius: "50%",
-                  background: "rgba(255, 255, 255, 0.15)",
-                  border: "1px solid rgba(255, 255, 255, 0.3)",
-                  color: "#fff",
+                  background: "color-mix(in srgb, var(--on-media) 15%, transparent)",
+                  border: "1px solid color-mix(in srgb, var(--on-media) 30%, transparent)",
+                  color: "var(--on-media)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   cursor: "pointer",
                 }}
               >
-                <AppIcon name="receipt" size={20} color="#fff" />
+                <AppIcon name="receipt" size={20} color="var(--on-media)" />
               </button>
 
               {/* Penny AI Icon: Opens Penny Chat with specific insight prompt */}
@@ -624,16 +624,16 @@ function KidInsights() {
                   width: 44,
                   height: 44,
                   borderRadius: "50%",
-                  background: "rgba(255, 255, 255, 0.15)",
-                  border: "1px solid rgba(255, 255, 255, 0.3)",
-                  color: "#fff",
+                  background: "color-mix(in srgb, var(--on-media) 15%, transparent)",
+                  border: "1px solid color-mix(in srgb, var(--on-media) 30%, transparent)",
+                  color: "var(--on-media)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   cursor: "pointer",
                 }}
               >
-                <AppIcon name="penny" size={20} color="#fff" />
+                <AppIcon name="penny" size={20} color="var(--on-media)" />
               </button>
             </div>
           </div>
@@ -645,7 +645,7 @@ function KidInsights() {
                 position: "fixed",
                 inset: 0,
                 zIndex: 200,
-                background: "rgba(0, 0, 0, 0.65)",
+                background: "color-mix(in srgb, var(--media-scrim) 65%, transparent)",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "flex-end",

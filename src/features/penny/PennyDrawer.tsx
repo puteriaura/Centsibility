@@ -63,7 +63,9 @@ export function PennyDrawer() {
                   if (wide) void navigate({ to });
                 }}
               >
-                Open full chat ↗
+                <span className="penny-drawer__full-long">Open full chat</span>
+                <span className="penny-drawer__full-short" aria-hidden="true">Full chat</span>
+                <span aria-hidden="true"> ↗</span>
               </button>
             </Drawer.Close>
             <Drawer.Close asChild>
@@ -106,6 +108,7 @@ export function PennyDrawer() {
         }
       }}
       shouldScaleBackground={false}
+      repositionInputs={false}
     >
       {/* Vaul 1.1.2 does not forward modal to its Radix root. Supply the nonmodal
         context here so the wide panel neither traps focus nor hides the page. */}
