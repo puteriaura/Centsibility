@@ -41,9 +41,6 @@
   font-family: var(--font-display);
   font-weight: 800;
 }
-.landing-page :is(button, a) {
-  touch-action: manipulation;
-}
 
 .landing-wrap {
   max-width: 1200px;
