@@ -44,7 +44,7 @@ The orchestrator made these under the owner's 30 October delegation. They are al
   - Giving no longer earns points per ringgit. A badge recognises the habit (phase V3).
   - The Hadith is credited with its collection and number.
 - **D7 (FC-29): rewards are reachable.**
-  - The cheapest reward costs at most 600 points. Scale the others and keep their order.
+  - The cheapest reward costs at most 300 points, the smallest quest payout (changed from 600 in batch T). Scale the others and keep their order.
   - The server must not trust a reward price sent by the browser.
 - **D8: ringgit amounts never count up or roll.** Points, days and percentages may.
 - **D9: Islamic content has a source.**
@@ -426,3 +426,33 @@ The owner reported that every phase was finished. I checked the live tip `12fa70
 2. The child sends a request. The parent should get a push.
 3. The child turns on alerts in Notifications.
 4. The parent approves. The child should get a push.
+
+## Batch T (16 November 2026): owner requests after release S
+
+Branch `feat/batch-t-20261116`, built on `fix/double-tap-zoom-20261116`. Nothing is released.
+
+| # | Item | Main files |
+|---|---|---|
+| 1 | Double-tap zoom stopped (already on the base branch). | `src/styles.css` |
+| 2 | Push: wait for the active worker before subscribing, explain Safari tab, blocked and unsupported states in the card, show the error that stopped it. Production has 0 subscriptions; the server save path is correct. | `src/lib/push.ts`, `src/components/PushNotificationCard.tsx`, `tests/unit/push.test.ts` |
+| 3 | Settings panels open directly under their row and take focus (parent Settings, child More). | `src/components/settings-panel.tsx`, `src/routes/parent.settings.tsx`, `src/routes/kid.more.tsx` |
+| 4 | Appearance, card theme, language, motion and season preview are stored per person on the device (`<key>:parent`, `<key>:kid:<kidId>`), seeded from the old shared value. | `src/lib/theme.ts`, `public/theme-init.js`, `src/routes/__root.tsx`, `tests/unit/theme-scope.test.ts` |
+| 5 | Heroes on every child screen follow the card theme; no hard-coded colours remain in child routes; the Missions chore status shows once. | `src/reference-theme.css`, `src/styles.css`, `src/routes/kid.*.tsx` |
+| 6 | D7 now: the cheapest reward costs 300 points (the smallest quest payout). Prices scale by one half, rounded to 5, order kept. The server still prices rewards itself. | `supabase/functions/_shared/reward-catalogue.ts`, `tests/sql/quests.test.mjs` |
+| 7 | Penny's sheet follows the visible viewport, "Open full chat" stays on one line, "Privacy notice" is inset. | `src/features/penny/PennyDrawer.tsx`, `src/reference-theme.css` |
+| 8 | Kid-only meme jokes, each followed at once by "Just kidding!" and the right answer. | `supabase/functions/_shared/penny-jokes.ts`, `kid-finance/index.ts`, `penny-ai.ts` |
+| 9 | Kid More says "Transactions", not "History". Penny's guide regenerated. | `src/routes/kid.more.tsx`, `src/lib/i18n.ts`, `penny-app-guide.ts` |
+| 10 | Kid home header keeps two Penny pictures: the app icon at the top and the walking Penny beside Speak. | `src/components/AppShell.tsx` |
+| 11 | App icon is a rounded square with a thin ring and the coin centred (within 0.05 px at 36 px). | `public/icons/centsibility-app.svg` |
+| 12 | The top-centre icon is a 48 px button that opens Penny. | `src/components/AppShell.tsx` |
+| 13 | Penny remembers a chat for 24 hours, per person, cleared on sign-out. | `src/features/penny/storage.ts`, `src/lib/kid-session.ts`, `src/providers/auth.tsx` |
+| 14 | The walking Penny shows an occasional speech bubble and wiggles when tapped. | `src/components/PennyBuddy.tsx` |
+| 15 | Role-choice screen shows one icon, rounded and centred over the heading. | `src/routes/launch.tsx` |
+| - | "Chore declined" toast reads "Chore not approved. No money was added." | `src/routes/parent.approvals.tsx`, `src/routes/parent.index.tsx` |
+
+**Release impact:**
+
+- **No migration.** Reward prices live in the shared catalogue file, not in the database.
+- **Deploy kid-finance** (reward prices, joke replies, Penny prompt line). **parent-finance is unchanged.**
+- **Frontend:** ship from the new commit. The frontend now imports a ninth shared module, `supabase/functions/_shared/penny-jokes.ts`, so the selected upload folder must include it next to the eight listed for release S. `reward-catalogue.ts` and `penny-app-guide.ts` changed too.
+- The push card needs the iPhone Home Screen app. Whether alerts arrive also depends on the server VAPID secrets, which this batch does not touch.
