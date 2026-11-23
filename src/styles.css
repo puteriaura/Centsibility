@@ -2358,7 +2358,7 @@ input, textarea, select {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .settings-list > li > .settings-panel.is-open {
+    :root:not([data-motion="reduced"]) .settings-list > li > .settings-panel.is-open {
       animation: settings-panel-in var(--motion-fast, 160ms) var(--ease-standard, ease-out);
     }
 

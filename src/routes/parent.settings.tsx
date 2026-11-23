@@ -552,7 +552,7 @@ function Settings() {
                 />
               </div>
             ) : (
-              <p className="m-0 rounded-xl bg-[var(--action-tint)] px-3 py-2 text-xs text-[var(--ink)] leading-relaxed">
+              <p className="rounded-xl bg-[var(--action-tint)] px-3 py-2 text-xs text-[var(--ink)] leading-relaxed">
                 Set a 6-digit Dashboard PIN in Dashboard PIN settings before exporting family data or deleting your account.
               </p>
             )}
@@ -570,7 +570,7 @@ function Settings() {
               </Button>
               <Link
                 to="/privacy"
-                className="text-xs font-semibold text-[var(--action-text)] no-underline px-2 py-1"
+                className="inline-flex min-h-11 items-center px-2 text-xs font-semibold text-[var(--action-text)] no-underline"
               >
                 Read privacy & retention notice
               </Link>
@@ -580,10 +580,10 @@ function Settings() {
               onSubmit={handleDeleteAccount}
               className="space-y-2.5 rounded-2xl border border-[var(--neg)]/30 bg-[var(--neg-bg)]/40 p-3.5"
             >
-              <p className="m-0 text-xs font-semibold text-[var(--neg)]">
+              <p className="text-xs font-semibold text-[var(--neg)]">
                 Delete account permanently
               </p>
-              <p className="m-0 text-xs text-[var(--text-2)] leading-relaxed">
+              <p className="text-xs text-[var(--text-2)] leading-relaxed">
                 This deletes your parent sign-in, all children, balances, goals, chores, loans, and uploaded photos. It cannot be undone.
               </p>
               <Input
@@ -771,7 +771,7 @@ function Settings() {
         Sign out
       </Button>
 
-      <p className="text-[11px] text-[var(--text-muted)] text-center m-0 px-2 leading-relaxed">
+      <p className="text-xs text-[var(--text-muted)] text-center m-0 px-2 leading-relaxed">
         100% free of riba · Qard al-Hasan loans · Hibah is a voluntary gift
       </p>
     </div>
