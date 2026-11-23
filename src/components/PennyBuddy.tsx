@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useAnimationControls } from "framer-motion";
 import { PennyMascot, type PennyState } from "@/components/PennyMascot";
 import { pickJoke } from "../../supabase/functions/_shared/penny-jokes";
@@ -36,6 +36,16 @@ export function PennyBuddy({ state, size = 44, ageGroup }: { state: PennyState; 
   const shown = useRef(0);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const nextTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const liveRef = useRef<HTMLDivElement>(null);
+
+  // The bubble hangs from the row's right edge; point its tail at Penny, wherever Speak ends up.
+  useLayoutEffect(() => {
+    const live = liveRef.current, btn = btnRef.current;
+    if (!line || !live || !btn) return;
+    const b = btn.getBoundingClientRect();
+    live.style.setProperty("--tail-right", `${Math.round(live.getBoundingClientRect().right - (b.left + b.width / 2) - 6)}px`);
+  }, [line]);
 
   const show = useCallback(() => {
     setLine(nextBuddyLine(ageGroup));
@@ -69,12 +79,12 @@ export function PennyBuddy({ state, size = 44, ageGroup }: { state: PennyState; 
 
   return (
     <div className="penny-buddy">
-      <button type="button" className="penny-buddy__btn" aria-label="Penny says hi. Tap for a tip" onClick={onTap}>
+      <button ref={btnRef} type="button" className="penny-buddy__btn" aria-label="Penny says hi. Tap for a tip" onClick={onTap}>
         <motion.span animate={controls} style={{ display: "inline-flex" }}>
           <PennyMascot state={state} size={size} />
         </motion.span>
       </button>
-      <div className="penny-buddy__live" role="status" aria-live="polite">
+      <div ref={liveRef} className="penny-buddy__live" role="status" aria-live="polite">
         {line && (
           <motion.p
             key={line}

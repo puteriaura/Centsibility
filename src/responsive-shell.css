@@ -403,8 +403,7 @@ button.shell-nav-logo-btn img {
   height: 40px;
   border-radius: 22.5%;
 }
-button.shell-nav-logo-btn:active { transform: scale(.94); }
-button.shell-nav-logo-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+button.shell-nav-logo-btn:active { transform: scale(.96); }
 :root[data-motion="reduced"] button.shell-nav-logo-btn:active { transform: none; }
 
 /* Wide layouts: the rail logo is the Penny button, so hide the top-bar one.
