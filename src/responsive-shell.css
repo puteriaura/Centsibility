@@ -383,3 +383,36 @@
     color: var(--on-sun);
   }
 }
+
+/* Kid rail logo doubles as the Penny button. No `display` here: the
+   phone and compact-landscape hide rules on .shell-nav-logo must win. */
+button.shell-nav-logo-btn {
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+button.shell-nav-logo-btn img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 22.5%;
+}
+button.shell-nav-logo-btn:active { transform: scale(.94); }
+button.shell-nav-logo-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+:root[data-motion="reduced"] button.shell-nav-logo-btn:active { transform: none; }
+
+/* Wide layouts: the rail logo is the Penny button, so hide the top-bar one.
+   button.shell-topbar__logo-btn sets display:flex, so match its specificity. */
+@media (min-width: 768px) {
+  .shell-topbar button.shell-topbar__logo-btn { display: none; }
+}
+/* Compact landscape rail hides its logo, so keep the top-bar button there. */
+@media (768px <= width < 1180px) and (max-height: 560px) {
+  .shell-topbar button.shell-topbar__logo-btn { display: flex; }
+}

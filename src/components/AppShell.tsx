@@ -515,9 +515,26 @@ function BottomNav({ mode, unread, hiddenOnPhone }: { mode: Mode; unread: number
     mode === "kid" && kidLabels[it.to] ? { ...it, label: kidLabels[it.to] } : it,
   );
 
+  const { openPenny } = usePenny();
+
   return (
     <nav className={`shell-bottomnav ${hiddenOnPhone ? "shell-bottomnav--phone-hidden" : ""}`} aria-label="Main">
-      <img className="shell-nav-logo" src="/icons/centsibility-app.svg" alt="Centsibility" width={40} height={40} />
+      {mode === "kid" ? (
+        // Wide layouts: the rail logo is the kid's Penny button (the top-bar one is hidden there)
+        <button
+          type="button"
+          className="shell-nav-logo shell-nav-logo-btn"
+          aria-label="Ask Penny"
+          onClick={() => {
+            sfx.pop();
+            openPenny({ context: { page: pageTitle(pathname, mode) } });
+          }}
+        >
+          <img src="/icons/centsibility-app.svg" alt="" width={40} height={40} />
+        </button>
+      ) : (
+        <img className="shell-nav-logo" src="/icons/centsibility-app.svg" alt="Centsibility" width={40} height={40} />
+      )}
       <div
         className="shell-bottomnav__inner"
         style={{ "--nav-cols": items.length } as CSSProperties}
