@@ -68,7 +68,7 @@ export function LessonCard({
           <button
             type="button"
             onClick={onDone}
-            className="min-h-[44px] rounded-xl bg-[#DDC518] px-4 py-2 text-xs font-bold text-[#262101]"
+            className="min-h-[44px] rounded-xl bg-[var(--brand-card)] px-4 py-2 text-xs font-bold text-[var(--on-brand-card)]"
           >
             Continue
           </button>

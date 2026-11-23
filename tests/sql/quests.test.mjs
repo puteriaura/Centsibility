@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { seedParent, seedKid, asRole, expectError } from './harness.mjs';
 
 export const tests = [
@@ -487,6 +490,72 @@ export const tests = [
           asRole(db, role, () => db.query(`select kid_quest_board($1)`, [kid.id])),
           'permission denied'
         );
+      }
+    },
+  },
+  {
+    name: '9. One quest unlocks the cheapest reward: points are credited, then the store price (server catalogue) is affordable and approvable',
+    fn: async (db) => {
+      // The server prices rewards from this file (handleRequestReward), never from the browser.
+      const catalogue = fs.readFileSync(
+        path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../supabase/functions/_shared/reward-catalogue.ts'),
+        'utf8',
+      );
+      const prices = [...catalogue.matchAll(/name: "([^"]+)", cost: (\d+)/g)].map((m) => ({ name: m[1], cost: Number(m[2]) }));
+      assert.equal(prices.length, 8);
+      const cheapest = prices.reduce((a, b) => (b.cost < a.cost ? b : a));
+      assert.equal(cheapest.cost, 300);
+
+      // Smallest payout of any active quest must reach the cheapest reward.
+      const minPayout = Number((await db.query(`select min(points) as m from public.quests where active = true`)).rows[0].m);
+      assert(minPayout >= cheapest.cost, `smallest quest pays ${minPayout}, cheapest reward costs ${cheapest.cost}`);
+
+      for (const group of ['6-9', '10-12', '13-17']) {
+        const parentId = await seedParent(db);
+        const kid = await seedKid(db, parentId, { name: `Unlock${group}`, coins: 0, age_group_override: group });
+        const quest = (await db.query(
+          `select * from public.quests where age_group = $1 and position = 1 and active = true`, [group]
+        )).rows[0];
+        const questions = (await db.query(
+          `select * from public.quest_questions where quest_id = $1 order by position`, [quest.id]
+        )).rows;
+        const start = (await asRole(db, 'service_role', () =>
+          db.query(`select kid_quest_start($1, $2) as data`, [kid.id, quest.id])
+        )).rows[0].data;
+        let last;
+        for (const q of questions) {
+          last = (await asRole(db, 'service_role', () =>
+            db.query(`select kid_quest_answer($1, $2, $3, $4) as data`, [kid.id, start.attemptId, q.id, q.correct_index])
+          )).rows[0].data;
+        }
+        assert.equal(last.passed, true);
+
+        // coins = coins + v_quest.points
+        const coins = Number((await db.query(`select coins from public.kids where id = $1`, [kid.id])).rows[0].coins);
+        assert.equal(coins, Number(quest.points));
+        assert(coins >= cheapest.cost, `${group}: ${coins} points after one quest, cheapest reward ${cheapest.cost}`);
+
+        // Reward store: the server finds the price in the catalogue, accepts the request, the parent approves, coins drop by exactly the price.
+        const requested = (await db.query(
+          `insert into public.rewards (kid_id, name, cost, status) values ($1, $2, $3, 'requested') returning id`,
+          [kid.id, cheapest.name, cheapest.cost],
+        )).rows[0].id;
+        await asRole(db, 'service_role', () => db.query(`select resolve_reward($1, $2, true)`, [requested, parentId]));
+        const after = Number((await db.query(`select coins from public.kids where id = $1`, [kid.id])).rows[0].coins);
+        assert.equal(after, coins - cheapest.cost);
+
+        // An unaffordable price still fails on the server: a second, dearer request cannot be approved with what is left.
+        const dear = prices.reduce((a, b) => (b.cost > a.cost ? b : a));
+        if (after < dear.cost) {
+          const dearId = (await db.query(
+            `insert into public.rewards (kid_id, name, cost, status) values ($1, $2, $3, 'requested') returning id`,
+            [kid.id, dear.name, dear.cost],
+          )).rows[0].id;
+          await expectError(
+            asRole(db, 'service_role', () => db.query(`select resolve_reward($1, $2, true)`, [dearId, parentId])),
+            'insufficient_coins',
+          );
+        }
       }
     },
   },

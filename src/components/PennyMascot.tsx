@@ -251,9 +251,9 @@ export function PennyMascot({
             )}
             {state === "goal_reached" && (
               <g data-prop="sparkles" aria-hidden="true">
-                <path d="M25 32L28 24L31 32L39 35L31 38L28 46L25 38L17 35Z" fill="#DDC518" />
+                <path d="M25 32L28 24L31 32L39 35L31 38L28 46L25 38L17 35Z" fill="var(--sun)" />
                 <path d="M132 28L134 22L136 28L142 30L136 32L134 38L132 32L126 30Z" fill="#A0B0DA" />
-                <path d="M136 74L138 69L140 74L145 76L140 78L138 83L136 78L131 76Z" fill="#DDC518" />
+                <path d="M136 74L138 69L140 74L145 76L140 78L138 83L136 78L131 76Z" fill="var(--sun)" />
               </g>
             )}
             {state === "streak_at_risk" && (

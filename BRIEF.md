@@ -51,7 +51,7 @@ The details are decisions D1 to D11 in `analysis/FIX-PLAN-FINAL-CHECK-20261114.m
 4. The nisab is a dated, sourced figure from PPZ-MAIWP.
 5. Missed Hibah periods: pay one, skip the rest, tell the parent.
 6. Sadaqah is a practice pledge, earns no points per ringgit, and the parent is asked to pass it on.
-7. The cheapest reward costs at most 600 points.
+7. The cheapest reward costs at most 300 points, the smallest quest payout (batch T).
 8. Every Islamic line has an exact source, in one file, for review.
 9. Push notifications wait for the owner's yes on a new secret.
 
@@ -462,3 +462,17 @@ Constraints: backend only; no change to `src/` or the frontend-imported shared f
 Data/integrations: no licence is held for Yahoo or Nasdaq data. Record the terms risk and never claim a licence. Leave `TWELVEDATA_API_KEY` in production, unused, for rollback. The attribution line moves to the redesign; the Fund preview mismatch is a separate decision.
 
 Definition of done: fixture-only Deno tests run without network permission; Deno, Vitest, tsc and SQL replay green; no Twelve Data reference under `supabase/functions`; a terms-risk note; then a DEPLOY-D plan that waits for the owner.
+
+## Batch T decisions, 16 November 2026
+
+Status: built on `feat/batch-t-20261116`, not released.
+
+Reward prices (D7): quests pay 300 to 500 points, so one quest must unlock something. The cheapest reward now costs 300 points. Every other price is the old price halved and rounded to the nearest 5: 300, 320, 345, 430, 430, 430, 645 and 855, in the old order. The server reads the price from the catalogue; the browser never sends one.
+
+Appearance is stored per person on the device, as `<key>:parent` and `<key>:kid:<kidId>`, for the five appearance keys. A person who has chosen nothing yet follows the old shared value. Nothing is synced between devices.
+
+Penny remembers a conversation for 24 hours. It is kept in local storage per person (`parent`, `kid:<kidId>`), expires message by message, and is cleared when that person signs out. The restored messages are sent to the server exactly as before.
+
+Penny's meme jokes are a fixed list for children only. Each wrong-on-purpose line is followed at once by "Just kidding!" and the right answer. They never touch balances, amounts, requests, loans, rewards or faith content, and children under 10 only get the simplest ones. The parent's Penny never imports them.
+
+The kid home header keeps two Penny pictures: the app icon at the top centre (now a button that opens Penny) and the walking Penny beside Speak. On screens 768 px and wider the top-centre icon is hidden by the existing layout, so the Penny button stays beside the bell there.

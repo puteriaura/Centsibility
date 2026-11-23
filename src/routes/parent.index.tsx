@@ -113,7 +113,7 @@ function ParentHome() {
         setChores((prev) => prev.map((c) => (c.id === choreId ? res.chore : c)));
       }
       sfx.success();
-      toast.success(decision === "APPROVED" ? "Chore approved and credited" : "Chore declined");
+      toast.success(decision === "APPROVED" ? "Chore approved and credited" : "Chore not approved. No money was added.");
       await refresh();
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Could not update chore");

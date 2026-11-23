@@ -547,7 +547,7 @@ function KidInvest() {
           </p>
         </div>
         <div className="deposit-hero__mascot" aria-hidden="true">
-          <AppIcon name="invest" size={32} color="#fff" />
+          <AppIcon name="invest" size={32} color="var(--on-brand-card)" />
         </div>
       </section>
       {totalValue !== null && totalValue > 0 && <Card className="space-y-3 p-4">

@@ -55,6 +55,7 @@ export function PennyDrawer() {
                 type="button"
                 data-vaul-no-drag
                 className="penny-drawer__full-link"
+                aria-label="Open full chat"
                 onClick={() => {
                   const to = mode === "kid" ? "/kid/chat" : "/parent/penny";
                   target.current = wide ? null : to;
@@ -63,7 +64,7 @@ export function PennyDrawer() {
                   if (wide) void navigate({ to });
                 }}
               >
-                Open full chat ↗
+                Full chat ↗
               </button>
             </Drawer.Close>
             <Drawer.Close asChild>
@@ -106,6 +107,7 @@ export function PennyDrawer() {
         }
       }}
       shouldScaleBackground={false}
+      repositionInputs={false}
     >
       {/* Vaul 1.1.2 does not forward modal to its Radix root. Supply the nonmodal
         context here so the wide panel neither traps focus nor hides the page. */}

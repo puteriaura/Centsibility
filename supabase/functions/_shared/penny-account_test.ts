@@ -123,7 +123,7 @@ Deno.test("Penny account replies stay on the authenticated Edge Function path wi
         [{ action: "request-loan", amount: 10, reason: "Books", signature: "data:image/png;base64,YQ==" },
           "QARD", "Demo Saver requested a Qard loan of RM10"],
         [{ action: "request-reward", name: "Pick the family movie", cost: 5 },
-          "REWARD", 'Demo Saver wants "Pick the family movie" (600 🪙)'],
+          "REWARD", 'Demo Saver wants "Pick the family movie" (300 🪙)'],
       ] as const;
       for (const [request] of requests) {
         const response = await kid(new Request("https://account-fixture.invalid", {

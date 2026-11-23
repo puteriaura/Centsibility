@@ -376,6 +376,13 @@ input, textarea, select {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     height: 100%;
+    /* A quick second tap must not zoom the page (iOS). Pinch zoom still works. */
+    touch-action: manipulation;
+  }
+
+  /* Same for controls inside scrolling sheets, where the html value may not reach. */
+  :is(a, button, input, select, textarea, label, summary, [role="button"], [role="tab"]) {
+    touch-action: manipulation;
   }
 
   body {
@@ -2341,6 +2348,24 @@ input, textarea, select {
 
   .settings-panel.is-open {
     display: block;
+    outline: none;
+  }
+
+  .settings-list > li > .settings-panel.is-open {
+    padding: var(--space-3) var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2, var(--surface));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) .settings-list > li > .settings-panel.is-open {
+      animation: settings-panel-in var(--motion-fast, 160ms) var(--ease-standard, ease-out);
+    }
+
+    @keyframes settings-panel-in {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: none; }
+    }
   }
 
   .settings-logout {
