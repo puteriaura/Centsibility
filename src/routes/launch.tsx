@@ -14,7 +14,7 @@ function Launch() {
   if (loading) {
     return (
       <main className="mx-auto grid min-h-dvh max-w-sm content-center justify-items-center gap-3 p-6 text-center">
-        <img src="/icons/centsibility-app.svg" alt="Centsibility" width={56} height={56} />
+        <img src="/icons/centsibility-app.svg" alt="Centsibility" width={56} height={56} className="app-icon-img" />
         <p role="status" className="text-sm font-medium text-[var(--text-2)]">Opening Centsibility…</p>
       </main>
     );
@@ -24,12 +24,7 @@ function Launch() {
   return (
     <main className="mx-auto grid min-h-dvh max-w-sm content-center gap-5 p-6 bg-[var(--canvas)]">
       <div className="flex flex-col items-center text-center gap-3">
-        <div className="flex items-center gap-3">
-          <img src="/icons/centsibility-app.svg" alt="Centsibility" width={48} height={48} />
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--action-tint)] border border-[var(--line)]">
-            <AppIcon name="penny" size={30} />
-          </span>
-        </div>
+        <img src="/icons/centsibility-app.svg" alt="Centsibility" width={56} height={56} className="app-icon-img" />
         <h1 className="m-0 font-display text-2xl font-extrabold text-[var(--ink)]">Welcome to Centsibility</h1>
         <p className="m-0 text-sm text-[var(--text-2)]">Choose how you want to sign in today.</p>
       </div>

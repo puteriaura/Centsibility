@@ -121,7 +121,7 @@ function KidMissionsPage() {
       >
         <div className="deposit-hero__copy">
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--blue-800)] text-white">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[color-mix(in_srgb,var(--on-brand-card)_16%,transparent)]">
               {ageGroup === "6-9"
                 ? "Little Savers · ages 6 to 9"
                 : ageGroup === "13-17"
@@ -135,13 +135,13 @@ function KidMissionsPage() {
             <p className="deposit-hero__amount tabular-nums">
               {coins.toLocaleString()}
             </p>
-            <span className="text-sm font-bold text-white">
+            <span className="text-sm font-bold">
               points · Level {level}
             </span>
           </div>
         </div>
         <div className="deposit-hero__mascot" aria-hidden="true">
-          <AppIcon name="star" size={32} color="#fff" />
+          <AppIcon name="star" size={32} color="var(--on-brand-card)" />
         </div>
       </section>
 
@@ -244,14 +244,8 @@ function KidMissionsPage() {
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-[var(--ink)] truncate m-0">{chore.title}</p>
                         <p className="text-xs font-semibold text-[var(--text-2)] m-0">
-                          <Money amount={Number(chore.amount)} /> ·{" "}
-                          {chore.status === "OPEN"
-                            ? copy.open
-                            : chore.status === "DONE"
-                              ? copy.waitingParent
-                              : chore.status === "APPROVED"
-                                ? copy.approved
-                                : copy.declined}
+                          <Money amount={Number(chore.amount)} />
+                          {chore.status === "OPEN" && <> · {copy.open}</>}
                         </p>
                       </div>
                       {chore.status === "OPEN" ? (
@@ -259,13 +253,13 @@ function KidMissionsPage() {
                           type="button"
                           disabled={choreBusyId === chore.id}
                           onClick={() => void handleMarkChoreDone(chore.id)}
-                          className="min-h-[44px] shrink-0 rounded-xl bg-[#DDC518] px-3.5 py-2 text-xs font-bold text-[#262101]"
+                          className="min-h-[44px] shrink-0 rounded-xl bg-[var(--brand-card)] px-3.5 py-2 text-xs font-bold text-[var(--on-brand-card)]"
                         >
                           {choreBusyId === chore.id ? "Saving..." : copy.markDone}
                         </button>
                       ) : (
                         <Badge variant={chore.status === "APPROVED" ? "success" : "default"}>
-                          {chore.status === "DONE" ? "Pending" : chore.status === "APPROVED" ? "Paid" : "Declined"}
+                          {chore.status === "DONE" ? copy.waitingParent : chore.status === "APPROVED" ? copy.approved : copy.declined}
                         </Badge>
                       )}
                     </Card>

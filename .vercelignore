@@ -1,5 +1,16 @@
+/supabase/.temp
+/supabase/migrations
+/supabase/config.toml
+/supabase/functions/.env*
+/supabase/functions/kid-finance
+/supabase/functions/parent-finance
+/supabase/functions/market-refresh
+**/*_test.ts
 /tests
 /docs
+/.claude
+/.agents
 *.log
 *.dump
 
+/analysis

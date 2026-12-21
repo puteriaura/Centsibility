@@ -27,14 +27,14 @@ export function AppearanceSettings() {
     </fieldset>
     <fieldset className="space-y-2">
       <legend className="text-base font-bold text-[var(--ink)]">Card colour</legend>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2 min-[380px]:grid-cols-3">
         {KID_CARD_THEMES.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setKidTheme(t.id)}
             aria-pressed={kidTheme === t.id}
-            className={`flex min-h-11 items-center gap-2 rounded-xl border px-2.5 py-2 text-left text-xs font-semibold transition-transform active:scale-95 ${
+            className={`flex min-h-11 items-center gap-1.5 rounded-xl border px-2 py-2 text-left text-xs font-semibold transition-transform active:scale-95 ${
               kidTheme === t.id
                 ? "border-[var(--ink)] ring-2 ring-[var(--ink)] bg-[var(--surface)] text-[var(--ink)]"
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink)]"
@@ -45,7 +45,7 @@ export function AppearanceSettings() {
               style={{ backgroundColor: t.card }}
               aria-hidden="true"
             />
-            <span className="truncate">{t.label}</span>
+            <span className="min-w-0 truncate">{t.label}</span>
           </button>
         ))}
       </div>

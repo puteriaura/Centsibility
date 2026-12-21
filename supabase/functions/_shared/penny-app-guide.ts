@@ -1,4 +1,4 @@
-// Generated from route JSX. Dynamic labels are not inferred.
+// Generated from actual route JSX by analysis/generate-penny-guide.mjs. Dynamic labels are not inferred.
 export const PENNY_APP_GUIDE = [
   {
     "path": "/kid/card",
@@ -27,7 +27,8 @@ export const PENNY_APP_GUIDE = [
     "path": "/kid/chat",
     "title": "Penny",
     "buttons": [
-      "Open full chat ↗",
+      "Open full chat",
+      "Full chat ↗",
       "Close Penny",
       "New chat",
       "Cancel",
@@ -96,6 +97,10 @@ export const PENNY_APP_GUIDE = [
         "label": "View"
       },
       {
+        "to": "/kid/more",
+        "label": ""
+      },
+      {
         "to": "/kid/goals",
         "label": ""
       },
@@ -152,7 +157,8 @@ export const PENNY_APP_GUIDE = [
       "Trying again…",
       "Try again",
       "Cancel",
-      "Open full chat ↗",
+      "Open full chat",
+      "Full chat ↗",
       "Close Penny",
       "New chat",
       "Helpful",
@@ -194,7 +200,8 @@ export const PENNY_APP_GUIDE = [
       "Trying again…",
       "Try again",
       "Cancel",
-      "Open full chat ↗",
+      "Open full chat",
+      "Full chat ↗",
       "Close Penny",
       "New chat",
       "Helpful",
@@ -255,7 +262,8 @@ export const PENNY_APP_GUIDE = [
       "On",
       "Appearance",
       "Sign out",
-      "Open full chat ↗",
+      "Open full chat",
+      "Full chat ↗",
       "Close Penny",
       "New chat",
       "Cancel",
@@ -298,7 +306,7 @@ export const PENNY_APP_GUIDE = [
       },
       {
         "to": "/kid/history",
-        "label": "History"
+        "label": "Transactions"
       },
       {
         "to": "/kid/chat",
@@ -338,7 +346,8 @@ export const PENNY_APP_GUIDE = [
       "Ask Penny why",
       "See results",
       "Next question",
-      "Open full chat ↗",
+      "Open full chat",
+      "Full chat ↗",
       "Close Penny",
       "New chat",
       "Cancel",
@@ -411,7 +420,8 @@ export const PENNY_APP_GUIDE = [
     "title": "Home",
     "buttons": [
       "Cancel",
-      "Open full chat ↗",
+      "Open full chat",
+      "Full chat ↗",
       "Close Penny",
       "New chat",
       "Helpful",
@@ -626,7 +636,8 @@ export const PENNY_APP_GUIDE = [
     "path": "/parent/penny",
     "title": "Penny",
     "buttons": [
-      "Open full chat ↗",
+      "Open full chat",
+      "Full chat ↗",
       "Close Penny",
       "New chat",
       "Cancel",
@@ -671,7 +682,6 @@ export const PENNY_APP_GUIDE = [
     "path": "/parent/settings",
     "title": "Settings",
     "buttons": [
-      "Sign out",
       "Saving...",
       "Save Comfort Name",
       "Turn off PIN",
@@ -682,11 +692,16 @@ export const PENNY_APP_GUIDE = [
       "Delete my account",
       "Unmute sounds",
       "Mute sounds",
+      "Sign out",
       "Retrying…",
       "Try again",
       "Trying again…"
     ],
     "links": [
+      {
+        "to": "/privacy",
+        "label": "Read privacy & retention notice"
+      },
       {
         "to": "/parent/penny",
         "label": "Ask Penny"
@@ -694,10 +709,6 @@ export const PENNY_APP_GUIDE = [
       {
         "to": "/parent/reports",
         "label": "Monthly statements"
-      },
-      {
-        "to": "/privacy",
-        "label": "Read privacy & retention notice"
       }
     ]
   },
@@ -726,7 +737,8 @@ export const PENNY_APP_GUIDE = [
       "Help information",
       "Sign in with Google instead",
       "Cancel",
-      "Open full chat ↗",
+      "Open full chat",
+      "Full chat ↗",
       "Close Penny",
       "New chat",
       "Helpful",

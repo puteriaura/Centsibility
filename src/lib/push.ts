@@ -7,15 +7,66 @@ export function isPushSupported(): boolean {
   );
 }
 
+export interface PushEnvironment {
+  userAgent: string;
+  platform: string;
+  maxTouchPoints: number;
+  standalone: boolean;
+  hasServiceWorker: boolean;
+  hasPushManager: boolean;
+  hasNotification: boolean;
+  permission: NotificationPermission | "unavailable";
+  vapidReady: boolean;
+}
+
+export type PushReadiness =
+  | "ready"
+  | "ios-needs-install"
+  | "unsupported"
+  | "denied"
+  | "no-vapid";
+
+export function readPushEnvironment(): PushEnvironment {
+  const hasWindow = typeof window !== "undefined" && typeof navigator !== "undefined";
+  return {
+    userAgent: hasWindow ? navigator.userAgent || "" : "",
+    platform: hasWindow ? navigator.platform || "" : "",
+    maxTouchPoints: hasWindow ? navigator.maxTouchPoints || 0 : 0,
+    standalone: hasWindow
+      ? Boolean(window.matchMedia?.("(display-mode: standalone)")?.matches) ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true
+      : false,
+    hasServiceWorker: hasWindow && "serviceWorker" in navigator,
+    hasPushManager: hasWindow && "PushManager" in window,
+    hasNotification: hasWindow && "Notification" in window,
+    permission: hasWindow && "Notification" in window ? Notification.permission : "unavailable",
+    vapidReady: Boolean(getPublicVapidKey()),
+  };
+}
+
+function isIosDevice(env: PushEnvironment): boolean {
+  return (
+    /iPhone|iPad|iPod/i.test(env.userAgent) ||
+    (env.platform === "MacIntel" && env.maxTouchPoints > 1)
+  );
+}
+
+/**
+ * What the push card should do. On iPhone and iPad, Web Push exists only in the
+ * Home Screen app, so a Safari tab is reported as "ios-needs-install" before
+ * anything else (Safari tabs also hide PushManager, which would otherwise read
+ * as "unsupported" and hide the real reason).
+ */
+export function getPushReadiness(env: PushEnvironment): PushReadiness {
+  if (isIosDevice(env) && !env.standalone) return "ios-needs-install";
+  if (!env.hasServiceWorker || !env.hasPushManager || !env.hasNotification) return "unsupported";
+  if (env.permission === "denied") return "denied";
+  if (!env.vapidReady) return "no-vapid";
+  return "ready";
+}
+
 export function isIosNeedsHomeScreen(): boolean {
-  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
-  const ua = navigator.userAgent || "";
-  const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (!isIos) return false;
-  const standalone =
-    window.matchMedia?.("(display-mode: standalone)")?.matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true;
-  return !standalone;
+  return getPushReadiness(readPushEnvironment()) === "ios-needs-install";
 }
 
 export function getPublicVapidKey(): string {
@@ -43,26 +94,52 @@ export async function registerAppServiceWorker(): Promise<ServiceWorkerRegistrat
   }
 }
 
+/** Wait until the worker is active; pushManager.subscribe fails on a worker that is still installing. */
+async function activeRegistration(timeoutMs = 10000): Promise<ServiceWorkerRegistration> {
+  const timeout = new Promise<never>((_, reject) =>
+    setTimeout(
+      () => reject(new Error("The notification service worker did not start. Close and reopen the app, then try again.")),
+      timeoutMs,
+    ),
+  );
+  return Promise.race([navigator.serviceWorker.ready, timeout]);
+}
+
+/**
+ * Must be called straight from a tap handler. `Notification.requestPermission()`
+ * is the first awaited call so iOS still counts it as a user gesture.
+ */
 export async function subscribeBrowserPush(): Promise<PushSubscriptionJSON> {
-  const vapidPublic = getPublicVapidKey();
-  if (!vapidPublic) {
-    throw new Error("Push notifications are waiting on server VAPID configuration.");
+  const readiness = getPushReadiness(readPushEnvironment());
+  if (readiness === "ios-needs-install") {
+    throw new Error("Open Centsibility from your Home Screen first (Share, then Add to Home Screen).");
   }
-  if (!isPushSupported()) {
+  if (readiness === "unsupported") {
     throw new Error("Push notifications are not supported in this browser.");
+  }
+  if (readiness === "denied") {
+    throw new Error("Notifications are blocked for Centsibility. Turn them on in your device settings, then try again.");
+  }
+  if (readiness === "no-vapid") {
+    throw new Error("Push notifications are waiting on server VAPID configuration.");
   }
   const permission = await Notification.requestPermission();
   if (permission !== "granted") {
-    throw new Error("Notification permission was not granted.");
+    throw new Error(
+      permission === "denied"
+        ? "Notifications are blocked for Centsibility. Turn them on in your device settings, then try again."
+        : "Notification permission was not granted.",
+    );
   }
-  const reg = await registerAppServiceWorker();
-  if (!reg) throw new Error("Could not register the notification service worker.");
+  const registered = await registerAppServiceWorker();
+  if (!registered) throw new Error("Could not register the notification service worker.");
+  const reg = await activeRegistration();
   const existing = await reg.pushManager.getSubscription();
   const sub =
     existing ??
     (await reg.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(vapidPublic),
+      applicationServerKey: urlBase64ToUint8Array(getPublicVapidKey()),
     }));
   return sub.toJSON();
 }

@@ -4,9 +4,9 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { Button } from "@/components/ui/button";
 import { sfx } from "@/lib/sounds";
 import {
-  getPublicVapidKey,
-  isIosNeedsHomeScreen,
-  isPushSupported,
+  getPushReadiness,
+  readPushEnvironment,
+  registerAppServiceWorker,
   subscribeBrowserPush,
   unsubscribeBrowserPush,
 } from "@/lib/push";
@@ -28,9 +28,8 @@ export function PushNotificationCard({ role, kidCode }: PushNotificationCardProp
   const [count, setCount] = useState(0);
   const [serverConfigured, setServerConfigured] = useState(false);
   const [busy, setBusy] = useState(false);
-  const supported = isPushSupported();
-  const iosNeedsInstall = isIosNeedsHomeScreen();
-  const clientVapidReady = Boolean(getPublicVapidKey());
+  const [readiness, setReadiness] = useState(() => getPushReadiness(readPushEnvironment()));
+  const [lastError, setLastError] = useState("");
 
   const loadStatus = async () => {
     try {
@@ -48,12 +47,17 @@ export function PushNotificationCard({ role, kidCode }: PushNotificationCardProp
   };
 
   useEffect(() => {
+    const next = getPushReadiness(readPushEnvironment());
+    setReadiness(next);
+    // Register early so the worker is already active when the tap arrives.
+    if (next === "ready") void registerAppServiceWorker();
     void loadStatus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role, kidCode]);
 
   const enablePush = async () => {
     setBusy(true);
+    setLastError("");
     try {
       const subscription = await subscribeBrowserPush();
       if (role === "parent") {
@@ -73,7 +77,10 @@ export function PushNotificationCard({ role, kidCode }: PushNotificationCardProp
       await loadStatus();
     } catch (err) {
       sfx.error();
-      toast.error(err instanceof Error ? err.message : "Could not enable notifications");
+      const message = err instanceof Error ? err.message : "Could not enable notifications";
+      setLastError(message);
+      toast.error(message);
+      setReadiness(getPushReadiness(readPushEnvironment()));
     } finally {
       setBusy(false);
     }
@@ -106,10 +113,10 @@ export function PushNotificationCard({ role, kidCode }: PushNotificationCardProp
           <AppIcon name="bell" size={18} />
         </span>
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="m-0 text-sm font-semibold text-[var(--ink)]">
+          <p className="text-sm font-semibold text-[var(--ink)]">
             Request and approval alerts
           </p>
-          <p className="m-0 text-xs text-[var(--text-2)] leading-relaxed">
+          <p className="text-xs text-[var(--text-2)] leading-relaxed">
             {count > 0
               ? `Active on ${count} ${count === 1 ? "device" : "devices"}.`
               : "Get notified when a request is sent or resolved."}
@@ -117,46 +124,62 @@ export function PushNotificationCard({ role, kidCode }: PushNotificationCardProp
         </div>
       </div>
 
-      {iosNeedsInstall && (
-        <p className="m-0 rounded-xl bg-[var(--action-tint)] px-3 py-2 text-xs text-[var(--ink)] leading-relaxed">
-          On iPhone or iPad, add Centsibility to your Home Screen first (tap Share, then Add to Home Screen), and open it from your Home Screen to enable push alerts.
-        </p>
-      )}
-
-      {!supported && !iosNeedsInstall && (
-        <p className="m-0 text-xs text-[var(--text-muted)]">
-          This browser does not support Web Push notifications.
-        </p>
-      )}
-
-      {supported && (!clientVapidReady || !serverConfigured) && (
-        <p className="m-0 text-xs text-[var(--text-muted)]">
-          Push alerts will activate once the server VAPID key is configured.
-        </p>
-      )}
-
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant="primary"
-          disabled={busy || !supported || iosNeedsInstall || !clientVapidReady}
-          onClick={enablePush}
+      {readiness === "ios-needs-install" && (
+        <div
+          role="note"
+          className="space-y-1 rounded-xl bg-[var(--action-tint)] px-3 py-2 text-xs text-[var(--ink)] leading-relaxed"
         >
-          {busy ? "Working…" : "Enable push alerts"}
-        </Button>
-        {count > 0 && (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={busy}
-            onClick={disablePush}
-          >
-            Turn off
-          </Button>
-        )}
-      </div>
+          <p className="font-semibold">Add Centsibility to your Home Screen first</p>
+          <p>
+            On iPhone and iPad, alerts only work from the Home Screen app, not from a Safari tab. Tap Share, then Add to Home Screen, then open Centsibility from your Home Screen and come back here.
+          </p>
+        </div>
+      )}
+
+      {readiness === "unsupported" && (
+        <p role="note" className="text-xs text-[var(--text-muted)]">
+          This browser does not support push alerts. On iPhone, update to iOS 16.4 or later.
+        </p>
+      )}
+
+      {readiness === "denied" && (
+        <p role="note" className="text-xs text-[var(--text-muted)]">
+          Notifications are blocked for Centsibility. Turn them on in your device settings (Settings, Notifications, Centsibility), then open this page again.
+        </p>
+      )}
+
+      {readiness === "no-vapid" && (
+        <p role="note" className="text-xs text-[var(--text-muted)]">
+          Push alerts are not switched on in this version of the app yet.
+        </p>
+      )}
+
+      {readiness === "ready" && !serverConfigured && (
+        <p className="text-xs text-[var(--text-muted)]">
+          Push alerts will start arriving once the server key is configured.
+        </p>
+      )}
+
+      {lastError && readiness === "ready" && (
+        <p role="alert" className="text-xs text-[var(--error-text)]">
+          {lastError}
+        </p>
+      )}
+
+      {(readiness === "ready" || count > 0) && (
+        <div className="flex flex-wrap gap-2">
+          {readiness === "ready" && (
+            <Button type="button" size="sm" variant="primary" disabled={busy} onClick={enablePush}>
+              {busy ? "Working…" : "Enable push alerts"}
+            </Button>
+          )}
+          {count > 0 && (
+            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={disablePush}>
+              Turn off
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

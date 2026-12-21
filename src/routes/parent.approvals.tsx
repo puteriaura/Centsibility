@@ -74,7 +74,7 @@ function Approvals() {
         choreId: id,
         decision: decision === "approve" ? "APPROVED" : "DECLINED",
       });
-      toast.success(decision === "approve" ? "Chore approved" : "Chore declined");
+      toast.success(decision === "approve" ? "Chore approved" : "Chore not approved. No money was added.");
       const res = await edgeParentListChores();
       setChores(res.chores ?? []);
       refresh();
