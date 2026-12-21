@@ -40,7 +40,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://uoghvqciodboxhfopuip.supabase.co https://*.googleusercontent.com; connect-src 'self' https://uoghvqciodboxhfopuip.supabase.co wss://uoghvqciodboxhfopuip.supabase.co; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://fkpxrlbumxbmmcahzura.supabase.co https://*.googleusercontent.com; connect-src 'self' https://fkpxrlbumxbmmcahzura.supabase.co wss://fkpxrlbumxbmmcahzura.supabase.co; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
         },
         {
           "key": "X-Frame-Options",
