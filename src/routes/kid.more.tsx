@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { usePenny } from "@/features/penny";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { SettingsPanel } from "@/components/settings-panel";
 import { AppIcon } from "@/components/ui/app-icon";
 import { Button } from "@/components/ui/button";
 import { AppearanceSettings } from "@/components/AppearanceSettings";
@@ -47,7 +48,7 @@ const groups = [
   {
     title: "Help and activity",
     items: [
-      { to: "/kid/history", label: "History", icon: "history" },
+      { to: "/kid/history", label: "Transactions", icon: "history" },
       { to: "/kid/chat", label: "Ask Penny", icon: "chat" },
       { to: "/kid/notifications", label: "Notifications", icon: "bell" },
     ],
@@ -135,6 +136,7 @@ function KidMore() {
             className="settings-list__item"
             type="button"
             aria-expanded={preferences}
+            aria-controls="settings-panel-appearance"
             onClick={() => setPreferences((value) => !value)}
           >
             <span className="settings-list__icon">
@@ -146,9 +148,11 @@ function KidMore() {
             </span>
           </button>
           {preferences && (
-            <div className="p-4">
-              <AppearanceSettings />
-            </div>
+            <SettingsPanel id="settings-panel-appearance" label="Appearance">
+              <div className="p-4">
+                <AppearanceSettings />
+              </div>
+            </SettingsPanel>
           )}
         </div>
       </section>

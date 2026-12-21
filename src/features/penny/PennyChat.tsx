@@ -366,7 +366,7 @@ export function PennyChat({ inDrawer = false, mode }: PennyChatProps) {
                 : "Penny's AI sees your question with names and numbers removed. Penny gives general guidance, not financial, legal or religious rulings."}
             </p>
 
-            <Link to="/privacy" className="inline-flex min-h-[44px] items-center text-xs underline">Privacy notice</Link>
+            <Link to="/privacy" className="penny-chat__privacy">Privacy notice</Link>
 
             {/* Link to Insights on full-page kid chat only */}
             {!inDrawer && mode === "kid" && (

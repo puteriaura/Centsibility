@@ -11,13 +11,14 @@ import {
   type PennyContextValue,
 } from "./types";
 import { PennyDrawer } from "./PennyDrawer";
-import { loadCachedMessages, saveCachedMessages } from "./storage";
+import { pickJoke } from "../../../supabase/functions/_shared/penny-jokes";
+import { loadCachedMessages, pennyPerson, removeLegacySessionChat, saveCachedMessages } from "./storage";
+import { getKidSession } from "@/lib/kid-session";
 import {
   edgeKidPennyChat,
   edgeParentPennyChat,
   extractEdgeErrorMessage,
 } from "@/lib/edge";
-import { getKidSession } from "@/lib/kid-session";
 import { isKidBypassed } from "@/lib/admin-bypass";
 import { buildSpendingSummary, pennyReply } from "@/lib/penny-insights";
 import { useKidData } from "@/hooks/use-kid-data";
@@ -67,10 +68,14 @@ function getInitialGreeting(
       text: `Salam${target}! I'm Penny, your family's Shariah money coach.\n\nI can help you review your children's habits, give you gentle conversation starters, or suggest next steps for allowance and saving. What would you like to explore?`,
     };
   }
+  // Now and then the child's greeting carries one fixed meme joke, always corrected at once.
+  const joke = Math.random() < 0.25 ? `
+
+${pickJoke("6-9").text}` : "";
   return {
     id: "welcome",
     role: "assistant",
-    text: `Salam and hi there! I'm Penny, your money buddy.\n\nAsk me about spending breakdowns, Tabung, sadaqah, or rewards. Centsibility can use your activity to help answer. Penny's AI sees your question with names and numbers removed.`,
+    text: `Salam and hi there! I'm Penny, your money buddy.\n\nAsk me about spending breakdowns, Tabung, sadaqah, or rewards. Centsibility can use your activity to help answer. Penny's AI sees your question with names and numbers removed.${joke}`,
   };
 }
 
@@ -87,8 +92,10 @@ export function PennyProvider({ children, mode }: PennyProviderProps) {
     user?.user_metadata as { comfort_name?: string } | undefined
   )?.comfort_name?.trim();
 
+  const person = pennyPerson(mode, mode === "kid" ? getKidSession()?.kidId : null);
   const [messages, setMessages] = React.useState<ChatMessage[]>(() => {
-    const cached = loadCachedMessages(mode);
+    removeLegacySessionChat();
+    const cached = loadCachedMessages(person);
     if (cached && cached.length > 0) {
       return cached.some((message) => message.id === "welcome")
         ? cached
@@ -118,9 +125,9 @@ export function PennyProvider({ children, mode }: PennyProviderProps) {
   // Sync to session storage on change
   React.useEffect(() => {
     if (messages.length > 0) {
-      saveCachedMessages(mode, messages);
+      saveCachedMessages(person, messages);
     }
-  }, [messages, mode]);
+  }, [messages, person]);
 
   const kidSummary = React.useMemo(() => {
     if (mode !== "kid" || !kidData?.data?.txs) return null;
@@ -326,8 +333,8 @@ export function PennyProvider({ children, mode }: PennyProviderProps) {
     sfx.tap();
     const fresh = [getInitialGreeting(mode, parentComfortName)];
     setMessages(fresh);
-    saveCachedMessages(mode, fresh);
-  }, [mode, parentComfortName]);
+    saveCachedMessages(person, fresh);
+  }, [mode, person, parentComfortName]);
 
   const contextValue: PennyContextValue = React.useMemo(
     () => ({

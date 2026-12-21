@@ -3,7 +3,7 @@ import { AuthProvider } from "@/providers/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { useEffect } from "react";
 import { MotionConfig } from "framer-motion";
-import { useTheme } from "@/lib/theme";
+import { useTheme, useThemeScope } from "@/lib/theme";
 import { purgeStoredCredentials } from "@/lib/quick-login";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { observeViewport } from "@/lib/viewport";
@@ -77,8 +77,9 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-  const { reduced: reduce } = useTheme();
   const matches = useMatches();
+  useThemeScope(matches[matches.length - 1]?.pathname ?? "/");
+  const { reduced: reduce } = useTheme();
   useEffect(observeViewport, []);
   useEffect(() => {
     purgeStoredCredentials();

@@ -126,7 +126,7 @@ export function StreakLevelCard({
                   transition={POP_SPRING}
                   className={`h-7 w-7 rounded-full border-2 ${
                     filled
-                      ? "border-[#A6930E] bg-[#DDC518]"
+                      ? "border-[var(--sun-edge)] bg-[var(--sun)]"
                       : "border-[var(--line)] bg-[var(--surface-sunken)]"
                   } ${isToday ? "ring-2 ring-[var(--action)] ring-offset-2 ring-offset-[var(--surface)]" : ""}`}
                 />

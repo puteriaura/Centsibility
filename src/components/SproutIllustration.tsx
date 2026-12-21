@@ -83,7 +83,7 @@ export function SproutIllustration({
             cy="88"
             rx="7"
             ry="5"
-            fill="#DDC518"
+            fill="var(--sun)"
             stroke="#22355B"
             strokeWidth="2"
             initial={reduced ? { opacity: 0 } : { scale: 0 }}
@@ -164,7 +164,7 @@ export function SproutIllustration({
         {stage === 4 && (
           <motion.path
             d="M60 40C53 34 53 24 60 20C67 24 67 34 60 40Z"
-            fill="#DDC518"
+            fill="var(--sun)"
             stroke="#7A4B00"
             strokeWidth="2"
             initial={reduced ? { opacity: 0 } : { scale: 0 }}
@@ -187,7 +187,7 @@ export function SproutIllustration({
             <circle cx="50" cy="28" r="8" fill="#F4B8A0" stroke="#22355B" strokeWidth="2" />
             <circle cx="66" cy="38" r="8" fill="#F4B8A0" stroke="#22355B" strokeWidth="2" />
             <circle cx="54" cy="38" r="8" fill="#F4B8A0" stroke="#22355B" strokeWidth="2" />
-            <circle cx="60" cy="30" r="8" fill="#DDC518" stroke="#262101" strokeWidth="2" />
+            <circle cx="60" cy="30" r="8" fill="var(--sun)" stroke="var(--on-sun)" strokeWidth="2" />
           </motion.g>
         )}
       </motion.svg>

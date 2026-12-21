@@ -146,7 +146,7 @@ function KidLoans() {
         </div>
         <div className="flex flex-col items-end gap-2">
           <div className="deposit-hero__mascot" aria-hidden="true">
-            <AppIcon name="loan" size={32} color="#fff" />
+            <AppIcon name="loan" size={32} color="var(--on-brand-card)" />
           </div>
           <SpeakButton text="Qard Hasan is an interest-free loan. Repaying on time keeps your amanah." />
         </div>

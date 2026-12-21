@@ -23,6 +23,7 @@ import { AvatarBubble, AvatarPicker } from "@/components/AvatarBubble";
 import { DEFAULT_PARENT_AVATAR, resolveAvatar } from "@/lib/avatar";
 import { sfx, isMuted, toggleMute } from "@/lib/sounds";
 import { AppearanceSettings } from "@/components/AppearanceSettings";
+import { SettingsPanel } from "@/components/settings-panel";
 import { PushNotificationCard } from "@/components/PushNotificationCard";
 import {
   Card,
@@ -42,6 +43,8 @@ export const Route = createFileRoute("/parent/settings")({
   component: Settings,
 });
 
+type PanelId = "profile" | "kids" | "pin" | "privacy" | "prefs" | "push";
+
 function Settings() {
   const { user } = useAuth();
   const { kids, loading, error, hasLoaded, lastLoadedAt, refresh } =
@@ -60,9 +63,7 @@ function Settings() {
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [exporting, setExporting] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
-  const [panel, setPanel] = useState<
-    null | "profile" | "kids" | "pin" | "privacy" | "prefs" | "push"
-  >(null);
+  const [panel, setPanel] = useState<null | PanelId>(null);
 
   useEffect(() => {
     if ((user?.user_metadata as { comfort_name?: string })?.comfort_name) {
@@ -283,120 +284,9 @@ function Settings() {
     );
   }
 
-  const presets = [0.0, 0.025, 0.05, 0.1, 0.15];
-  const displayName = parentDisplayName(user);
-
-  return (
-    <div className="parent-page settings-page mobile-stack pb-4">
-      <InstallHint />
-      {error && hasLoaded && (
-        <ParentLoadError
-          variant="banner"
-          onRetry={refresh}
-          lastLoadedAt={lastLoadedAt}
-        />
-      )}
-      <div className="settings-profile">
-        <div className="settings-profile__identity">
-          <AvatarBubble emoji={selfAvatar} size={48} ring kind="parent" />
-          <div className="min-w-0">
-            <strong className="text-base text-[var(--ink)] block truncate">
-              {displayName}
-            </strong>
-            <span className="text-xs text-[var(--text-muted)] truncate block">
-              {user?.email}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <nav aria-label="Settings sections" className="settings-groups">
-        {(
-          [
-            {
-              title: "Account & security",
-              items: [
-                { id: "profile", label: "My profile", icon: "user" },
-                { id: "kids", label: "Children avatars", icon: "users" },
-                { id: "pin", label: "Dashboard PIN", icon: "lock" },
-                { id: "privacy", label: "Data & privacy", icon: "filetext" },
-              ],
-            },
-            {
-              title: "App preferences",
-              items: [
-                { id: "push", label: "Push notifications", icon: "bell" },
-                { id: "prefs", label: "Sound & appearance", icon: "settings" },
-              ],
-            },
-          ] as const
-        ).map((group) => (
-          <section key={group.title}>
-            <h2 className="settings-group-title">{group.title}</h2>
-            <ul className="settings-list">
-              {group.items.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className="settings-list__item"
-                    aria-expanded={panel === item.id}
-                    onClick={() => {
-                      sfx.tap();
-                      setPanel((p) => (p === item.id ? null : item.id));
-                    }}
-                  >
-                    <span className="settings-list__icon">
-                      <AppIcon name={item.icon} size={24} />
-                    </span>
-                    {item.label}
-                    <span className="settings-list__chevron">
-                      <AppIcon name="chevron" size={20} />
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-        <section>
-          <h2 className="settings-group-title">Help & information</h2>
-          <ul className="settings-list">
-            <li>
-              <Link to="/parent/penny" className="settings-list__item">
-                <span className="settings-list__icon">
-                  <AppIcon name="chat" size={24} />
-                </span>
-                Ask Penny
-                <span className="settings-list__chevron">
-                  <AppIcon name="chevron" size={20} />
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link to="/parent/reports" className="settings-list__item">
-                <span className="settings-list__icon">
-                  <AppIcon name="filetext" size={24} />
-                </span>
-                Monthly statements
-                <span className="settings-list__chevron">
-                  <AppIcon name="chevron" size={20} />
-                </span>
-              </Link>
-            </li>
-          </ul>
-        </section>
-      </nav>
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full justify-center"
-        onClick={doLogout}
-      >
-        <AppIcon name="exit" size={20} />
-        Sign out
-      </Button>
-
-      <div className={`settings-panel${panel === "profile" ? " is-open" : ""}`}>
+  const panelBodies: Record<PanelId, React.ReactNode> = {
+    profile: (
+      <>
         <Card variant="default" className="m-0 mb-4">
           <CardHeader>
             <CardTitle style={{ fontSize: "1rem" }}>
@@ -442,9 +332,11 @@ function Settings() {
             />
           </CardContent>
         </Card>
-      </div>
-
-      <div className={`settings-panel${panel === "kids" ? " is-open" : ""}`}>
+      
+      </>
+    ),
+    kids: (
+      <>
         <Card variant="default" className="m-0">
           <CardHeader>
             <CardTitle style={{ fontSize: "1rem" }}>Children avatars</CardTitle>
@@ -518,9 +410,11 @@ function Settings() {
             )}
           </CardContent>
         </Card>
-      </div>
-
-      <div className={`settings-panel${panel === "pin" ? " is-open" : ""}`}>
+      
+      </>
+    ),
+    pin: (
+      <>
         <Card variant="default" className="m-0">
           <CardHeader>
             <CardTitle style={{ fontSize: "1rem" }}>Dashboard PIN</CardTitle>
@@ -626,9 +520,11 @@ function Settings() {
             )}
           </CardContent>
         </Card>
-      </div>
-
-      <div className={`settings-panel${panel === "privacy" ? " is-open" : ""}`}>
+      
+      </>
+    ),
+    privacy: (
+      <>
         <Card variant="default" className="m-0">
           <CardHeader>
             <CardTitle>Data & privacy</CardTitle>
@@ -656,7 +552,7 @@ function Settings() {
                 />
               </div>
             ) : (
-              <p className="m-0 rounded-xl bg-[var(--action-tint)] px-3 py-2 text-xs text-[var(--ink)] leading-relaxed">
+              <p className="rounded-xl bg-[var(--action-tint)] px-3 py-2 text-xs text-[var(--ink)] leading-relaxed">
                 Set a 6-digit Dashboard PIN in Dashboard PIN settings before exporting family data or deleting your account.
               </p>
             )}
@@ -674,7 +570,7 @@ function Settings() {
               </Button>
               <Link
                 to="/privacy"
-                className="text-xs font-semibold text-[var(--action-text)] no-underline px-2 py-1"
+                className="inline-flex min-h-11 items-center px-2 text-xs font-semibold text-[var(--action-text)] no-underline"
               >
                 Read privacy & retention notice
               </Link>
@@ -684,10 +580,10 @@ function Settings() {
               onSubmit={handleDeleteAccount}
               className="space-y-2.5 rounded-2xl border border-[var(--neg)]/30 bg-[var(--neg-bg)]/40 p-3.5"
             >
-              <p className="m-0 text-xs font-semibold text-[var(--neg)]">
+              <p className="text-xs font-semibold text-[var(--neg)]">
                 Delete account permanently
               </p>
-              <p className="m-0 text-xs text-[var(--text-2)] leading-relaxed">
+              <p className="text-xs text-[var(--text-2)] leading-relaxed">
                 This deletes your parent sign-in, all children, balances, goals, chores, loans, and uploaded photos. It cannot be undone.
               </p>
               <Input
@@ -709,9 +605,11 @@ function Settings() {
             </form>
           </CardContent>
         </Card>
-      </div>
-
-      <div className={`settings-panel${panel === "push" ? " is-open" : ""}`}>
+      
+      </>
+    ),
+    push: (
+      <>
         <Card variant="default" className="m-0">
           <CardHeader>
             <CardTitle>Push notifications</CardTitle>
@@ -723,9 +621,11 @@ function Settings() {
             <PushNotificationCard role="parent" />
           </CardContent>
         </Card>
-      </div>
-
-      <div className={`settings-panel${panel === "prefs" ? " is-open" : ""}`}>
+      
+      </>
+    ),
+    prefs: (
+      <>
         <Card variant="default" className="m-0">
           <CardContent className="flex flex-col gap-2 pt-4">
             <button
@@ -745,11 +645,133 @@ function Settings() {
             <AppearanceSettings />
           </CardContent>
         </Card>
+      
+      </>
+    ),
+  };
+
+  const presets = [0.0, 0.025, 0.05, 0.1, 0.15];
+  const displayName = parentDisplayName(user);
+
+  return (
+    <div className="parent-page settings-page mobile-stack pb-4">
+      <InstallHint />
+      {error && hasLoaded && (
+        <ParentLoadError
+          variant="banner"
+          onRetry={refresh}
+          lastLoadedAt={lastLoadedAt}
+        />
+      )}
+      <div className="settings-profile">
+        <div className="settings-profile__identity">
+          <AvatarBubble emoji={selfAvatar} size={48} ring kind="parent" />
+          <div className="min-w-0">
+            <strong className="text-base text-[var(--ink)] block truncate">
+              {displayName}
+            </strong>
+            <span className="text-xs text-[var(--text-muted)] truncate block">
+              {user?.email}
+            </span>
+          </div>
+        </div>
       </div>
 
+      <nav aria-label="Settings sections" className="settings-groups">
+        {(
+          [
+            {
+              title: "Account & security",
+              items: [
+                { id: "profile", label: "My profile", icon: "user" },
+                { id: "kids", label: "Children avatars", icon: "users" },
+                { id: "pin", label: "Dashboard PIN", icon: "lock" },
+                { id: "privacy", label: "Data & privacy", icon: "filetext" },
+              ],
+            },
+            {
+              title: "App preferences",
+              items: [
+                { id: "push", label: "Push notifications", icon: "bell" },
+                { id: "prefs", label: "Sound & appearance", icon: "settings" },
+              ],
+            },
+          ] as const
+        ).map((group) => (
+          <section key={group.title}>
+            <h2 className="settings-group-title">{group.title}</h2>
+            <ul className="settings-list">
+              {group.items.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className="settings-list__item"
+                    aria-expanded={panel === item.id}
+                    aria-controls={`settings-panel-${item.id}`}
+                    onClick={() => {
+                      sfx.tap();
+                      setPanel((p) => (p === item.id ? null : item.id));
+                    }}
+                  >
+                    <span className="settings-list__icon">
+                      <AppIcon name={item.icon} size={24} />
+                    </span>
+                    {item.label}
+                    <span
+                      className={`settings-list__chevron${panel === item.id ? " is-open" : ""}`}
+                    >
+                      <AppIcon name="chevron" size={20} />
+                    </span>
+                  </button>
+                  {panel === item.id && (
+                    <SettingsPanel id={`settings-panel-${item.id}`} label={item.label}>
+                      {panelBodies[item.id]}
+                    </SettingsPanel>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <section>
+          <h2 className="settings-group-title">Help & information</h2>
+          <ul className="settings-list">
+            <li>
+              <Link to="/parent/penny" className="settings-list__item">
+                <span className="settings-list__icon">
+                  <AppIcon name="chat" size={24} />
+                </span>
+                Ask Penny
+                <span className="settings-list__chevron">
+                  <AppIcon name="chevron" size={20} />
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/parent/reports" className="settings-list__item">
+                <span className="settings-list__icon">
+                  <AppIcon name="filetext" size={24} />
+                </span>
+                Monthly statements
+                <span className="settings-list__chevron">
+                  <AppIcon name="chevron" size={20} />
+                </span>
+              </Link>
+            </li>
+          </ul>
+        </section>
+      </nav>
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full justify-center"
+        onClick={doLogout}
+      >
+        <AppIcon name="exit" size={20} />
+        Sign out
+      </Button>
 
-
-      <p className="text-[11px] text-[var(--text-muted)] text-center m-0 px-2 leading-relaxed">
+      <p className="text-xs text-[var(--text-muted)] text-center m-0 px-2 leading-relaxed">
         100% free of riba · Qard al-Hasan loans · Hibah is a voluntary gift
       </p>
     </div>

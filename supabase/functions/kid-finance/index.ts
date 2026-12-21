@@ -1,4 +1,5 @@
 import { SUGGESTED_REWARDS } from "../_shared/reward-catalogue.ts";
+import { isJokeRequest, jokeReply } from "../_shared/penny-jokes.ts";
 import { malaysiaDay, validAmount, validChildBirthday, validDueDays, validSignature, SADAQAH_CAUSES } from "../_shared/final-check-input.ts";
 import { normalizeUsername } from "../_shared/username.ts";
 import { issueKidSession, resolveKidSession, revokeKidSession } from "../_shared/kid-session.ts";
@@ -1060,6 +1061,12 @@ async function handlePennyChat(admin: Admin, params: Record<string, unknown>, re
     return jsonOk({ reply: safety.reply, thinking: false, intent: "sensitive" });
   }
 
+
+  // Meme jokes are a fixed set, so no AI call and no quota are used.
+  if (isJokeRequest(message)) {
+    const { data: jokeAge } = await admin.rpc("kid_age_group", { p_kid_id: kid.id });
+    return jsonOk({ reply: jokeReply(jokeAge), thinking: false, intent: "education" });
+  }
 
   const rawDailyLimit = Deno.env.get("PENNY_DAILY_LIMIT");
   const dailyLimit = rawDailyLimit && !isNaN(Number(rawDailyLimit)) && Number(rawDailyLimit) > 0

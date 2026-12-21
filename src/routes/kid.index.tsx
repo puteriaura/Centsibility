@@ -15,6 +15,7 @@ import { edgeKidUpdateProfile, edgeKidUploadAvatar } from "@/lib/edge";
 import { getKidSession } from "@/lib/kid-session";
 import { FeatureIcon } from "@/components/FeatureIcon";
 import { PennyMascot } from "@/components/PennyMascot";
+import { PennyBuddy } from "@/components/PennyBuddy";
 import { SproutIllustration, getSproutStage } from "@/components/SproutIllustration";
 import { useTheme } from "@/lib/theme";
 import { getKidCopy } from "@/lib/i18n";
@@ -171,10 +172,10 @@ function KidHome() {
       <div className="page-split">
       <div className="page-split__summary">
       <DailyWelcome kidId={k.id} streak={Number(k.streak) || 0} incoming={incoming} />
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="relative mb-2 flex items-center justify-between gap-2">
         <Badge variant="default">{copy.agesPrefix} {ageGroup}</Badge>
         <div className="flex items-center gap-2">
-          <PennyMascot state={pennyMood} size={44} />
+          <PennyBuddy state={pennyMood} size={44} ageGroup={ageGroup} />
           <SpeakButton text={`${copy.myBalance} RM${(summary.total ?? 0).toFixed(2)}. ${copy.spendLabel} RM${summary.spending.toFixed(2)}.`} />
         </div>
       </div>
