@@ -1,19 +1,23 @@
 import { Link } from "@tanstack/react-router";
+import { useLang } from "@/lib/theme";
+import { getLandingCopy } from "@/lib/i18n";
 import pennyWelcome from "@/assets/penny/welcome.svg";
 
 export function LandingCTA() {
+  const [lang] = useLang();
+  const copy = getLandingCopy(lang);
   return (
     <section className="landing-cta landing-wrap" aria-labelledby="cta-title">
       <div className="landing-cta-box landing-brand-card">
         <div>
-          <h2 id="cta-title">What are they saving for?</h2>
-          <p>Sign in, then set up their first tabung together.</p>
+          <h2 id="cta-title">{copy.ctaTitle}</h2>
+          <p>{copy.ctaBody}</p>
           <div className="landing-actions">
             <Link className="landing-button landing-sun" to="/login">
-              Parent sign in
+              {copy.navParentSignIn}
             </Link>
             <Link className="landing-button landing-white" to="/kid-login">
-              Young saver sign in
+              {copy.heroSecondary}
             </Link>
           </div>
         </div>

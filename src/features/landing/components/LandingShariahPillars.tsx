@@ -1,32 +1,36 @@
 import { AppIcon } from "@/components/ui/app-icon";
+import { useLang } from "@/lib/theme";
+import { getLandingCopy } from "@/lib/i18n";
 
-const pillars = [
-  {
-    icon: "loan",
-    name: "Qard al-Hasan",
-    meaning: "Loans without interest",
-    text: "Repay exactly what you borrowed. No interest, no penalty fees.",
-  },
-  {
-    icon: "gift",
-    name: "Hibah",
-    meaning: "Gifts, not returns",
-    text: "Parents can reward saving with a gift. It's voluntary, so no profit is promised.",
-  },
-  {
-    icon: "heart",
-    name: "Sadaqah",
-    meaning: "Give what you can",
-    text: "Small amounts count. Kids choose a cause and give from their own wallet.",
-  },
-  {
-    icon: "scale",
-    name: "Zakat",
-    meaning: "Know what's due",
-    text: "The calculator explains Nisab, the lunar year and the 2.5% rate.",
-  },
-];
 export function LandingShariahPillars() {
+  const [lang] = useLang();
+  const copy = getLandingCopy(lang);
+  const pillars = [
+    {
+      icon: "loan",
+      name: "Qard al-Hasan",
+      meaning: copy.pillarQardMeaning,
+      text: copy.pillarQardText,
+    },
+    {
+      icon: "gift",
+      name: "Hibah",
+      meaning: copy.pillarHibahMeaning,
+      text: copy.pillarHibahText,
+    },
+    {
+      icon: "heart",
+      name: "Sadaqah",
+      meaning: copy.pillarSadaqahMeaning,
+      text: copy.pillarSadaqahText,
+    },
+    {
+      icon: "scale",
+      name: "Zakat",
+      meaning: copy.pillarZakatMeaning,
+      text: copy.pillarZakatText,
+    },
+  ];
   return (
     <section
       id="principles"
@@ -34,12 +38,9 @@ export function LandingShariahPillars() {
       aria-labelledby="pillars-title"
     >
       <div className="landing-section-intro">
-        <span className="landing-kicker">Our principles</span>
-        <h2 id="pillars-title">The rules money follows here.</h2>
-        <p>
-          Four ideas from Islamic finance decide how money moves in
-          Centsibility.
-        </p>
+        <span className="landing-kicker">{copy.pillarsKicker}</span>
+        <h2 id="pillars-title">{copy.pillarsTitle}</h2>
+        <p>{copy.pillarsBody}</p>
       </div>
       <div className="landing-principles-grid">
         {pillars.map((p) => (

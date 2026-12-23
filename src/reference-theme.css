@@ -302,7 +302,8 @@ button[data-variant="selected"], .tab-pill.is-active, .tab-pill[aria-selected="t
 .deposit-hero :is(h1, h2, h3, h4, strong, small, p, span) { color: var(--on-brand-card); }
 .deposit-hero__link { color: var(--on-brand-card); }
 .deposit-hero__link:hover { color: var(--on-brand-card); }
-.deposit-hero__mascot { background: color-mix(in srgb, var(--on-brand-card) 14%, transparent); }
+.deposit-hero__mascot { background: color-mix(in srgb, var(--on-brand-card) 14%, transparent); color: var(--on-brand-card); }
+.deposit-hero button svg { color: var(--on-brand-card); }
 .deposit-hero:has(.deposit-hero__eye) .deposit-hero__label { padding-inline-end: 44px; }
 .deposit-hero__eye {
   position: absolute;

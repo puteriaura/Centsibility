@@ -16,10 +16,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AppIcon } from "@/components/ui/app-icon";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDate, formatRM } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { ParentLoadError } from "@/features/parent/components/ParentLoadError";
 import { approvalKindLabel, choreStatusLabel, sanitizeDisplayText } from "@/lib/labels";
-import { Money, maskAmounts, usePrivacy } from "@/features/privacy";
+import { Money, maskAmounts, useMoney } from "@/features/privacy";
 
 type ApprovalsTab = "requests" | "rewards" | "activity";
 
@@ -48,7 +48,7 @@ function Approvals() {
     lastLoadedAt,
     refresh,
   } = useParentData();
-  const { locked } = usePrivacy();
+  const { isMasked, format } = useMoney();
   const search = Route.useSearch();
   const [busyId, setBusyId] = useState<string | null>(null);
   const busyRef = useRef(false);
@@ -229,7 +229,7 @@ function Approvals() {
                           <span className="text-sm font-bold text-[var(--ink)]">{kidName}</span>
                           <Badge variant="default">Chore</Badge>
                         </div>
-                        <p className="text-xs text-[var(--text-2)] mt-1 mb-0">{c.title} · {choreStatusLabel(c.status, kidName)}</p>
+                        <p className="text-xs text-[var(--text-2)] mt-1 mb-0">{maskAmounts(c.title, isMasked)} · {choreStatusLabel(c.status, kidName)}</p>
                       </div>
                       <span className="text-base font-extrabold text-[var(--ink)] tabular-nums shrink-0">
                         <Money amount={Number(c.amount)} />
@@ -295,9 +295,12 @@ function Approvals() {
                         </h2>
                       </div>
                       <p className="notif-item__body mt-1">
-                        {isTransfer
-                          ? (a.reason ? `“${a.reason}” · ${senderName} wants to transfer ${formatRM(Number(a.amount))} to ${recipientName}` : `${senderName} wants to transfer ${formatRM(Number(a.amount))} to ${recipientName}`) // privacy-ok: typing
-                          : (parsed?.reason ?? a.reason)}
+                        {maskAmounts(
+                          isTransfer
+                            ? (a.reason ? `“${a.reason}” · ${senderName} wants to transfer ${format(Number(a.amount))} to ${recipientName}` : `${senderName} wants to transfer ${format(Number(a.amount))} to ${recipientName}`)
+                            : (parsed?.reason ?? a.reason ?? ""),
+                          isMasked,
+                        )}
                       </p>
                       {isQard && parsed?.dueDays && (
                         <p className="text-xs font-semibold text-[var(--primary-text)] mt-1">
@@ -400,7 +403,7 @@ function Approvals() {
                         <h2 className="notif-item__title">{r.kids?.name}</h2>
                       </div>
                       <p className="notif-item__body mt-1">
-                        Requested: <strong className="text-[var(--ink)]">&ldquo;{r.name}&rdquo;</strong>
+                        Requested: <strong className="text-[var(--ink)]">&ldquo;{maskAmounts(r.name, isMasked)}&rdquo;</strong>
                       </p>
                     </div>
                     <div className="text-right shrink-0">
@@ -444,7 +447,7 @@ function Approvals() {
           ) : (
             <div className="list-panel">
               {notifications.slice(0, 30).map((n) => {
-                const text = maskAmounts(sanitizeDisplayText(n.message), locked);
+                const text = maskAmounts(sanitizeDisplayText(n.message), isMasked);
                 const body = (
                   <>
                     <span className="list-row__icon" aria-hidden="true">

@@ -1,7 +1,4 @@
 import { SADAQAH_HADITH } from "@/content/lessons";
-import { getMalaysiaSeason, malaysiaDateIso } from "@/content/ramadan";
-import { motion } from "framer-motion";
-import { useTheme } from "@/lib/theme";
 import { getKidCopy } from "@/lib/i18n";
 import { LessonCard } from "@/components/LessonCard";
 import { Term } from "@/components/ui/Term";
@@ -73,10 +70,7 @@ function KidSadaqah() {
     amount: number;
     cause: string;
   } | null>(null);
-  const { seasonPreview, reduced } = useTheme();
   const copy = getKidCopy(data?.ageGroup ?? "10-12");
-  const season = getMalaysiaSeason(new Date(), seasonPreview);
-  const [rayaOpen, setRayaOpen] = useState(false);
 
   useEffect(() => {
     document.title =
@@ -139,12 +133,6 @@ function KidSadaqah() {
       },
     );
   };
-
-  const givingDays = new Set(
-    (data?.txs ?? [])
-      .filter((t) => t.type === "SADAQAH")
-      .map((t) => malaysiaDateIso(new Date(t.created_at))),
-  ).size;
 
   const handleGiveAgain = () => {
     setSuccessInfo(null);
@@ -219,14 +207,16 @@ function KidSadaqah() {
               <p className="deposit-hero__amount tabular-nums">
                 <Money amount={sadaqahTotal} />
               </p>
-              <p
-                className="deposit-hero__link flex items-center gap-1.5"
-                style={{ cursor: "default", textDecoration: "none" }}
-              >
-                <span>{copy.wallet}</span>
-                <Money amount={balance} />
-                <span>· {copy.giveAnytime}</span>
-              </p>
+              <dl className="deposit-hero__stats" aria-label="Wallet summary">
+                <div className="deposit-hero__stat">
+                  <dt>{copy.wallet}</dt>
+                  <dd className="tabular-nums"><Money amount={balance} /></dd>
+                </div>
+                <div className="deposit-hero__stat">
+                  <dt>Giving</dt>
+                  <dd>{copy.giveAnytime}</dd>
+                </div>
+              </dl>
             </div>
             <div className="deposit-hero__mascot" aria-hidden="true">
               <AppIcon name="sadaqah" size={32} color="var(--on-brand-card)" />
@@ -246,93 +236,6 @@ function KidSadaqah() {
               text={`${SADAQAH_HADITH.text} ${SADAQAH_HADITH.source}. This is practice money. Ask your parent to pass it on.`}
             />
           </div>
-
-          {season.mode !== "none" && (
-            <section
-              aria-label={season.mode === "raya" ? "Raya mode" : "Ramadan mode"}
-              className="rounded-3xl bg-[var(--season-night)] p-5 text-[var(--season-lamp)] space-y-4"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-display text-base font-bold text-[var(--season-text)]">
-                  {season.mode === "raya" ? "Hari Raya" : "Ramadan"}
-                </span>
-                <span className="rounded-full bg-[var(--season-night-2)] px-3 py-1 text-xs font-bold text-[var(--season-lamp)]">
-                  {season.mode === "raya"
-                    ? `Syawal Day ${season.syawalDay}`
-                    : `Day ${season.ramadanDay} of 30`}
-                </span>
-              </div>
-
-              <div className="rounded-2xl bg-[var(--season-night-2)] p-4 text-center space-y-3">
-                <div className="mx-auto relative h-14 w-14 overflow-hidden rounded-full bg-[var(--season-night)]">
-                  <motion.div
-                    initial={reduced ? false : { x: -28 }}
-                    animate={{ x: Math.round(-28 + (season.ramadanDay / 30) * 28) }}
-                    transition={reduced ? { duration: 0.12 } : { duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                    className="h-14 w-14 rounded-full bg-[var(--season-lamp)]"
-                  />
-                </div>
-                <p className="text-xs text-[color-mix(in_srgb,var(--season-text)_85%,transparent)]">
-                  A little each day. One lamp lights for every day you give (no points in Ramadan mode).
-                </p>
-                <div
-                  className="mx-auto grid max-w-[260px] grid-cols-10 gap-1.5"
-                  aria-label={`${Math.min(30, givingDays)} pelita lamps lit`}
-                >
-                  {Array.from({ length: 30 }).map((_, idx) => {
-                    const lit = idx < Math.max(givingDays, season.mode === "ramadan" ? 1 : 0);
-                    return (
-                      <span
-                        key={idx}
-                        className={`h-4 w-4 rounded-full ${
-                          lit ? "bg-[var(--season-lamp)] shadow-[0_0_8px_var(--season-lamp)]" : "bg-[var(--season-lamp-off)]"
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-
-              {season.mode === "raya" && (
-                <div className="rounded-2xl bg-[var(--season-night-2)] p-4 text-center space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => setRayaOpen((v) => !v)}
-                    className="min-h-[44px] rounded-xl bg-[var(--season-green)] px-4 py-2 text-xs font-bold text-white"
-                  >
-                    {rayaOpen ? "Close Raya packet" : "Open Raya packet"}
-                  </button>
-                  <div className="mx-auto max-w-[220px] overflow-hidden rounded-2xl bg-[var(--season-green)] p-4 text-[var(--season-text)]">
-                    <motion.div
-                      animate={
-                        rayaOpen
-                          ? reduced
-                            ? { opacity: 1 }
-                            : { rotateX: 160 }
-                          : { rotateX: 0 }
-                      }
-                      transition={reduced ? { duration: 0.12 } : { type: "spring", stiffness: 195, damping: 20.1 }}
-                      className="mx-auto mb-2 h-6 w-24 rounded-t-xl bg-[var(--season-green-2)]"
-                    />
-                    {rayaOpen && (
-                      <motion.div
-                        initial={reduced ? { opacity: 0 } : { y: 46, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        transition={reduced ? { duration: 0.12 } : { duration: 0.4, ease: "easeOut" }}
-                        className="rounded-xl bg-[var(--season-lamp)] px-3 py-2 text-xs font-extrabold text-[var(--on-sun)]"
-                      >
-                        Duit raya from {data.parent?.display_name || "Parent"}
-                      </motion.div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <p className="text-[11px] leading-relaxed text-[color-mix(in_srgb,var(--season-text)_75%,transparent)]">
-                {season.sightingNote}
-              </p>
-            </section>
-          )}
 
           <div className="promo-banner promo-banner--aqua">
             <div className="max-w-[70%]">

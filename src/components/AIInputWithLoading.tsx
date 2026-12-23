@@ -12,7 +12,7 @@ export interface AIInputWithLoadingProps {
   onSubmit: (value: string) => void | Promise<void>;
   className?: string;
 }
-export function AIInputWithLoading({ id = "penny-input", placeholder = "Ask about saving, spending, or where to tap", minHeight = 56, maxHeight = 160, busy, onSubmit, className }: AIInputWithLoadingProps) {
+export function AIInputWithLoading({ id = "penny-input", placeholder = "Ask Penny...", minHeight = 52, maxHeight = 120, busy, onSubmit, className }: AIInputWithLoadingProps) {
   const [value, setValue] = useState("");
   const submitting = useRef(false);
   const { textareaRef } = useAutoResizeTextarea({ minHeight, maxHeight, value });
@@ -22,12 +22,33 @@ export function AIInputWithLoading({ id = "penny-input", placeholder = "Ask abou
     try { await onSubmit(value.trim()); setValue(""); }
     finally { submitting.current = false; }
   };
-  return <div className={cn("w-full px-4 py-2", className)}>
+  return <div className={cn("w-full px-3 pt-2.5 pb-1.5", className)}>
     <label htmlFor={id} className="sr-only">Ask Penny</label>
-    <div className="relative">
-      <Textarea id={id} ref={textareaRef} value={value} onChange={e => setValue(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } }} placeholder={placeholder} maxLength={2000} disabled={busy} className="resize-none rounded-3xl pl-4 pr-14 py-4 leading-snug" style={{ minHeight, maxHeight }} />
-      <button type="button" onClick={() => void submit()} disabled={busy || !value.trim()} aria-label="Send message to Penny" className="absolute right-2 bottom-2 w-11 h-11 flex items-center justify-center rounded-full bg-[var(--primary)] text-white disabled:opacity-50"><AppIcon name="send" size={20} aria-hidden="true" /></button>
+    <div className="relative flex items-end">
+      <Textarea
+        id={id}
+        ref={textareaRef}
+        rows={1}
+        value={value}
+        onChange={e => setValue(e.target.value)}
+        onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } }}
+        placeholder={placeholder}
+        maxLength={2000}
+        disabled={busy}
+        className="resize-none rounded-2xl border-[var(--line-strong)] bg-[var(--surface-soft,var(--canvas))] pl-4 py-3 text-base leading-snug text-[var(--ink)] placeholder:text-[var(--text-3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
+        style={{ minHeight, maxHeight, paddingRight: 56 }}
+      />
+      <button
+        type="button"
+        onClick={() => void submit()}
+        disabled={busy || !value.trim()}
+        aria-label="Send message to Penny"
+        style={{ width: 44, height: 44, minWidth: 44, minHeight: 44, right: 4, bottom: 4 }}
+        className="absolute flex items-center justify-center rounded-xl bg-[var(--primary)] text-white transition-transform active:scale-95 disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
+      >
+        <AppIcon name="send" size={20} aria-hidden="true" />
+      </button>
     </div>
-    <p className="mt-1 text-xs text-[var(--text-secondary)]">{busy ? "Waiting for Penny’s answer…" : <><span className="pointer-coarse:hidden">Enter to send · Shift + Enter for a new line. </span>Never share your PIN.</>}</p>
+    {busy && <p className="mt-1 mb-0 text-xs text-[var(--text-secondary)]">Waiting for Penny’s answer...</p>}
   </div>;
 }

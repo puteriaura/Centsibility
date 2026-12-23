@@ -1,7 +1,11 @@
 import { AppIcon } from "@/components/ui/app-icon";
+import { useLang } from "@/lib/theme";
+import { getLandingCopy } from "@/lib/i18n";
 import pennyGuide from "@/assets/penny/guide.svg";
 
 export function LandingFeatures() {
+  const [lang] = useLang();
+  const copy = getLandingCopy(lang);
   return (
     <section
       id="how"
@@ -9,19 +13,15 @@ export function LandingFeatures() {
       aria-labelledby="features-title"
     >
       <div className="landing-section-intro">
-        <span className="landing-kicker">How it works</span>
-        <h2 id="features-title">Save, borrow, give.</h2>
-        <p>All three happen in one wallet that you can see.</p>
+        <span className="landing-kicker">{copy.featuresKicker}</span>
+        <h2 id="features-title">{copy.featuresTitle}</h2>
+        <p>{copy.featuresBody}</p>
       </div>
       <article className="landing-product-row">
         <div className="landing-product-copy">
-          <span className="landing-product-label">Tabung</span>
-          <h3>A tabung for the thing they actually want.</h3>
-          <p>
-            They name the goal, set the price and watch the ring fill up with
-            each deposit. You can top it up with a Hibah gift. It's a gift,
-            never a promised return.
-          </p>
+          <span className="landing-product-label">{copy.tabungLabel}</span>
+          <h3>{copy.tabungTitle}</h3>
+          <p>{copy.tabungBody}</p>
         </div>
         <div className="landing-product-art">
           <div className="landing-example-card landing-goal-card">
@@ -30,8 +30,8 @@ export function LandingFeatures() {
                 <AppIcon name="sprout" size={22} />
               </span>
               <div>
-                <small>Tabung</small>
-                <b>New bicycle</b>
+                <small>{copy.tabungLabel}</small>
+                <b>{copy.tabungCardName}</b>
               </div>
             </div>
             <div className="landing-ring-wrap">
@@ -53,22 +53,19 @@ export function LandingFeatures() {
               </svg>
               <div className="landing-ring-label">
                 <b>87%</b>
-                <small>saved</small>
+                <small>{copy.tabungSaved}</small>
               </div>
             </div>
-            <p className="landing-example-line">RM174 of RM200</p>
-            <span className="landing-pill">+RM5 Hibah gift</span>
+            <p className="landing-example-line">{copy.tabungCardProgress}</p>
+            <span className="landing-pill">{copy.tabungGiftPill}</span>
           </div>
         </div>
       </article>
       <article className="landing-product-row landing-product-reverse">
         <div className="landing-product-copy">
-          <span className="landing-product-label">Qard al-Hasan</span>
-          <h3>Borrowing from family, done properly.</h3>
-          <p>
-            Your child asks for a small loan. You agree on when it gets paid
-            back, then you both sign. No interest, no late fees.
-          </p>
+          <span className="landing-product-label">{copy.qardLabel}</span>
+          <h3>{copy.qardTitle}</h3>
+          <p>{copy.qardBody}</p>
         </div>
         <div className="landing-product-art">
           <div className="landing-example-card landing-agreement">
@@ -76,30 +73,30 @@ export function LandingFeatures() {
               <span className="landing-example-icon">
                 <AppIcon name="loan" size={22} />
               </span>
-              <b>Loan agreement</b>
+              <b>{copy.qardCardTitle}</b>
             </div>
             <dl>
               <div>
-                <dt>Borrow</dt>
+                <dt>{copy.qardBorrow}</dt>
                 <dd>RM20</dd>
               </div>
               <div>
-                <dt>Pay back by</dt>
+                <dt>{copy.qardDue}</dt>
                 <dd>30 Nov</dd>
               </div>
               <div>
-                <dt>Interest</dt>
+                <dt>{copy.qardInterest}</dt>
                 <dd>RM0</dd>
               </div>
             </dl>
             <div className="landing-signatures">
               <span>
                 <AppIcon name="check" size={18} />
-                Aiman signed
+                {copy.qardKidSigned}
               </span>
               <span>
                 <AppIcon name="check" size={18} />
-                Parent signed
+                {copy.qardParentSigned}
               </span>
             </div>
           </div>
@@ -107,13 +104,9 @@ export function LandingFeatures() {
       </article>
       <article className="landing-product-row">
         <div className="landing-product-copy">
-          <span className="landing-product-label">Sadaqah and Zakat</span>
-          <h3>Some of it goes to others.</h3>
-          <p>
-            Kids give Sadaqah to causes like local masjids and clean water
-            projects. The Zakat calculator walks through Nisab and the 2.5%
-            rate, one step at a time.
-          </p>
+          <span className="landing-product-label">{copy.givingLabel}</span>
+          <h3>{copy.givingTitle}</h3>
+          <p>{copy.givingBody}</p>
         </div>
         <div className="landing-product-art">
           <div className="landing-example-card landing-giving">
@@ -123,14 +116,14 @@ export function LandingFeatures() {
               </span>
               <div>
                 <small>Sadaqah</small>
-                <b>Clean water</b>
+                <b>{copy.givingCause}</b>
               </div>
             </div>
             <p className="landing-example-amount">RM5</p>
-            <p className="landing-example-line">From Aiman's wallet</p>
+            <p className="landing-example-line">{copy.givingFrom}</p>
             <div className="landing-zakat-note">
               <AppIcon name="scale" size={20} />
-              <span>Zakat: 2.5% above Nisab</span>
+              <span>{copy.givingZakatNote}</span>
             </div>
           </div>
         </div>
@@ -144,19 +137,15 @@ export function LandingFeatures() {
           height={150}
         />
         <div>
-          <h3>Penny explains the tricky bits.</h3>
-          <p>
-            Missions and quick quizzes earn reward points. Penny answers money
-            questions in plain words. Short verses and Hadith give the choices
-            some context.
-          </p>
+          <h3>{copy.pennyTitle}</h3>
+          <p>{copy.pennyBody}</p>
           <div className="landing-learning-chips">
             {[
-              { icon: "missions", label: "Missions" },
-              { icon: "gift", label: "Rewards" },
-              { icon: "chat", label: "Ask Penny" },
+              { icon: "missions", label: copy.pennyChipMissions },
+              { icon: "gift", label: copy.pennyChipRewards },
+              { icon: "chat", label: copy.pennyChipAsk },
             ].map((item) => (
-              <span key={item.label}>
+              <span key={item.icon}>
                 <AppIcon name={item.icon} size={18} />
                 {item.label}
               </span>

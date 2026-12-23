@@ -9,7 +9,7 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { sfx } from "@/lib/sounds";
 
 export function PennyDrawer() {
-  const { isOpen, closePenny, mode } = usePenny();
+  const { isOpen, closePenny, mode, messages, newChat } = usePenny();
   const navigate = useNavigate();
   const wide = useWideLayout();
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -50,6 +50,20 @@ export function PennyDrawer() {
             <span className="penny-chat__beta">Beta</span>
           </div>
           <div className="penny-drawer__header-actions">
+            {messages.length > 1 && (
+              <button
+                type="button"
+                data-vaul-no-drag
+                className="shell-icon-btn min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+                aria-label="New chat"
+                onClick={() => {
+                  sfx.tap();
+                  newChat();
+                }}
+              >
+                <AppIcon name="plus" size={20} />
+              </button>
+            )}
             <Drawer.Close asChild>
               <button
                 type="button"

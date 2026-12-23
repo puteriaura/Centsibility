@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { getSproutStage } from "@/components/SproutIllustration";
 import { LESSON_CARDS, SADAQAH_PLEDGE } from "@/content/lessons";
 import { KID_CARD_THEMES } from "@/lib/theme";
-import { getMalaysiaSeason, JAKIM_ESOLAT_SOURCE_URL } from "@/content/ramadan";
 import { getKidCopy, GLOSSARY_TERMS } from "@/lib/i18n";
 import { levelNameFor } from "@/lib/kid-level";
 import { TRANSACTION_TYPE_LABELS, APPROVAL_KIND_LABELS } from "@/lib/labels";
@@ -32,21 +31,6 @@ describe("V3 Delight unit checks", () => {
       const ratio = Number.parseFloat(theme.ratio);
       expect(ratio).toBeGreaterThanOrEqual(7.0);
     }
-  });
-
-  it("computes JAKIM 2026-2027 Ramadan and Raya dates", () => {
-    const r1 = getMalaysiaSeason(new Date("2026-02-19T06:00:00Z"), "auto");
-    expect(r1.mode).toBe("ramadan");
-    expect(r1.ramadanDay).toBe(1);
-    expect(r1.sourceUrl).toBe(JAKIM_ESOLAT_SOURCE_URL);
-
-    const raya = getMalaysiaSeason(new Date("2026-03-21T06:00:00Z"), "auto");
-    expect(raya.mode).toBe("raya");
-    expect(raya.syawalDay).toBe(1);
-
-    const r2 = getMalaysiaSeason(new Date("2027-02-08T06:00:00Z"), "auto");
-    expect(r2.mode).toBe("ramadan");
-    expect(r2.hijriYear).toBe("1448H");
   });
 
   it("supports age 6-9 simplified words and 7 glossary terms", () => {

@@ -129,6 +129,9 @@
 }
 
 /* Header */
+.landing-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
 .landing-nav {
   display: flex;
   align-items: center;
@@ -194,7 +197,7 @@
   padding-block: 30px 70px;
 }
 .landing-hero h1 {
-  font: 800 4.25rem/0.98 var(--font-display);
+  font: 800 4.25rem/1.05 var(--font-display);
   margin: 18px 0 20px;
   letter-spacing: -0.01em;
 }
@@ -315,7 +318,7 @@
   margin-bottom: 40px;
 }
 .landing-section-intro h2 {
-  font: 800 3rem/1.04 var(--font-display);
+  font: 800 3rem/1.08 var(--font-display);
   margin: 14px 0 12px;
 }
 .landing-section-intro p {
@@ -524,7 +527,32 @@
   padding-bottom: 90px;
   border-block: 1px solid var(--line);
 }
+.landing-showcase-tabs {
+  display: none;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--action-tint);
+  margin-bottom: 24px;
+}
+.landing-showcase-tabs button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-2);
+  font: 600 0.875rem var(--font-text);
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.landing-showcase-tabs button.is-active {
+  background: var(--surface);
+  color: var(--action-text);
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(15 29 50 / 0.1);
+}
 .landing-phones {
+  --phone-scale: 0.62;
   display: flex;
   gap: 44px;
   justify-content: center;
@@ -533,8 +561,17 @@
 .landing-phones figure {
   flex: none;
 }
+.landing-phone-frame {
+  width: calc(390px * var(--phone-scale));
+  height: calc(844px * var(--phone-scale));
+  position: relative;
+  margin-inline: auto;
+}
 .landing-phone-scale {
-  zoom: 0.62;
+  width: 390px;
+  height: 844px;
+  transform: scale(var(--phone-scale));
+  transform-origin: top left;
 }
 .landing-phones figcaption {
   font: 600 0.9375rem var(--font-text);
@@ -1222,15 +1259,21 @@
     margin-top: 44px;
     padding-bottom: 60px;
   }
-  .landing-phones {
-    justify-content: flex-start;
-    overflow-x: auto;
-    margin: 0 -20px;
-    padding: 0 20px 10px;
-    gap: 26px;
+  .landing-showcase-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .landing-phone-scale {
-    zoom: 0.58;
+  .landing-phones {
+    --phone-scale: 0.74;
+    justify-content: center;
+    padding: 4px 0 8px;
+    gap: 0;
+  }
+  .landing-phones figure {
+    display: none;
+  }
+  .landing-phones figure.is-active {
+    display: block;
   }
   .landing-family-views {
     grid-template-columns: 1fr;
@@ -1429,9 +1472,8 @@
     padding-inline: 32px;
   }
   .landing-phones {
+    --phone-scale: 0.56;
     gap: 26px;
-  }
-  .landing-phones {
     flex-wrap: wrap;
   }
   .landing-principles-grid {
@@ -1472,12 +1514,6 @@
     width: 120px;
     height: 120px;
     order: -1;
-  }
-  .landing-phones {
-    scroll-snap-type: x mandatory;
-  }
-  .landing-phones figure {
-    scroll-snap-align: start;
   }
   .landing-fact {
     min-width: 0;
@@ -1528,7 +1564,73 @@
 }
 @media (max-width: 374px) {
   .landing-hero h1 {
-    font-size: 2.65rem;
+    font-size: 2.5rem;
+  }
+  .landing-brand {
+    font-size: 1.1875rem;
+  }
+  .landing-phones {
+    --phone-scale: 0.68;
+  }
+}
+@media (max-width: 400px) {
+  .landing-wrap {
+    padding-inline: 14px;
+  }
+  .landing-nav {
+    gap: 6px;
+  }
+  .landing-brand {
+    gap: 6px;
+    font-size: 1.0625rem;
+  }
+  .landing-app-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .landing-mobile-actions {
+    gap: 4px;
+  }
+}
+@media (max-height: 500px) and (max-width: 960px) {
+  .landing-wrap {
+    padding-inline: 20px;
+  }
+  .landing-desktop-nav,
+  .landing-nav .landing-nav-actions {
+    display: none;
+  }
+  .landing-menu-toggle,
+  .landing-mobile-actions {
+    display: flex;
+  }
+  .landing-nav {
+    min-height: 56px;
+    padding-block: 6px;
+    gap: 10px;
+  }
+  .landing-mobile-menu {
+    display: grid;
+    gap: 2px;
+    padding-block: 6px 12px;
+  }
+  .landing-mobile-menu a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    color: var(--action-text);
+  }
+  .landing-hero {
+    padding-block: 8px 32px;
+    gap: 24px;
+  }
+  .landing-hero h1 {
+    font-size: 2.25rem;
+    margin: 10px 0 12px;
+  }
+  .landing-phones {
+    --phone-scale: 0.56;
   }
 }
 
