@@ -13,7 +13,11 @@
   const preference = readScoped("centsibility.appearance");
   const theme = preference === "dark" || (preference !== "light" && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
   document.documentElement.dataset.theme = theme;
+  document.documentElement.classList.toggle("dark", theme === "dark");
   document.documentElement.style.colorScheme = theme;
+  const kidTheme = readScoped("centsibility.kid-theme");
+  const validKidThemes = ["periwinkle", "pandan", "senja", "telang", "langit", "malam"];
+  document.documentElement.dataset.kidTheme = validKidThemes.indexOf(kidTheme) >= 0 ? kidTheme : "periwinkle";
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = theme === "dark" ? "#0F121A" : "#F5F6FA";
   document.documentElement.dataset.motion = readScoped("centsibility.reduce-animations") === "true" || matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full";

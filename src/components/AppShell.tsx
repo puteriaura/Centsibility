@@ -1,6 +1,6 @@
 import { useKidData } from "@/hooks/use-kid-data";
 import { useParentData } from "@/hooks/use-parent-data";
-import { edgeKidLogout } from "@/lib/edge";
+import { edgeKidLogout, edgeParentGetSelfAvatar } from "@/lib/edge";
 import { toast } from "sonner";
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
@@ -18,8 +18,8 @@ import { sfx } from "@/lib/sounds";
 import { SlidingPill } from "@/components/ui/sliding-pill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppIcon } from "@/components/ui/app-icon";
-import { useTheme } from "@/lib/theme";
-import { getKidCopy } from "@/lib/i18n";
+import { getKidCopy, getNavCopy } from "@/lib/i18n";
+import { useLang } from "@/lib/theme";
 import { AvatarBubble } from "@/components/AvatarBubble";
 import {
   endParentUnlock,
@@ -114,6 +114,23 @@ export function AppShell({
       const meta = session?.user?.user_metadata as
         { avatar?: string } | undefined;
       setParentAvatar(meta?.avatar || "phosphor:User");
+      if (session && !isParentBypassed()) {
+        let active = true;
+        void edgeParentGetSelfAvatar()
+          .then((res) => {
+            if (active && res.avatar) setParentAvatar(res.avatar);
+          })
+          .catch(() => {});
+        const handleParentAvatar = (e: Event) => {
+          const custom = e as CustomEvent<{ avatar?: string }>;
+          if (custom.detail?.avatar) setParentAvatar(custom.detail.avatar);
+        };
+        window.addEventListener("centsibility:parent-avatar", handleParentAvatar);
+        return () => {
+          active = false;
+          window.removeEventListener("centsibility:parent-avatar", handleParentAvatar);
+        };
+      }
     } else {
       const handleAvatar = (e: Event) => {
         const custom = e as CustomEvent<{ avatar?: string }>;
@@ -159,12 +176,10 @@ export function AppShell({
   const immersive =
     pathname.startsWith("/kid/chat") || pathname.startsWith("/parent/penny");
   const kind = screenKind(pathname, mode);
-  const showDock = !immersive && kind !== "detail";
 
   const shellClass = [
     "app-shell",
     immersive ? "app-shell--immersive" : "",
-    !showDock && !immersive ? "app-shell--no-dock" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -188,7 +203,7 @@ export function AppShell({
         {children}
       </main>
       {mode === "kid" ? <KidUnread publish={setUnread} /> : <ParentWaiting publish={setWaiting} />}
-      <BottomNav mode={mode} unread={mode === "parent" ? waiting : unread} hiddenOnPhone={!showDock} />
+      <BottomNav mode={mode} unread={mode === "parent" ? waiting : unread} hiddenOnPhone={immersive} />
       <ShellAccount mode={mode} kind={immersive ? "immersive" : kind} kidName={kid?.name} kidAvatar={kidAvatar} parentAvatar={parentAvatar} unread={unread} />
       <AppearanceDialog />
     </div>
@@ -224,11 +239,13 @@ function FullPageLoader() {
 
 function PennyButton({ title }: { title: string }) {
   const { openPenny } = usePenny();
+  const [lang] = useLang();
+  const navCopy = getNavCopy(lang);
   return (
     <button
       type="button"
       className="shell-icon-btn"
-      aria-label="Ask Penny"
+      aria-label={navCopy.askPenny}
       onClick={() => {
         sfx.pop();
         openPenny({ context: { page: title } });
@@ -244,6 +261,8 @@ function ShellAccount({ mode, kind, kidName, kidAvatar, parentAvatar, unread }: 
 }) {
   const isKid = mode === "kid";
   const nav = useNavigate();
+  const [lang] = useLang();
+  const navCopy = getNavCopy(lang);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -316,7 +335,7 @@ function ShellAccount({ mode, kind, kidName, kidAvatar, parentAvatar, unread }: 
               size={30}
               kind={isKid ? "kid" : "parent"}
             />
-            <span className="shell-account__label">Profile</span>
+            <span className="shell-account__label">{navCopy.profile}</span>
           </button>
 
           {menuOpen && (
@@ -376,7 +395,7 @@ function ShellAccount({ mode, kind, kidName, kidAvatar, parentAvatar, unread }: 
                 onClick={closeThen(() => void logout())}
               >
                 <AppIcon name="exit" size={18} />
-                Sign out
+                {navCopy.signOut}
               </button>
             </div>
           )}
@@ -391,7 +410,7 @@ function ShellAccount({ mode, kind, kidName, kidAvatar, parentAvatar, unread }: 
               onClick={() => sfx.tap()}
             >
               <AppIcon name="bell" size={22} />
-              <span className="shell-account__label">Notifications</span>
+              <span className="shell-account__label">{navCopy.notifications}</span>
               {unread > 0 && (
                 <span className="shell-count" aria-hidden="true">
                   {unread > 9 ? "9+" : unread}
@@ -407,7 +426,7 @@ function ShellAccount({ mode, kind, kidName, kidAvatar, parentAvatar, unread }: 
               onClick={() => sfx.tap()}
             >
               <AppIcon name="bell" size={22} />
-              <span className="shell-account__label">Notifications</span>
+              <span className="shell-account__label">{navCopy.notifications}</span>
               {unread > 0 && (
                 <span className="shell-count" aria-hidden="true">
                   {unread > 9 ? "9+" : unread}
@@ -430,7 +449,10 @@ function TopBar({
   const isKid = mode === "kid";
   const { openPenny } = usePenny();
   const currentPath = useRouterState({ select: (s) => s.matches[s.matches.length - 1]?.pathname ?? s.location.pathname });
-  const title = pageTitle(currentPath, mode);
+  const currentSearch = useRouterState({ select: (s) => s.location.search as { tab?: string } | string | undefined });
+  const [lang] = useLang();
+  const navCopy = getNavCopy(lang);
+  const title = pageTitle(currentPath, mode, currentSearch);
 
   if (isKid && trimSlash(currentPath) === "/kid/card") {
     return (
@@ -459,7 +481,7 @@ function TopBar({
         ) : (
           <img src="/icons/centsibility-app.svg" alt="Centsibility" width={36} height={36} className="shell-topbar__logo" />
         )}
-        <div className="shell-home-title font-display font-bold text-[var(--ink)] leading-[1.25] tracking-[-0.01em]" aria-hidden="true">Home</div>
+        <div className="shell-home-title font-display font-bold text-[var(--ink)] leading-[1.25] tracking-[-0.01em]" aria-hidden="true">{navCopy.home}</div>
         <div className="shell-topbar__left" />
         <div className="shell-topbar__right" />
       </header>
@@ -502,18 +524,27 @@ function TopBar({
 
 function BottomNav({ mode, unread, hiddenOnPhone }: { mode: Mode; unread: number; hiddenOnPhone: boolean }) {
   const pathname = useRouterState({ select: (s) => s.matches[s.matches.length - 1]?.pathname ?? s.location.pathname });
-  const { lang } = useTheme();
-  const copy = getKidCopy(lang);
+  const [lang] = useLang();
+  const kidCopy = getKidCopy(undefined, lang);
+  const navCopy = getNavCopy(lang);
   const kidLabels: Record<string, string> = {
-    "/kid": copy.home,
-    "/kid/wallet": copy.wallet,
-    "/kid/transfer": copy.send,
-    "/kid/insights": copy.insights,
-    "/kid/more": copy.more,
+    "/kid": kidCopy.home,
+    "/kid/wallet": kidCopy.wallet,
+    "/kid/transfer": kidCopy.send,
+    "/kid/insights": kidCopy.insights,
+    "/kid/more": kidCopy.more,
   };
-  const items = NAV[mode].map((it) =>
-    mode === "kid" && kidLabels[it.to] ? { ...it, label: kidLabels[it.to] } : it,
-  );
+  const parentLabels: Record<string, string> = {
+    "/parent": navCopy.home,
+    "/parent/approvals": navCopy.approvals,
+    "/parent/transfer": navCopy.send,
+    "/parent/insights": navCopy.insights,
+    "/parent/settings": navCopy.settings,
+  };
+  const items = NAV[mode].map((it) => {
+    const labelMap = mode === "kid" ? kidLabels : parentLabels;
+    return labelMap[it.to] ? { ...it, label: labelMap[it.to] } : it;
+  });
 
   const { openPenny } = usePenny();
 

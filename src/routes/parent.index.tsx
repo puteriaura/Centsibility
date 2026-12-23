@@ -1,16 +1,12 @@
 import { PRIVACY_NOTICE_VERSION } from "../../supabase/functions/_shared/privacy-version";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { type CSSProperties, useMemo, useState } from "react";
 import { useAuth } from "@/providers/auth";
 import { QuoteCard } from "@/components/QuoteCard";
 import { useParentData } from "@/hooks/use-parent-data";
 import {
   edgeParentCreateKid,
   edgeParentDeleteKid,
-  edgeParentListChores,
-  edgeParentCreateChore,
-  edgeParentResolveChore,
-  type ChoreItem,
 } from "@/lib/edge";
 import { CrewMemberCard } from "@/features/parent/components";
 import { ParentLoadError } from "@/features/parent/components/ParentLoadError";
@@ -24,8 +20,10 @@ import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { AppIcon } from "@/components/ui/app-icon";
 import { cleanApprovalReason } from "@/lib/qard";
-import { approvalKindLabel, choreStatusLabel } from "@/lib/labels";
+import { approvalKindLabel } from "@/lib/labels";
 import { getBalanceSummary } from "@/lib/finance";
+import { useLang } from "@/lib/theme";
+import { getParentCopy } from "@/lib/i18n";
 
 import { BalanceCard } from "@/components/banking";
 import { Money, useMoney } from "@/features/privacy";
@@ -37,6 +35,8 @@ export const Route = createFileRoute("/parent/")({
 
 function ParentHome() {
   const { user } = useAuth();
+  const [lang] = useLang();
+  const parentCopy = getParentCopy(lang);
   const needsComfortName = !(user?.user_metadata as { comfort_name?: string } | undefined)?.comfort_name;
   const { isMasked, locked, toggleHidden, openUnlockSheet } = useMoney();
   const {
@@ -64,63 +64,6 @@ function ParentHome() {
   const [newKidBirthDate, setNewKidBirthDate] = useState("");
   const [generating, setGenerating] = useState(false);
   const [setupCode, setSetupCode] = useState<string | null>(null);
-  const [chores, setChores] = useState<ChoreItem[]>([]);
-  const [choreTitle, setChoreTitle] = useState("");
-  const [choreAmount, setChoreAmount] = useState("2.00");
-  const [choreKidId, setChoreKidId] = useState("");
-  const [choreBusy, setChoreBusy] = useState(false);
-
-  useEffect(() => {
-    void edgeParentListChores()
-      .then((res) => setChores(res.chores ?? []))
-      .catch(() => {});
-  }, [lastLoadedAt]);
-
-  useEffect(() => {
-    if (!choreKidId && kids.length > 0) setChoreKidId(kids[0].id);
-  }, [kids, choreKidId]);
-
-  const handleCreateChore = async () => {
-    const targetKid = choreKidId || kids[0]?.id;
-    const amt = Number(choreAmount);
-    if (!targetKid || !choreTitle.trim() || !Number.isFinite(amt) || amt <= 0) {
-      toast.error("Enter a chore title and amount");
-      return;
-    }
-    setChoreBusy(true);
-    try {
-      const res = await edgeParentCreateChore({
-        kidId: targetKid,
-        title: choreTitle.trim(),
-        amount: amt,
-      });
-      if (res.chore) setChores((prev) => [res.chore, ...prev]);
-      setChoreTitle("");
-      sfx.success();
-      toast.success("Chore sent to child");
-    } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Could not create chore");
-    } finally {
-      setChoreBusy(false);
-    }
-  };
-
-  const handleResolveChore = async (choreId: string, decision: "APPROVED" | "DECLINED") => {
-    setChoreBusy(true);
-    try {
-      const res = await edgeParentResolveChore({ choreId, decision });
-      if (res.chore) {
-        setChores((prev) => prev.map((c) => (c.id === choreId ? res.chore : c)));
-      }
-      sfx.success();
-      toast.success(decision === "APPROVED" ? "Chore approved and credited" : "Chore not approved. No money was added.");
-      await refresh();
-    } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Could not update chore");
-    } finally {
-      setChoreBusy(false);
-    }
-  };
 
   const filteredKids = useMemo(() => {
     const q = kidQuery.trim().toLowerCase();
@@ -246,14 +189,18 @@ function ParentHome() {
           lastLoadedAt={lastLoadedAt}
         />
       )}
-      <BalanceCard className="home-balance" title="Family total" balance={familyTotal} confirmed={!loading && !error}
-        subtitle={`${kids.length} ${kids.length === 1 ? "child" : "children"}`}
+      <BalanceCard className="home-balance" title={parentCopy.familyTotal} balance={familyTotal} confirmed={!loading && !error}
+        subtitle={parentCopy.childrenCount(kids.length)}
         hideBalance={isMasked} onToggleHide={() => locked ? openUnlockSheet() : toggleHidden()}
-        tag={pendingCount > 0 ? `${pendingCount} to approve` : undefined} />
-      <nav className="quick-grid" aria-label="Shortcuts">
-        {[{ to: "/parent/transfer", label: "Send", icon: "send" }, { to: "/parent/approvals", label: "Approve", icon: "approve" }, { to: "/parent/reports", label: "Statements", icon: "reports" }].map(item =>
+        tag={pendingCount > 0 ? parentCopy.waitingPill(pendingCount) : undefined} />
+      <nav
+        className="quick-grid"
+        aria-label="Shortcuts"
+        style={{ "--quick-cols": 3 } as CSSProperties}
+      >
+        {[{ to: "/parent/transfer", label: parentCopy.send, icon: "send" }, { to: "/parent/reports", label: parentCopy.statements, icon: "reports" }].map(item =>
           <Link key={item.label} to={item.to} className="quick-btn" onClick={() => sfx.tap()}><span className="quick-circle"><AppIcon name={item.icon} size={28} /></span><span className="quick-label">{item.label}</span></Link>)}
-        <button type="button" className="quick-btn" onClick={openRecruit}><span className="quick-circle"><AppIcon name="userplus" size={28} /></span><span className="quick-label">Add child</span></button>
+        <button type="button" className="quick-btn" onClick={openRecruit}><span className="quick-circle"><AppIcon name="userplus" size={28} /></span><span className="quick-label">{parentCopy.addChild}</span></button>
       </nav>
       </div>
       <div className="page-split__details">
@@ -265,12 +212,12 @@ function ParentHome() {
             action={
               pendingCount > 0 ? (
                 <Link to="/parent/approvals" onClick={() => sfx.tap()}>
-                  See all
+                  {parentCopy.seeAll}
                 </Link>
               ) : undefined
             }
           >
-            Needs you
+            {parentCopy.needsYou}
           </SectionTitle>
           <div className="list-panel">
             {approvals.slice(0, 3).map((a) => (
@@ -322,88 +269,11 @@ function ParentHome() {
       )}
 
       <div className="parent-home__reflection"><QuoteCard variant="parent" /></div>
-      <section aria-label="Chores" className="mt-4 space-y-3">
-        <SectionTitle className="mt-2">Chores</SectionTitle>
-        <Card className="p-4 border border-[var(--border)] space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <Input
-              aria-label="Chore title"
-              placeholder="e.g. Fold laundry"
-              value={choreTitle}
-              onChange={(e) => setChoreTitle(e.target.value)}
-            />
-            <Input
-              aria-label="Chore reward RM"
-              type="number"
-              min="0.50"
-              step="0.50"
-              value={choreAmount}
-              onChange={(e) => setChoreAmount(e.target.value)}
-            />
-            <Button
-              type="button"
-              variant="primary"
-              disabled={choreBusy || kids.length === 0}
-              onClick={() => void handleCreateChore()}
-            >
-              Add chore
-            </Button>
-          </div>
-          {chores.length > 0 && (
-            <div className="space-y-2 pt-2 border-t border-[var(--border)]">
-              {chores.slice(0, 5).map((c) => {
-                const kidName = kids.find((k) => k.id === c.kid_id)?.name ?? "Child";
-                return (
-                  <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="min-w-0 flex-[1_1_10rem]">
-                      <p className="font-bold text-[var(--ink)] truncate m-0">
-                        {kidName} · {c.title}
-                      </p>
-                      <p className="text-[var(--text-2)] m-0">
-                        RM{Number(c.amount).toFixed(2)} · {choreStatusLabel(c.status, kidName)}
-                      </p>
-                    </div>
-                    {c.status === "DONE" && (
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="primary"
-                          disabled={choreBusy}
-                          onClick={() => void handleResolveChore(c.id, "APPROVED")}
-                        >
-                          Approve
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={choreBusy}
-                          onClick={() => void handleResolveChore(c.id, "DECLINED")}
-                        >
-                          Decline
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </Card>
-      </section>
       </div>
 
       <div className="parent-home__children space-y-3">
-        <SectionTitle
-          className="mb-0"
-          action={
-            <Button type="button" variant="ghost" size="sm" onClick={openRecruit}>
-              <AppIcon name="plus" size={16} /> Add child
-            </Button>
-          }
-        >
-          Children
+        <SectionTitle className="mb-0">
+          {parentCopy.children}
         </SectionTitle>
 
         {hasLoaded && !error && kids.length === 0 ? (

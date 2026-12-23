@@ -175,7 +175,8 @@
     box-shadow: none;
   }
   .shell-navitem--active:not(.shell-navitem--center) {
-    background: var(--action-tint);
+    background: var(--brand-card-tint, var(--action-tint));
+    border: 1px solid color-mix(in srgb, var(--brand-card-border, var(--line)) 45%, transparent);
   }
   .shell-account {
     position: fixed;
@@ -245,6 +246,7 @@
 
 @media (min-width: 1180px) {
   .app-shell,
+  .app-shell--immersive,
   :root[data-audience="parent"] .app-shell {
     --rail-width: 240px;
   }
@@ -312,7 +314,7 @@
     min-width: 0;
   }
   .page-split .quick-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--quick-cols, 4), minmax(0, 1fr));
     gap: 8px;
   }
   .page-split .quick-label {
@@ -401,7 +403,6 @@ button.shell-nav-logo-btn img {
   display: block;
   width: 40px;
   height: 40px;
-  border-radius: 22.5%;
 }
 button.shell-nav-logo-btn:active { transform: scale(.96); }
 :root[data-motion="reduced"] button.shell-nav-logo-btn:active { transform: none; }

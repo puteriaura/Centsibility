@@ -3,10 +3,14 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/providers/auth";
 import { adminBypassParent, ADMIN_BYPASS } from "@/lib/admin-bypass";
+import { useLang } from "@/lib/theme";
+import { getAuthCopy } from "@/lib/i18n";
+import { AuthBrandPanel } from "@/features/auth/AuthBrandPanel";
 import { AppIcon } from "@/components/ui/app-icon";
 import { toast } from "sonner";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+
+const LAST_AUTH_KEY = "centsibility.last-auth";
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Parent Login | Centsibility" }] }),
@@ -17,6 +21,17 @@ function Login() {
   const nav = useNavigate();
   const { session, loading } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [lang, setLang] = useLang();
+  const copy = getAuthCopy(lang);
+  const [lastAuth, setLastAuth] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      setLastAuth(window.localStorage.getItem(LAST_AUTH_KEY));
+    } catch {
+      setLastAuth(null);
+    }
+  }, []);
 
   useEffect(() => {
     if (!loading && session) nav({ to: "/parent" });
@@ -25,6 +40,11 @@ function Login() {
   const handleGoogleSignIn = async () => {
     setBusy(true);
     try {
+      try {
+        window.localStorage.setItem(LAST_AUTH_KEY, "google");
+      } catch {
+        // Ignore storage errors
+      }
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -53,181 +73,113 @@ function Login() {
   };
 
   return (
-    <main
-      style={{
-        minHeight: "100dvh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "2rem 1rem",
-        background: "var(--canvas)",
-      }}
-    >
-      <div style={{ width: "100%", maxWidth: "440px" }}>
-        {/* Brand Header */}
-        <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
-          <Link
-            to="/"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "0.6rem",
-              textDecoration: "none",
-              color: "var(--ink)",
-              fontWeight: 800,
-              fontSize: "1.375rem",
-              letterSpacing: "-0.02em",
-              minHeight: "44px",
-            }}
-          >
-            <span
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: "50%",
-                background: "var(--primary)",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "var(--white)",
-                boxShadow: "var(--shadow-sm)",
-              }}
-            >
-              <AppIcon name="penny" size={20} color="var(--white)" />
-            </span>
+    <div className="auth-shell">
+      <AuthBrandPanel lang={lang} />
+
+      <main className="auth-main">
+        <header className="auth-topbar">
+          <Link to="/" className="auth-brand">
+            <img src="/icons/centsibility-app.svg" alt="" width={34} height={34} />
             <span>Centsibility</span>
           </Link>
-          <p style={{ margin: "0.5rem 0 0", fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-            Family money, the Shariah way
-          </p>
-        </div>
+          <div className="auth-lang-toggle" role="group" aria-label="Language">
+            <button
+              type="button"
+              aria-pressed={lang === "en"}
+              onClick={() => setLang("en")}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              aria-pressed={lang === "ms"}
+              onClick={() => setLang("ms")}
+            >
+              BM
+            </button>
+          </div>
+        </header>
 
-        {/* Main Card */}
-        <Card variant="default" style={{ padding: "0.5rem" }}>
-          <CardHeader style={{ textAlign: "center", padding: "1.5rem 1.5rem 0.5rem" }}>
-            <h1 className="font-display font-bold text-[var(--ink)] m-0" style={{ fontSize: "1.35rem" }}>
-              Parent sign in
+        <section className="auth-panel">
+          <nav className="auth-role-switch" aria-label="Account type">
+            <Link to="/login" aria-current="page">
+              {copy.parentRole}
+            </Link>
+            <Link to="/kid-login">
+              {copy.kidRole}
+            </Link>
+          </nav>
+
+          <div className="mb-6">
+            <h1 className="m-0 font-display text-[28px] font-extrabold leading-tight tracking-tight text-[var(--ink)]">
+              {copy.parentHeading}
             </h1>
-            <CardDescription>
-              Use your Google account. New parents get an account automatically.
-            </CardDescription>
-          </CardHeader>
+            <p className="m-0 mt-1.5 text-[15px] leading-relaxed text-[var(--text-2)]">
+              {copy.parentSub}
+            </p>
+          </div>
 
-          <CardContent style={{ padding: "1rem 1.5rem 1.5rem" }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              <button
-                type="button"
-                onClick={handleGoogleSignIn}
-                disabled={busy}
-                aria-busy={busy}
-                style={{
-                  width: "100%",
-                  minHeight: "44px",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "0.75rem",
-                  padding: "0.625rem 1rem",
-                  borderRadius: "var(--radius-md)",
-                  border: "1px solid var(--border)",
-                  background: "var(--surface)",
-                  color: "var(--ink)",
-                  fontWeight: 600,
-                  fontSize: "0.9375rem",
-                  cursor: busy ? "not-allowed" : "pointer",
-                  opacity: busy ? 0.7 : 1,
-                  boxShadow: "var(--shadow-sm)",
-                  transition: "background var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard)",
-                }}
+          <div className="flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={busy}
+              className="auth-google-btn"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+                <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+                <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z" />
+                <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z" />
+                <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
+              </svg>
+              <span>{busy ? copy.googleLoading : copy.googleCta}</span>
+              {lastAuth === "google" && !busy && (
+                <span className="auth-last-used">{copy.lastUsed}</span>
+              )}
+            </button>
+
+            <p className="m-0 pt-2 text-center">
+              <Link
+                to="/privacy"
+                className="inline-flex min-h-[44px] items-center text-sm font-medium text-[var(--text-2)] underline underline-offset-4 hover:text-[var(--ink)]"
               >
-                {/* Google brand colors - the only permitted raw hex on this page per spec */}
-                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
-                  <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.616z" />
-                  <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" />
-                  <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.347 2.825.957 4.039l3.007-2.332z" />
-                  <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z" />
-                </svg>
-                <span>{busy ? "Connecting to Google…" : "Continue with Google"}</span>
-              </button>
+                {copy.privacy}
+              </Link>
+            </p>
+          </div>
 
-              <p style={{ margin: "0.25rem 0 0", fontSize: "0.75rem", color: "var(--text-muted)", textAlign: "center", lineHeight: 1.4 }}>
-                Use the same Google email as your existing parent account to keep your family's data.
+          {import.meta.env.DEV && (
+            <div className="mt-8 rounded-2xl border border-dashed border-[var(--line-strong)] bg-[var(--surface-subtle)] p-4">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    const { name } = await adminBypassParent();
+                    toast.success(`Signed in as ${name} (demo mode)`);
+                    nav({ to: "/parent" });
+                  } catch (err: unknown) {
+                    toast.error(err instanceof Error ? err.message : "Demo bypass failed");
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+                className="w-full"
+              >
+                <AppIcon name="shield" size={16} />
+                <span>Dev Mode: Demo Parent</span>
+              </Button>
+              <p className="m-0 mt-2 text-center text-xs text-[var(--text-2)]">
+                {ADMIN_BYPASS.parent.email
+                  ? `${ADMIN_BYPASS.parent.email} (skips PIN in dev)`
+                  : "Demo household (skips PIN in dev)"}
               </p>
             </div>
-
-            <hr style={{ border: "none", borderTop: "1px solid var(--border)", margin: "1.25rem 0" }} />
-
-            {/* Kid Login Redirection */}
-            <div style={{ textAlign: "center" }}>
-              <Link
-                to="/kid-login"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.4rem",
-                  fontSize: "0.875rem",
-                  color: "var(--action-text)",
-                  fontWeight: 600,
-                  textDecoration: "none",
-                  minHeight: "44px",
-                  padding: "0.5rem 0.75rem",
-                }}
-              >
-                <AppIcon name="kid" size={16} />
-                <span>Kid? Sign in with your code</span>
-              </Link>
-              <Link to="/privacy" className="flex min-h-[44px] items-center justify-center text-sm underline">Privacy notice</Link>
-            </div>
-
-            {/* Dev Demo Bypass */}
-            {import.meta.env.DEV && (
-              <div
-                style={{
-                  marginTop: "1.5rem",
-                  padding: "0.875rem",
-                  borderRadius: "0.875rem",
-                  background: "var(--surface-soft)",
-                  border: "1px dashed var(--border)",
-                  textAlign: "center",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.5rem",
-                }}
-              >
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    try {
-                      await adminBypassParent();
-                      toast.success("Admin bypass: parent demo activated");
-                      nav({ to: "/parent" });
-                    } catch (err: unknown) {
-                      toast.error(
-                        err instanceof Error
-                          ? err.message
-                          : `Bypass failed. Seed ${ADMIN_BYPASS.parent.email} first.`,
-                      );
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                  style={{ width: "100%", justifyContent: "center" }}
-                >
-                  <AppIcon name="shieldcheck" size={16} />
-                  <span>Dev Mode: Bypass Parent Auth</span>
-                </Button>
-                <small style={{ fontSize: "0.6875rem", color: "var(--text-muted)" }}>
-                  Uses {ADMIN_BYPASS.parent.email} · skips PIN gate in dev
-                </small>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+          )}
+        </section>
+      </main>
+    </div>
   );
 }

@@ -37,6 +37,8 @@ import { Input } from "@/components/ui/input";
 import { AppIcon } from "@/components/ui/app-icon";
 import { ParentLoadError } from "@/features/parent/components/ParentLoadError";
 import { parentDisplayName } from "@/lib/display-name";
+import { useLang } from "@/lib/theme";
+import { getParentCopy } from "@/lib/i18n";
 
 export const Route = createFileRoute("/parent/settings")({
   head: () => ({ meta: [{ title: "Settings | Centsibility" }] }),
@@ -47,6 +49,8 @@ type PanelId = "profile" | "kids" | "pin" | "privacy" | "prefs" | "push";
 
 function Settings() {
   const { user } = useAuth();
+  const [lang] = useLang();
+  const parentCopy = getParentCopy(lang);
   const { kids, loading, error, hasLoaded, lastLoadedAt, refresh } =
     useParentData();
   const [pin, setPin] = useState("");
@@ -213,23 +217,32 @@ function Settings() {
   };
 
   const updateSelfAvatar = async (a: string) => {
-    setSelfAvatar(a);
-    sfx.pop();
+    const prev = selfAvatar;
     try {
       await edgeParentSetSelfAvatar({ avatar: a });
-      toast.success("Avatar updated");
+      setSelfAvatar(a);
+      window.dispatchEvent(
+        new CustomEvent("centsibility:parent-avatar", { detail: { avatar: a } }),
+      );
+      sfx.pop();
+      toast.success("Profile picture updated");
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "An error occurred");
+      setSelfAvatar(prev);
+      sfx.error();
+      toast.error(e instanceof Error ? e.message : "Could not update profile picture");
+      throw e;
     }
   };
   const updateKidAvatar = async (kidId: string, a: string) => {
-    sfx.pop();
     try {
       await edgeParentSetAvatar({ kidId, avatar: a });
-      toast.success("Avatar updated");
-      refresh();
+      await refresh();
+      sfx.pop();
+      toast.success("Child profile picture updated");
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "An error occurred");
+      sfx.error();
+      toast.error(e instanceof Error ? e.message : "Could not update child profile picture");
+      throw e;
     }
   };
 
@@ -640,7 +653,7 @@ function Settings() {
               <span className="settings-list__icon">
                 <AppIcon name={muted ? "soundoff" : "soundon"} size={18} />
               </span>
-              {muted ? "Unmute sounds" : "Mute sounds"}
+              {muted ? parentCopy.unmuteSounds : parentCopy.muteSounds}
             </button>
             <AppearanceSettings />
           </CardContent>
@@ -650,7 +663,6 @@ function Settings() {
     ),
   };
 
-  const presets = [0.0, 0.025, 0.05, 0.1, 0.15];
   const displayName = parentDisplayName(user);
 
   return (
@@ -681,19 +693,19 @@ function Settings() {
         {(
           [
             {
-              title: "Account & security",
+              title: parentCopy.settingsAccount,
               items: [
-                { id: "profile", label: "My profile", icon: "user" },
-                { id: "kids", label: "Children avatars", icon: "users" },
-                { id: "pin", label: "Dashboard PIN", icon: "lock" },
-                { id: "privacy", label: "Data & privacy", icon: "filetext" },
+                { id: "profile", label: parentCopy.settingsProfile, icon: "user" },
+                { id: "kids", label: parentCopy.settingsKids, icon: "users" },
+                { id: "pin", label: parentCopy.settingsPin, icon: "lock" },
+                { id: "privacy", label: parentCopy.settingsPrivacy, icon: "filetext" },
               ],
             },
             {
-              title: "App preferences",
+              title: parentCopy.settingsPrefs,
               items: [
-                { id: "push", label: "Push notifications", icon: "bell" },
-                { id: "prefs", label: "Sound & appearance", icon: "settings" },
+                { id: "push", label: parentCopy.settingsPush, icon: "bell" },
+                { id: "prefs", label: parentCopy.settingsSoundAppearance, icon: "settings" },
               ],
             },
           ] as const
@@ -742,17 +754,6 @@ function Settings() {
                   <AppIcon name="chat" size={24} />
                 </span>
                 Ask Penny
-                <span className="settings-list__chevron">
-                  <AppIcon name="chevron" size={20} />
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link to="/parent/reports" className="settings-list__item">
-                <span className="settings-list__icon">
-                  <AppIcon name="filetext" size={24} />
-                </span>
-                Monthly statements
                 <span className="settings-list__chevron">
                   <AppIcon name="chevron" size={20} />
                 </span>

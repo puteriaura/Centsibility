@@ -22,7 +22,6 @@ import { Money } from "@/features/privacy";
 import { LessonCard } from "@/components/LessonCard";
 import { Term } from "@/components/ui/Term";
 import { SpeakButton } from "@/components/ui/SpeakButton";
-import { useTheme } from "@/lib/theme";
 import { getKidCopy } from "@/lib/i18n";
 
 export const Route = createFileRoute("/kid/loans")({
@@ -44,7 +43,6 @@ function KidLoans() {
   const [signStep, setSignStep] = useState(false);
 
   const { busy, run } = useMoneyAction();
-  const { lang } = useTheme();
 
   if (!data && error) return <KidLoadError onRetry={refresh} />;
   if (loading || !data) {
@@ -56,7 +54,7 @@ function KidLoans() {
     );
   }
   const code = getKidSession()?.code;
-  const copy = getKidCopy(lang, data.ageGroup ?? "10-12");
+  const copy = getKidCopy(data.ageGroup ?? "10-12");
   const kidBalance = Number(data.kid.balance);
 
   const activeLoans = data.loans.filter(
@@ -148,7 +146,11 @@ function KidLoans() {
           <div className="deposit-hero__mascot" aria-hidden="true">
             <AppIcon name="loan" size={32} color="var(--on-brand-card)" />
           </div>
-          <SpeakButton text="Qard Hasan is an interest-free loan. Repaying on time keeps your amanah." />
+          <SpeakButton
+            tone="serious"
+            ariaLabel="Listen to Qard Hasan explanation"
+            text="Qard Hasan is an interest-free loan. Repaying on time keeps your amanah."
+          />
         </div>
       </section>
 

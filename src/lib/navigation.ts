@@ -76,6 +76,7 @@ const TITLES: Record<Mode, Array<[string, string]>> = {
     ["/kid/notifications", "Notifications"],
     ["/kid/history", "Transactions"],
     ["/kid/sadaqah", "Sadaqah"],
+    ["/kid/zakat", "Zakat"],
     ["/kid/invest", "Investment"],
   ],
   parent: [
@@ -91,7 +92,18 @@ const TITLES: Record<Mode, Array<[string, string]>> = {
 export const trimSlash = (p: string) =>
   p.length > 1 ? p.replace(/\/+$/, "") : p;
 
-export function pageTitle(pathname: string, mode: Mode) {
+export function pageTitle(
+  pathname: string,
+  mode: Mode,
+  search?: { tab?: string } | string,
+) {
+  if (mode === "kid" && pathname.startsWith("/kid/sadaqah")) {
+    const tab =
+      typeof search === "string"
+        ? new URLSearchParams(search).get("tab")
+        : search?.tab;
+    if (tab === "zakat") return "Zakat";
+  }
   const hit = TITLES[mode].find(([prefix]) => pathname.startsWith(prefix));
   return hit ? hit[1] : "Home";
 }

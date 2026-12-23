@@ -25,7 +25,8 @@ import {
 import { useMoney, Money, LogInToView, maskAmounts } from "@/features/privacy";
 import { usePenny } from "@/features/penny";
 import { useTheme } from "@/lib/theme";
-import { recapBackgrounds, isStoryTap } from "@/lib/recap-backgrounds";
+import { SCENARIO_BACKGROUNDS, storyBackgroundForSlide, isStoryTap } from "@/lib/recap-backgrounds";
+import { SpeakButton } from "@/components/ui/SpeakButton";
 
 export const Route = createFileRoute("/kid/insights")({
   head: () => ({ meta: [{ title: "Insights | Centsibility" }] }),
@@ -134,10 +135,11 @@ function KidInsights() {
     () => buildStorySlides(summary, Number(data?.kid?.coins ?? 0)),
     [summary, data?.kid?.coins],
   );
-  const backgrounds = useMemo(
-    () => recapBackgrounds(data?.kid?.id || "guest", summary.rangeLabel),
-    [data?.kid?.id, summary.rangeLabel],
-  );
+  const activeSlideBg = useMemo(() => {
+    const slide = slides[storyIdx];
+    if (!slide) return { primary: SCENARIO_BACKGROUNDS.positive, fallback: "/recap/story-1.webp" };
+    return storyBackgroundForSlide(slide, storyIdx, data?.kid?.id || "guest", summary.rangeLabel);
+  }, [slides, storyIdx, data?.kid?.id, summary.rangeLabel]);
 
   const monthData = useMemo(
     () => insightPeriod(data?.txs ?? [], selectedMonth, metric),
@@ -440,7 +442,8 @@ function KidInsights() {
             className="story-card"
             style={{
               flex: "none",
-              width: "min(100%, calc((100dvh - 170px) * 9 / 16))",
+              width: "min(100%, max(220px, calc((100dvh - 170px) * 9 / 16)))",
+              maxHeight: "calc(100dvh - 170px)",
               aspectRatio: "9 / 16",
               alignSelf: "center",
               borderRadius: "24px",
@@ -451,7 +454,8 @@ function KidInsights() {
               cursor: "pointer",
               position: "relative",
               overflow: "hidden",
-              backgroundImage: `linear-gradient(color-mix(in srgb, var(--media-scrim) 30%, transparent), color-mix(in srgb, var(--media-scrim) 12%, transparent)), url("${backgrounds[storyIdx % backgrounds.length]}")`,
+              backgroundColor: "var(--blue-800)",
+              backgroundImage: `linear-gradient(180deg, color-mix(in srgb, var(--media-scrim) 58%, transparent) 0%, color-mix(in srgb, var(--media-scrim) 36%, transparent) 52%, color-mix(in srgb, var(--media-scrim) 24%, transparent) 100%), url("${activeSlideBg.primary}"), url("${activeSlideBg.fallback}")`,
               backgroundSize: "cover",
               backgroundPosition: "center",
               touchAction: "manipulation",
@@ -579,7 +583,23 @@ function KidInsights() {
             >
               Based on your transactions from {summary.rangeLabel}
             </span>
-            <div style={{ display: "flex", gap: "10px" }}>
+            <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+              <SpeakButton
+                compact
+                stopPropagation
+                ariaLabel={`Listen to ${slides[storyIdx].title}`}
+                tone={
+                  slides[storyIdx].scenario === "celebration"
+                    ? "celebration"
+                    : slides[storyIdx].scenario === "positive" || slides[storyIdx].scenario === "money-in"
+                      ? "praise"
+                      : slides[storyIdx].scenario === "supportive"
+                        ? "serious"
+                        : "explanation"
+                }
+                text={`${slides[storyIdx].title}. ${maskAmounts(slides[storyIdx].body, locked)}`}
+                onPlayStateChange={(active) => setIsPaused(active)}
+              />
               {/* Receipt Icon: Opens Transaction History Sheet */}
               <button
                 type="button"

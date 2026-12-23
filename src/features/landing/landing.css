@@ -47,6 +47,11 @@
   margin: 0 auto;
   padding: 0 56px;
 }
+@media (min-width: 1440px) {
+  .landing-wrap {
+    max-width: 1280px;
+  }
+}
 .landing-kicker {
   display: inline-block;
   font: 600 0.8125rem var(--font-text);

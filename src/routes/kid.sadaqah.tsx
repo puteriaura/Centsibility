@@ -19,7 +19,7 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SuccessState } from "@/components/SuccessState";
 import { useMoneyAction } from "@/hooks/use-money-action";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatRM } from "@/lib/format";
 import { sanitizeDisplayText } from "@/lib/labels";
 import { Money } from "@/features/privacy";
@@ -73,10 +73,17 @@ function KidSadaqah() {
     amount: number;
     cause: string;
   } | null>(null);
-  const { seasonPreview, reduced, lang } = useTheme();
-  const copy = getKidCopy(lang, data?.ageGroup ?? "10-12");
+  const { seasonPreview, reduced } = useTheme();
+  const copy = getKidCopy(data?.ageGroup ?? "10-12");
   const season = getMalaysiaSeason(new Date(), seasonPreview);
   const [rayaOpen, setRayaOpen] = useState(false);
+
+  useEffect(() => {
+    document.title =
+      activeTab === "zakat"
+        ? "Zakat | Centsibility"
+        : "Sadaqah | Centsibility";
+  }, [activeTab]);
 
   if (!data && error) return <KidLoadError onRetry={refresh} />;
   if (loading || !data) {
@@ -234,6 +241,8 @@ function KidSadaqah() {
               {SADAQAH_HADITH.source} · <Term termKey="sadaqah" />
             </p>
             <SpeakButton
+              tone="serious"
+              ariaLabel="Listen to Sadaqah hadith"
               text={`${SADAQAH_HADITH.text} ${SADAQAH_HADITH.source}. This is practice money. Ask your parent to pass it on.`}
             />
           </div>
@@ -332,8 +341,16 @@ function KidSadaqah() {
               </h2>
               <p className="text-sm text-[var(--text-2)] mt-1 mb-0">{copy.sadaqahBannerBody}</p>
             </div>
-            <div className="w-14 h-14 rounded-full bg-[var(--ink)]/10 flex items-center justify-center text-[var(--ink)] shrink-0">
-              <AppIcon name="heart" size={28} />
+            <div className="flex items-center gap-2 shrink-0">
+              <SpeakButton
+                compact
+                tone="serious"
+                ariaLabel="Listen to Sadaqah note"
+                text={`${copy.sadaqahBannerTitle}. ${copy.sadaqahBannerBody}`}
+              />
+              <div className="w-14 h-14 rounded-full bg-[var(--ink)]/10 flex items-center justify-center text-[var(--ink)] shrink-0">
+                <AppIcon name="heart" size={28} />
+              </div>
             </div>
           </div>
 

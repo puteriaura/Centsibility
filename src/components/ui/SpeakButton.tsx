@@ -1,60 +1,107 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useSyncExternalStore } from "react";
 import { AppIcon } from "@/components/ui/app-icon";
-import { useTheme } from "@/lib/theme";
+import type { TtsTone } from "@/lib/edge";
+import { useLang } from "@/lib/theme";
+import { ttsPlayer, cleanClientTtsText } from "@/lib/tts-player";
 
-interface SpeakButtonProps {
+export interface SpeakButtonProps {
   text: string;
   label?: string;
+  ariaLabel?: string;
+  tone?: TtsTone;
+  compact?: boolean;
+  stopPropagation?: boolean;
   className?: string;
+  onPlayStateChange?: (active: boolean) => void;
 }
 
-export function SpeakButton({ text, label, className = "" }: SpeakButtonProps) {
-  const { lang } = useTheme();
-  const [speaking, setSpeaking] = useState(false);
+export function SpeakButton({
+  text,
+  label,
+  ariaLabel,
+  tone = "explanation",
+  compact = false,
+  stopPropagation = false,
+  className = "",
+  onPlayStateChange,
+}: SpeakButtonProps) {
+  const id = useId();
+  const [lang] = useLang();
+  const state = useSyncExternalStore(
+    (cb) => ttsPlayer.subscribe(cb),
+    () => ttsPlayer.getState(id),
+    () => "idle" as const,
+  );
 
-  const supported =
+  const isActive = state === "loading" || state === "playing";
+
+  useEffect(() => {
+    onPlayStateChange?.(isActive);
+  }, [isActive, onPlayStateChange]);
+
+  useEffect(() => {
+    return () => {
+      ttsPlayer.stop(id);
+    };
+  }, [id]);
+
+  const speechSupported =
     typeof window !== "undefined" &&
     "speechSynthesis" in window &&
     typeof SpeechSynthesisUtterance !== "undefined";
 
-  useEffect(() => {
-    return () => {
-      if (supported) window.speechSynthesis.cancel();
-    };
-  }, [supported]);
+  const audioSupported =
+    typeof window !== "undefined" &&
+    ("AudioContext" in window || "webkitAudioContext" in window);
 
-  if (!supported || !text.trim()) return null;
-
-  function handleSpeak() {
-    if (!supported) return;
-    if (speaking) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
-      return;
-    }
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang === "ms" ? "ms-MY" : "en-MY";
-    utter.rate = 0.95;
-    utter.onend = () => setSpeaking(false);
-    utter.onerror = () => setSpeaking(false);
-    setSpeaking(true);
-    window.speechSynthesis.speak(utter);
+  if ((!speechSupported && !audioSupported) || !cleanClientTtsText(text)) {
+    return null;
   }
 
-  const textLabel = label ?? (lang === "ms" ? (speaking ? "Henti" : "Dengar") : (speaking ? "Stop" : "Speak"));
+  const defaultLabel =
+    state === "loading"
+      ? lang === "ms"
+        ? "Memuatkan..."
+        : "Loading..."
+      : state === "playing"
+        ? lang === "ms"
+          ? "Henti"
+          : "Stop"
+        : lang === "ms"
+          ? "Dengar"
+          : "Speak";
+
+  const textLabel = label ?? defaultLabel;
+  const accessibleLabel =
+    state === "loading" || state === "playing"
+      ? defaultLabel
+      : ariaLabel ?? textLabel;
 
   return (
     <button
       type="button"
-      onClick={handleSpeak}
-      aria-label={textLabel}
-      aria-pressed={speaking}
+      onClick={(e) => {
+        if (stopPropagation) e.stopPropagation();
+        void ttsPlayer.toggle({ id, text, tone, lang });
+      }}
+      aria-label={accessibleLabel}
+      aria-pressed={state === "playing"}
+      aria-busy={state === "loading"}
       style={{ color: "var(--ink)" }}
-      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--surface-sunken)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] ${className}`}
+      className={`inline-flex min-h-[44px] ${compact ? "min-w-[44px] justify-center px-2.5" : "px-3"} shrink-0 items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] py-1.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--surface-sunken)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] ${className}`}
     >
-      <AppIcon name={speaking ? "volume-x" : "volume-2"} className="h-4 w-4 text-[var(--action-text)]" />
-      <span style={{ color: "var(--ink)" }}>{textLabel}</span>
+      {state === "loading" ? (
+        <span
+          className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--action-text)] border-t-transparent"
+          aria-hidden="true"
+        />
+      ) : (
+        <AppIcon
+          name={state === "playing" ? "volume-x" : "volume-2"}
+          className="h-4 w-4 text-[var(--action-text)]"
+        />
+      )}
+      {!compact && <span style={{ color: "var(--ink)" }}>{textLabel}</span>}
     </button>
   );
 }

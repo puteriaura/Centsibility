@@ -25,6 +25,7 @@ import {
   SCREENING,
   VERIFIED_STOCK_ADDITIONS,
 } from "../../supabase/functions/_shared/market-screening";
+import { SUGGESTED_REWARDS } from "../../supabase/functions/_shared/reward-catalogue";
 
 type TransactionRow = Database["public"]["Tables"]["transactions"]["Row"];
 
@@ -38,6 +39,16 @@ export interface ChoreItem {
   resolved_at?: string | null;
   created_at: string;
 }
+
+const demoRewards: Array<{
+  id: string;
+  kid_id: string;
+  name: string;
+  cost: number;
+  status: string;
+  created_at: string;
+}> = [...(DEMO_KID_STATE.rewards ?? [])];
+let demoCoins = Number(DEMO_KID_STATE.kid.coins ?? 0);
 
 const demoChores: ChoreItem[] = [
   {
@@ -98,11 +109,48 @@ export function getMockEdgeResponse<T>(
         ...DEMO_KID_STATE,
         kid: {
           ...DEMO_KID_STATE.kid,
+          coins: demoCoins,
           investmentsValue: invVal,
         },
+        rewards: demoRewards,
         chores: demoChores,
         investmentsValue: invVal,
       } as T;
+    }
+    case "request-reward": {
+      const rawName = typeof body.name === "string" ? body.name.trim() : "";
+      const reward = SUGGESTED_REWARDS.find((item) => item.name.toLowerCase() === rawName.toLowerCase());
+      if (!reward) throw new Error("Choose a reward from the store");
+      const pending = demoRewards.filter((r) => r.status === "requested");
+      if (pending.some((r) => r.name.toLowerCase() === reward.name.toLowerCase())) {
+        throw new Error("You already requested this reward. Wait for your parent to review it.");
+      }
+      const pendingCost = pending.reduce((sum, r) => sum + Number(r.cost || 0), 0);
+      if (pendingCost + reward.cost > demoCoins) {
+        throw new Error(`Not enough available points (have ${demoCoins}, ${pendingCost} pending, need ${reward.cost})`);
+      }
+      const created = {
+        id: "demo-reward-" + Date.now(),
+        kid_id: DEMO_IDENTITY.kidId,
+        name: reward.name,
+        cost: reward.cost,
+        status: "requested",
+        created_at: new Date().toISOString(),
+      };
+      demoRewards.unshift(created);
+      return { ok: true } as T;
+    }
+    case "resolve-reward": {
+      const target = demoRewards.find((r) => r.id === body.rewardId);
+      if (!target || target.status !== "requested") throw new Error("Already resolved");
+      if (body.decision === "approve") {
+        if (demoCoins < target.cost) throw new Error("Kid doesn't have enough coins");
+        demoCoins -= target.cost;
+        target.status = "approved";
+      } else {
+        target.status = "declined";
+      }
+      return { ok: true } as T;
     }
     case "complete-chore": {
       const chore = demoChores.find((c) => c.id === body.choreId);
@@ -1729,6 +1777,52 @@ export async function edgeParentPennyChat(params: {
     thinking: boolean;
     remaining: number;
   }>("parent-finance", { action: "penny-chat", ...params });
+}
+
+export type TtsTone =
+  | "explanation"
+  | "instructions"
+  | "praise"
+  | "celebration"
+  | "serious"
+  | "penny"
+  | "quest"
+  | "recap";
+
+export async function edgeSpeakText(params: {
+  text: string;
+  tone?: TtsTone;
+  lang?: "en" | "ms";
+}) {
+  const kidRaw = typeof window !== "undefined" ? window.localStorage.getItem("centsibility.kid") : null;
+  let kidCode: string | null = null;
+  if (kidRaw) {
+    try {
+      const parsed = JSON.parse(kidRaw) as { code?: unknown };
+      if (typeof parsed.code === "string" && parsed.code) kidCode = parsed.code;
+    } catch {
+      kidCode = null;
+    }
+  }
+  const lang = params.lang === "ms" ? "ms" : "en";
+  if (kidCode) {
+    return invoke<{
+      audioBase64: string;
+      contentType: "audio/mpeg";
+      voiceId: string;
+      tone: TtsTone;
+      lang?: "en" | "ms";
+      cached?: boolean;
+    }>("kid-finance", { action: "tts", code: kidCode, text: params.text, tone: params.tone ?? "explanation", lang });
+  }
+  return invoke<{
+    audioBase64: string;
+    contentType: "audio/mpeg";
+    voiceId: string;
+    tone: TtsTone;
+    lang?: "en" | "ms";
+    cached?: boolean;
+  }>("parent-finance", { action: "tts", text: params.text, tone: params.tone ?? "explanation", lang });
 }
 
 export interface TransferRecipientSibling {

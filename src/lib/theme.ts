@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import type { SeasonPreviewMode } from "@/content/ramadan";
 
 export type ThemePreference = "light" | "dark" | "system";
+export type AppLanguage = "en" | "ms";
 export type KidCardTheme =
   | "periwinkle"
   | "pandan"
@@ -9,7 +10,6 @@ export type KidCardTheme =
   | "telang"
   | "langit"
   | "malam";
-export type AppLanguage = "en" | "ms";
 
 export interface KidCardThemeOption {
   id: KidCardTheme;
@@ -31,8 +31,8 @@ export const KID_CARD_THEMES: readonly KidCardThemeOption[] = [
 export const THEME_KEY = "centsibility.appearance";
 export const MOTION_KEY = "centsibility.reduce-animations";
 export const KID_THEME_KEY = "centsibility.kid-theme";
-export const LANG_KEY = "centsibility.lang";
 export const SEASON_PREVIEW_KEY = "centsibility.season-preview";
+export const LANG_KEY = "centsibility.lang";
 const changeEvent = "centsibility:appearance";
 const KID_SESSION_KEY = "centsibility.kid";
 const fallback: Record<string, string> = {};
@@ -90,35 +90,59 @@ export function normalizeKidTheme(value: unknown): KidCardTheme {
     ? value
     : "periwinkle";
 }
-export function normalizeLang(value: unknown): AppLanguage {
-  return value === "ms" ? "ms" : "en";
-}
 export function normalizeSeasonPreview(value: unknown): SeasonPreviewMode {
   return value === "ramadan" || value === "raya" ? value : "auto";
 }
+export function normalizeLang(value: unknown): AppLanguage {
+  return value === "ms" ? "ms" : "en";
+}
+export function getLang(): AppLanguage {
+  return normalizeLang(readRaw(LANG_KEY));
+}
+export function applyLang(lang: AppLanguage) {
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = lang;
+  }
+}
+export function setLang(next: AppLanguage) {
+  persist(LANG_KEY, next, false);
+  applyLang(next);
+}
 export function resolveTheme(preference: ThemePreference, systemDark: boolean): "light" | "dark" {
-  return preference === "system" ? systemDark ? "dark" : "light" : preference;
+  return preference === "system" ? (systemDark ? "dark" : "light") : preference;
 }
 export function getTheme() {
-  return resolveTheme(normalizeTheme(read(THEME_KEY)), typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  return resolveTheme(
+    normalizeTheme(read(THEME_KEY)),
+    typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches,
+  );
 }
 export function applyTheme(theme: "light" | "dark") {
   document.documentElement.dataset.theme = theme;
+  document.documentElement.classList.toggle("dark", theme === "dark");
   document.documentElement.style.colorScheme = theme;
   // Tint the browser status bar with the app canvas, not a fixed brand blue.
   const canvas = getComputedStyle(document.documentElement)
     .getPropertyValue("--canvas")
     .trim();
-  if (canvas)
+  if (canvas) {
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", canvas);
+  }
 }
 export function reduceAnimations() {
-  return read(MOTION_KEY) === "true" || (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  return (
+    read(MOTION_KEY) === "true" ||
+    (typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+  );
+}
+export function getSeasonPreview(): SeasonPreviewMode {
+  return normalizeSeasonPreview(readRaw(SEASON_PREVIEW_KEY));
 }
 function snapshot() {
-  return `${normalizeTheme(read(THEME_KEY))}:${getTheme()}:${read(MOTION_KEY) === "true"}:${reduceAnimations()}:${normalizeKidTheme(read(KID_THEME_KEY))}:${normalizeLang(read(LANG_KEY))}:${normalizeSeasonPreview(read(SEASON_PREVIEW_KEY))}`;
+  return `${normalizeTheme(read(THEME_KEY))}:${getTheme()}:${read(MOTION_KEY) === "true"}:${reduceAnimations()}:${normalizeKidTheme(read(KID_THEME_KEY))}:${getSeasonPreview()}`;
 }
 function subscribe(listener: () => void) {
   const dark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -134,32 +158,41 @@ function subscribe(listener: () => void) {
     motion.removeEventListener("change", listener);
   };
 }
-function persist(baseKey: string, value: string) {
-  const key = scopedKey(baseKey, activeScope);
+function persist(baseKey: string, value: string, scoped = true) {
+  const key = scoped ? scopedKey(baseKey, activeScope) : baseKey;
   try { window.localStorage.setItem(key, value); delete fallback[key]; } catch { fallback[key] = value; }
   window.dispatchEvent(new Event(changeEvent));
 }
+function langSnapshot() {
+  return getLang();
+}
+export function useLang(): [AppLanguage, (next: AppLanguage) => void] {
+  const lang = useSyncExternalStore(subscribe, langSnapshot, () => "en" as AppLanguage);
+  useEffect(() => {
+    applyLang(lang);
+  }, [lang]);
+  return [lang, setLang];
+}
 export function useTheme() {
-  const value = useSyncExternalStore(subscribe, snapshot, () => "system:light:false:false:periwinkle:en:auto");
-  const [preference, theme, motionPreference, reduced, kidTheme, lang, seasonPreview] = value.split(":");
+  const value = useSyncExternalStore(subscribe, snapshot, () => "system:light:false:false:periwinkle:auto");
+  const [preference, theme, motionPreference, reduced, kidTheme, seasonPreview] = value.split(":");
   useEffect(() => {
     applyTheme(theme as "light" | "dark");
     document.documentElement.dataset.motion = reduced === "true" ? "reduced" : "full";
     document.documentElement.dataset.kidTheme = kidTheme;
-    document.documentElement.lang = lang;
-  }, [theme, reduced, kidTheme, lang]);
+    document.documentElement.dataset.season = seasonPreview;
+    applyLang(getLang());
+  }, [theme, reduced, kidTheme, seasonPreview]);
   return {
     preference: preference as ThemePreference,
     theme: theme as "light" | "dark",
     reduced: reduced === "true",
     motionPreference: motionPreference === "true",
     kidTheme: kidTheme as KidCardTheme,
-    lang: lang as AppLanguage,
     seasonPreview: seasonPreview as SeasonPreviewMode,
     setPreference: (next: ThemePreference) => persist(THEME_KEY, next),
     setMotionPreference: (next: boolean) => persist(MOTION_KEY, String(next)),
     setKidTheme: (next: KidCardTheme) => persist(KID_THEME_KEY, next),
-    setLang: (next: AppLanguage) => persist(LANG_KEY, next),
-    setSeasonPreview: (next: SeasonPreviewMode) => persist(SEASON_PREVIEW_KEY, next),
+    setSeasonPreview: (next: SeasonPreviewMode) => persist(SEASON_PREVIEW_KEY, next, false),
   };
 }

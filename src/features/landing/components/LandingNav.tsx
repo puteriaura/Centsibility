@@ -1,10 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppIcon } from "@/components/ui/app-icon";
+import { useLang } from "@/lib/theme";
+import { getLandingCopy } from "@/lib/i18n";
 import { LandingThemeToggle } from "./LandingThemeToggle";
 
 export function LandingNav() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [lang, setLang] = useLang();
+  const copy = getLandingCopy(lang);
   return (
     <header className="landing-header">
       <a className="landing-skip" href="#landing-main">
@@ -22,20 +26,28 @@ export function LandingNav() {
           <span>Centsibility</span>
         </Link>
         <nav className="landing-desktop-nav" aria-label="Main navigation">
-          <a href="#how">How it works</a>
-          <a href="#app">Inside the app</a>
-          <a href="#principles">Our principles</a>
+          <a href="#how">{copy.navHow}</a>
+          <a href="#app">{copy.navInside}</a>
+          <a href="#principles">{copy.navPrinciples}</a>
         </nav>
         <div className="landing-nav-actions">
+          <div className="auth-lang-toggle" role="group" aria-label="Language">
+            <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
+            <button type="button" aria-pressed={lang === "ms"} onClick={() => setLang("ms")}>BM</button>
+          </div>
           <LandingThemeToggle />
           <Link className="landing-link" to="/kid-login">
-            Young saver sign in
+            {copy.navKidSignIn}
           </Link>
           <Link className="landing-button landing-sun" to="/login">
-            Parent sign in
+            {copy.navParentSignIn}
           </Link>
         </div>
-        <div className="landing-mobile-actions">
+        <div className="landing-mobile-actions flex-nowrap gap-1.5">
+          <div className="auth-lang-toggle shrink-0" role="group" aria-label="Language">
+            <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
+            <button type="button" aria-pressed={lang === "ms"} onClick={() => setLang("ms")}>BM</button>
+          </div>
           <LandingThemeToggle />
           <button
             type="button"
@@ -56,19 +68,19 @@ export function LandingNav() {
           aria-label="Mobile navigation"
         >
           <a href="#how" onClick={() => setMenuOpen(false)}>
-            How it works
+            {copy.navHow}
           </a>
           <a href="#app" onClick={() => setMenuOpen(false)}>
-            Inside the app
+            {copy.navInside}
           </a>
           <a href="#principles" onClick={() => setMenuOpen(false)}>
-            Our principles
+            {copy.navPrinciples}
           </a>
           <Link to="/kid-login" onClick={() => setMenuOpen(false)}>
-            Young saver sign in
+            {copy.navKidSignIn}
           </Link>
           <Link to="/login" onClick={() => setMenuOpen(false)}>
-            Parent sign in
+            {copy.navParentSignIn}
           </Link>
         </nav>
       )}

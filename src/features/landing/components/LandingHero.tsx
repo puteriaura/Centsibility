@@ -1,26 +1,26 @@
 import { Link } from "@tanstack/react-router";
 import pennySaved from "@/assets/penny/saved.svg";
+import { useLang } from "@/lib/theme";
+import { getLandingCopy } from "@/lib/i18n";
 
 export function LandingHero() {
+  const [lang] = useLang();
+  const copy = getLandingCopy(lang);
   return (
     <section
       className="landing-hero landing-wrap"
       aria-labelledby="landing-title"
     >
       <div className="landing-hero-copy">
-        <span className="landing-kicker">For kids aged 6 to 17</span>
-        <h1 id="landing-title">Pocket money that teaches.</h1>
-        <p className="landing-lead">
-          Your child saves for something they want, gives a little to others and
-          borrows from family without interest. You see every step and approve
-          what leaves their wallet.
-        </p>
+        <span className="landing-kicker">{copy.heroEyebrow}</span>
+        <h1 id="landing-title">{copy.heroTitle}</h1>
+        <p className="landing-lead">{copy.heroBody}</p>
         <div className="landing-actions">
           <Link className="landing-button landing-sun" to="/login">
-            Parent sign in
+            {copy.heroPrimary}
           </Link>
-          <Link className="landing-button landing-outline" to="/kid-login">
-            Young saver sign in
+          <Link className="landing-link inline-flex min-h-[48px] items-center px-3 font-semibold" to="/kid-login">
+            {copy.heroSecondary} →
           </Link>
         </div>
       </div>
@@ -36,8 +36,8 @@ export function LandingHero() {
           <div className="landing-goal-heading">
             <img src={pennySaved} alt="" width={52} height={52} />
             <div>
-              <small>Aiman's tabung</small>
-              <b>New bicycle</b>
+              <small>{copy.heroGoalOwner}</small>
+              <b>{copy.heroGoalName}</b>
             </div>
           </div>
           <div
@@ -51,12 +51,12 @@ export function LandingHero() {
             <span />
           </div>
           <div className="landing-goal-values">
-            <strong>RM174 of RM200</strong>
-            <span>RM26 to go</span>
+            <strong>{copy.heroGoalProgress}</strong>
+            <span>{copy.heroGoalLeft}</span>
           </div>
         </div>
         <figcaption className="landing-caption">
-          Example goal. Amounts are made up.
+          {copy.heroExampleNote}
         </figcaption>
       </figure>
     </section>

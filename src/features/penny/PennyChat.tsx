@@ -14,6 +14,9 @@ import { edgeParentVerifyPin } from "@/lib/edge";
 import { sfx } from "@/lib/sounds";
 import { toast } from "sonner";
 import { PennyMascot } from "@/components/PennyMascot";
+import { SpeakButton } from "@/components/ui/SpeakButton";
+
+const SERIOUS_REPLY_RE = /\b(loan|debt|fee|fees|zakat|sadaqah|ustaz|worried|stress|scam|safety|password|pin|code|owe|interest|riba|qard)\b/i;
 
 export interface PennyChatProps {
   inDrawer?: boolean;
@@ -276,6 +279,14 @@ export function PennyChat({ inDrawer = false, mode }: PennyChatProps) {
                     </p>
                   )}
                   <div className="penny-assistant__actions">
+                    {!busy && m.id === messages.filter((x) => x.role === "assistant").at(-1)?.id && (
+                      <SpeakButton
+                        compact
+                        ariaLabel="Listen to Penny's reply"
+                        tone={SERIOUS_REPLY_RE.test(m.text) ? "serious" : "explanation"}
+                        text={m.text}
+                      />
+                    )}
                     <button
                       type="button"
                       aria-label="Helpful"

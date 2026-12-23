@@ -16,11 +16,11 @@ import {
 } from "@/lib/edge";
 import { toast } from "sonner";
 import { Money } from "@/features/privacy";
-import { useTheme } from "@/lib/theme";
 import { getKidCopy } from "@/lib/i18n";
 import { sfx } from "@/lib/sounds";
 import { RewardsPanel } from "@/features/kid/RewardsPanel";
 import { StreakBadge } from "@/components/StreakBadge";
+import { SpeakButton } from "@/components/ui/SpeakButton";
 
 interface MissionsSearch {
   tab?: "quests" | "rewards";
@@ -37,9 +37,8 @@ export const Route = createFileRoute("/kid/missions")({
 function KidMissionsPage() {
   const { tab = "quests" } = Route.useSearch();
   const navigate = useNavigate();
-  const { lang } = useTheme();
   const { data: kidState, loading: kidLoading, refresh } = useKidData();
-  const copy = getKidCopy(lang, kidState?.ageGroup);
+  const copy = getKidCopy(kidState?.ageGroup);
   const [choreBusyId, setChoreBusyId] = useState<string | null>(null);
 
   const handleMarkChoreDone = async (choreId: string) => {
@@ -336,22 +335,39 @@ function KidMissionsPage() {
 
                 if (isLocked) {
                   return (
-                    <div key={q.id} aria-disabled="true">
+                    <div key={q.id} aria-disabled="true" className="relative">
                       {cardContent}
+                      <div className="mt-1.5 flex justify-end">
+                        <SpeakButton
+                          compact
+                          tone="instructions"
+                          ariaLabel={`Listen to locked quest ${q.position}: ${q.title}`}
+                          text={`Quest ${q.position}: ${q.title}. ${prevTitle ? `Finish ${prevTitle} to unlock.` : q.summary}`}
+                        />
+                      </div>
                     </div>
                   );
                 }
 
                 return (
-                  <Link
-                    key={q.id}
-                    to="/kid/quest/$questId"
-                    params={{ questId: q.id }}
-                    onClick={() => sfx.tap()}
-                    className="no-underline block"
-                  >
-                    {cardContent}
-                  </Link>
+                  <div key={q.id} className="space-y-1.5">
+                    <Link
+                      to="/kid/quest/$questId"
+                      params={{ questId: q.id }}
+                      onClick={() => sfx.tap()}
+                      className="no-underline block"
+                    >
+                      {cardContent}
+                    </Link>
+                    <div className="flex justify-end">
+                      <SpeakButton
+                        compact
+                        tone="instructions"
+                        ariaLabel={`Listen to quest ${q.position}: ${q.title}`}
+                        text={`Quest ${q.position}: ${q.title}. ${q.summary}`}
+                      />
+                    </div>
+                  </div>
                 );
               })}
             </div>
@@ -362,7 +378,12 @@ function KidMissionsPage() {
 
       {/* Rewards Tab Content */}
       {tab === "rewards" && (
-        <RewardsPanel onGoToQuests={() => setTab("quests")} />
+        <RewardsPanel
+          onGoToQuests={() => setTab("quests")}
+          kidState={kidState}
+          onRefresh={refresh}
+          completedQuestsCount={completedCount}
+        />
       )}
     </div>
   );

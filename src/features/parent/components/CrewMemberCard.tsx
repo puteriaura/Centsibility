@@ -312,15 +312,23 @@ export function CrewMemberCard({
 
       <div className="crew-card__status">
         {cardFrozen ? (
-          <span className="inline-flex items-center gap-1"><AppIcon name="lock" size={14} />Card frozen</span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--ink)]">
+            <AppIcon name="lock" size={13} />Card frozen
+          </span>
         ) : activeCode ? (
-          <button type="button" className="crew-card__setup" onClick={() => {
-            if (locked) openUnlockSheet();
-            else if (!isMasked) setCodeVisible(true);
-          }}>Setup needed</button>
+          <button
+            type="button"
+            className="crew-card__setup inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[var(--line-strong)] bg-[var(--warn-bg)] px-2.5 py-1 text-xs font-bold text-[var(--warn)] no-underline hover:opacity-90"
+            onClick={() => {
+              if (locked) openUnlockSheet();
+              else if (!isMasked) setCodeVisible(true);
+            }}
+          >
+            Setup needed
+          </button>
         ) : null}
       </div>
-      <div className="crew-card__balance"><Money amount={total} /></div>
+      <div className="crew-card__balance tabular-nums"><Money amount={total} /></div>
 
       {activeCode && <Modal variant="sheet" title="Set up sign-in"
         isOpen={codeVisible && !isMasked} onClose={() => setCodeVisible(false)}>

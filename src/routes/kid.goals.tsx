@@ -269,10 +269,18 @@ function KidGoals() {
       {showHeroInfo && (
         <div
           id="tabung-hero-info"
-          className="p-3.5 rounded-xl text-xs leading-relaxed text-[var(--ink)] bg-[var(--surface-soft)] border border-[var(--border)]"
+          className="flex items-start justify-between gap-3 p-3.5 rounded-xl text-xs leading-relaxed text-[var(--ink)] bg-[var(--surface-soft)] border border-[var(--border)]"
         >
-          Money you've put aside in savings goals. Your spending balance is
-          separate.
+          <span>
+            Money you've put aside in savings goals. Your spending balance is
+            separate.
+          </span>
+          <SpeakButton
+            compact
+            tone="explanation"
+            ariaLabel="Listen to Tabung explanation"
+            text="Money you have put aside in savings goals. Your spending balance is separate."
+          />
         </div>
       )}
 
@@ -311,6 +319,14 @@ function KidGoals() {
               Start putting money aside for games, books, or family gifts to
               reach your milestones.
             </p>
+            <div className="flex justify-center">
+              <SpeakButton
+                compact
+                tone="explanation"
+                ariaLabel="Listen to Tabung guide"
+                text="No Tabung yet. Start putting money aside for games, books, or family gifts to reach your milestones."
+              />
+            </div>
             {!showAdd && (
               <Button
                 type="button"

@@ -17,8 +17,9 @@ import { FeatureIcon } from "@/components/FeatureIcon";
 import { PennyMascot } from "@/components/PennyMascot";
 import { PennyBuddy } from "@/components/PennyBuddy";
 import { SproutIllustration, getSproutStage } from "@/components/SproutIllustration";
-import { useTheme } from "@/lib/theme";
+import { useLang } from "@/lib/theme";
 import { getKidCopy } from "@/lib/i18n";
+import { Progress } from "@/components/ui/progress";
 import { SpeakButton } from "@/components/ui/SpeakButton";
 import { Term } from "@/components/ui/Term";
 import { ImageUploadCrop } from "@/components/ImageUploadCrop";
@@ -50,8 +51,8 @@ export const Route = createFileRoute("/kid/")({
 
 function KidHome() {
   const nav = useNavigate();
+  const [lang] = useLang();
   const { profile } = Route.useSearch();
-  const { lang } = useTheme();
   const { data, loading, error, refresh, pennyMood } = useKidData();
 
   const [showProfile, setShowProfile] = useState(false);
@@ -144,7 +145,7 @@ function KidHome() {
   };
 
   const ageGroup = data.ageGroup ?? "10-12";
-  const copy = getKidCopy(lang, ageGroup);
+  const copy = getKidCopy(ageGroup, lang);
   const shortcuts = [
     { to: "/kid/transfer", label: copy.send, key: "send" },
     { to: "/kid/goals", label: copy.goals, key: "tabung" },
@@ -173,10 +174,18 @@ function KidHome() {
       <div className="page-split__summary">
       <DailyWelcome kidId={k.id} streak={Number(k.streak) || 0} incoming={incoming} />
       <div className="relative mb-2 flex items-center justify-between gap-2">
-        <Badge variant="default">{copy.agesPrefix} {ageGroup}</Badge>
-        <div className="flex items-center gap-2">
-          <PennyBuddy state={pennyMood} size={44} ageGroup={ageGroup} />
-          <SpeakButton text={`${copy.myBalance} RM${(summary.total ?? 0).toFixed(2)}. ${copy.spendLabel} RM${summary.spending.toFixed(2)}.`} />
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="truncate font-display text-lg font-extrabold text-[var(--ink)]">
+            {lang === "ms" ? "Hai" : "Hi"}, {k.comfort_name || k.name}
+          </span>
+          <Badge variant="default" className="shrink-0">{copy.agesPrefix} {ageGroup}</Badge>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <PennyBuddy state={pennyMood} size={42} ageGroup={ageGroup} />
+          <SpeakButton
+            tone="penny"
+            text={`${copy.myBalance} RM${(summary.total ?? 0).toFixed(2)}. ${copy.spendLabel} RM${summary.spending.toFixed(2)}.`}
+          />
         </div>
       </div>
       <BalanceCard
@@ -260,19 +269,46 @@ function KidHome() {
 
       <div className="home-tiles">
         {/* The streak and level card lives on More, so the tile leads there. */}
-        <Link to="/kid/more" className="home-tile" onClick={() => sfx.tap()}>
-          <small>{copy.streakLabel}</small>
-          <strong>{k.streak} {k.streak === 1 ? copy.daySingular : copy.dayPlural}</strong>
-          <span className="home-streak-badge" aria-hidden="true"><AppIcon name="flame" size={28} /></span>
+        <Link to="/kid/more" className="home-tile flex flex-col justify-between gap-2" onClick={() => sfx.tap()}>
+          <div className="flex items-center justify-between gap-2">
+            <small>{copy.streakLabel}</small>
+            <span className="home-streak-badge" aria-hidden="true"><AppIcon name="flame" size={24} /></span>
+          </div>
+          <div>
+            <strong className="tabular-nums">{k.streak} {k.streak === 1 ? copy.daySingular : copy.dayPlural}</strong>
+            <span className="mt-0.5 block text-xs font-medium text-[var(--text-2)]">
+              {Number(k.streak) > 0
+                ? (lang === "ms" ? "Teruskan rentak ini" : "Keep going today")
+                : (lang === "ms" ? "Mula hari ini" : "Start today")}
+            </span>
+          </div>
         </Link>
-        <Link to="/kid/goals" className="home-tile home-goal" onClick={() => sfx.tap()}>
-          {topGoal ? <>
-            <small>{topGoal.name} · {getSproutStage(goalPercent).label}</small>
-            <strong><Money amount={Number(topGoal.saved)} /> / <Money amount={Number(topGoal.target)} /></strong>
-            <div className="mt-1 flex items-center justify-center">
-              <SproutIllustration pct={goalPercent} size={56} />
+        <Link to="/kid/goals" className="home-tile home-goal flex flex-col justify-between gap-2" onClick={() => sfx.tap()}>
+          {topGoal ? (
+            <>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <small className="block truncate">{topGoal.name}</small>
+                  <span className="text-[11px] font-semibold text-[var(--text-2)]">{getSproutStage(goalPercent).label}</span>
+                </div>
+                <SproutIllustration pct={goalPercent} size={44} />
+              </div>
+              <div className="space-y-1.5">
+                <strong className="block tabular-nums text-sm">
+                  <Money amount={Number(topGoal.saved)} /> / <Money amount={Number(topGoal.target)} />
+                </strong>
+                <Progress value={Math.min(100, Math.max(0, goalPercent))} aria-label={`${topGoal.name} progress`} />
+              </div>
+            </>
+          ) : (
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <small><Term termKey="tabung" /></small>
+                <strong>{copy.saveForGoal}</strong>
+              </div>
+              <SproutIllustration pct={0} size={48} />
             </div>
-          </> : <><small><Term termKey="tabung" /></small><strong>{copy.saveForGoal}</strong><SproutIllustration pct={0} size={52} /></>}
+          )}
         </Link>
       </div>
 

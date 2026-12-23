@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { GLOSSARY_TERMS, type GlossaryKey } from "@/lib/i18n";
-import { useTheme } from "@/lib/theme";
+import { useLang } from "@/lib/theme";
 
 interface TermProps {
   termKey: GlossaryKey;
@@ -9,10 +9,12 @@ interface TermProps {
 
 export function Term({ termKey, children }: TermProps) {
   const [open, setOpen] = useState(false);
-  const { lang } = useTheme();
   const panelId = useId();
+  const [lang] = useLang();
   const entry = GLOSSARY_TERMS[termKey];
   if (!entry) return <>{children ?? termKey}</>;
+  const primaryText = lang === "ms" ? entry.ms : entry.en;
+  const secondaryText = lang === "ms" ? entry.en : entry.ms;
 
   return (
     <span className="inline">
@@ -43,8 +45,8 @@ export function Term({ termKey, children }: TermProps) {
               {lang === "ms" ? "Tutup" : "Close"}
             </button>
           </span>
-          <span className="mt-1 block text-[var(--text)]">{entry.en}</span>
-          <span className="mt-1 block text-[var(--text-2)]">{entry.ms}</span>
+          <span className="mt-1 block text-[var(--text)]">{primaryText}</span>
+          <span className="mt-1 block text-[var(--text-2)]">{secondaryText}</span>
         </span>
       )}
     </span>

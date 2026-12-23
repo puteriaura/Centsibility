@@ -1,3 +1,4 @@
+import { normalizeTtsLang, normalizeTtsTone, synthesizeFishAudio } from "../_shared/fish-audio.ts";
 import { PRIVACY_NOTICE_VERSION } from "../_shared/privacy-version.ts";
 import { malaysiaDay, validChildBirthday, validChildName, validAvatar, validAmount, validHibahDate, HIBAH_FREQUENCIES } from "../_shared/final-check-input.ts";
 import { normalizeUsername, isValidNewUsername } from "../_shared/username.ts";
@@ -122,6 +123,21 @@ Deno.serve(async (req: Request) => {
         return await handleTransfer(adminClient, parentId, params, user);
       case "penny-chat":
         return await handlePennyChat(adminClient, parentId, params, user);
+      case "tts": {
+        const text = typeof params.text === "string" ? params.text : "";
+        const tone = normalizeTtsTone(params.tone);
+        const lang = normalizeTtsLang(params.lang);
+        try {
+          const result = await synthesizeFishAudio(text, tone, fetch, lang);
+          return jsonOk(result);
+        } catch (err: unknown) {
+          const e = err as { status?: number; code?: string; message?: string };
+          return new Response(
+            JSON.stringify({ error: e.message || "Voice service unavailable", code: e.code || "tts_unavailable" }),
+            { status: e.status || 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+          );
+        }
+      }
       case "kid-investments":
         return await handleKidInvestments(adminClient, parentId, params);
       case "set-market-tracker":
@@ -591,16 +607,51 @@ async function handleMarkNotificationsRead(admin: Admin, parentId: string) {
   return jsonOk({ ok: true });
 }
 
+function avatarOrigin(): string | undefined {
+  const url = Deno.env.get("SUPABASE_URL");
+  if (!url) return undefined;
+  try { return new URL(url).origin; } catch { return undefined; }
+}
+
+function isOwnedAvatarUrl(value: string, prefixes: string[]): boolean {
+  if (!value.startsWith("https://")) return true;
+  try {
+    const parsed = new URL(value);
+    const rel = parsed.pathname.slice("/storage/v1/object/public/avatars/".length);
+    return prefixes.some((prefix) => rel.startsWith(prefix));
+  } catch {
+    return false;
+  }
+}
+
 async function handleSetAvatar(admin: Admin, parentId: string, params: { kidId: string; avatar: string }) {
-  if (!validAvatar(params.avatar)) return jsonError("Choose a valid avatar.", 400);
+  const avatar = typeof params.avatar === "string" ? params.avatar.trim() : "";
+  if (!validAvatar(avatar, avatarOrigin()) || !isOwnedAvatarUrl(avatar, [`${parentId}/`, `kids/${params.kidId}/`])) {
+    return jsonError("Choose a valid avatar.", 400);
+  }
   await verifyKidOwnership(admin, params.kidId, parentId, "id");
-  await admin.from("kids").update({ avatar: params.avatar }).eq("id", params.kidId);
+  const { error } = await admin.from("kids").update({ avatar }).eq("id", params.kidId);
+  if (error) return jsonError(error.message, 500);
   return jsonOk({ ok: true });
 }
 
 async function handleSetSelfAvatar(admin: Admin, parentId: string, params: { avatar: string }) {
-  if (!validAvatar(params.avatar)) return jsonError("Choose a valid avatar.", 400);
-  await admin.from("profiles").update({ avatar: params.avatar }).eq("id", parentId);
+  const avatar = typeof params.avatar === "string" ? params.avatar.trim() : "";
+  if (!validAvatar(avatar, avatarOrigin()) || !isOwnedAvatarUrl(avatar, [`${parentId}/`])) {
+    return jsonError("Choose a valid avatar.", 400);
+  }
+  const { data: updated, error } = await admin
+    .from("profiles")
+    .update({ avatar })
+    .eq("id", parentId)
+    .select("id");
+  if (error) return jsonError(error.message, 500);
+  if (!updated || updated.length === 0) {
+    const { error: upsertErr } = await admin
+      .from("profiles")
+      .upsert({ id: parentId, avatar }, { onConflict: "id" });
+    if (upsertErr) return jsonError(upsertErr.message, 500);
+  }
   return jsonOk({ ok: true });
 }
 

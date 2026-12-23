@@ -19,6 +19,8 @@ vi.mock("react", async (importOriginal) => ({
     return [value, vi.fn()];
   },
   useRef: () => ({ current: null }),
+  useSyncExternalStore: (_sub: unknown, _getSnap: () => unknown, getServerSnap?: () => unknown) =>
+    getServerSnap ? getServerSnap() : "en",
 }));
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...await importOriginal<typeof import("@tanstack/react-router")>(),
