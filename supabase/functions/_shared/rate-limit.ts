@@ -46,7 +46,8 @@ export async function preAuthLimit(admin: Admin, req: Request, action: string, u
     if (!result.allowed) return tooMany(result.retryAfter, cors);
   }
   if (login) {
-    const result = await hit(admin, "login-username", await hashKey(String(username ?? "").trim().toLowerCase()), 20, 3600);
+    const cleanUser = String(username ?? "").trim().toLowerCase().replace(/^@+/, "");
+    const result = await hit(admin, "login-username", await hashKey(cleanUser), 20, 3600);
     if (!result.allowed) return tooMany(result.retryAfter, cors);
   }
   const global = await hit(admin, `${group}-global`, "all", login ? 5000 : 3000, 3600);

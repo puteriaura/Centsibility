@@ -48,7 +48,6 @@ describe("QA Round 3 pre-ship regression fixes", () => {
       "utf8",
     );
     expect(approvalsSrc).toMatch(/maskAmounts\(\s*isTransfer/);
-    expect(approvalsSrc).toContain("maskAmounts(c.title, isMasked)");
     expect(approvalsSrc).toContain("maskAmounts(r.name, isMasked)");
     expect(approvalsSrc).toContain("maskAmounts(sanitizeDisplayText(n.message), isMasked)");
     expect(approvalsSrc).not.toContain("formatRM(");

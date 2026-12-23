@@ -2,7 +2,7 @@ import { normalizeTtsLang, normalizeTtsTone, synthesizeFishAudio } from "../_sha
 import { PRIVACY_NOTICE_VERSION } from "../_shared/privacy-version.ts";
 import { malaysiaDay, validChildBirthday, validChildName, validAvatar, validAmount, validHibahDate, HIBAH_FREQUENCIES } from "../_shared/final-check-input.ts";
 import { normalizeUsername, isValidNewUsername } from "../_shared/username.ts";
-import { revokeAllKidSessions } from "../_shared/kid-session.ts";
+import { resetKidPin } from "./reset-pin.ts";
 import { genCode } from "../_shared/access-code.ts";
 import { actorLimit, pennyGlobalLimit } from "../_shared/rate-limit.ts";
 import { enforceKidLimit } from "./kid-limit.ts";
@@ -373,37 +373,8 @@ async function handleUpdateKid(
 }
 
 async function handleResetKidPin(admin: Admin, parentId: string, params: { kidId?: string }) {
-  if (!params.kidId) return jsonError("kidId is required", 400);
-  const { data: kid, error: kidErr } = await admin
-    .from("kids")
-    .select("id, name, username")
-    .eq("id", params.kidId)
-    .eq("parent_id", parentId)
-    .maybeSingle();
-  if (kidErr) return jsonError(kidErr.message, 500);
-  if (!kid) return jsonError("Child account not found", 404);
-
-  let code = genCode();
-  for (let i = 0; i < 5; i++) {
-    const { data: existing } = await admin.from("kids").select("id").eq("login_code", code).maybeSingle();
-    if (!existing) break;
-    code = genCode();
-  }
-
-  const { error: updateErr } = await admin
-    .from("kids")
-    .update({
-      login_code: code,
-      login_code_expires_at: new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString(),
-      hashed_pin: null,
-      failed_login_attempts: 0,
-      locked_until: null,
-    })
-    .eq("id", kid.id);
-  if (updateErr) return jsonError(updateErr.message, 500);
-
-  await revokeAllKidSessions(admin, kid.id);
-  return jsonOk({ ok: true, kidId: kid.id, name: kid.name, loginCode: code });
+  const result = await resetKidPin(admin, parentId, params);
+  return result.ok ? jsonOk(result.data) : jsonError(result.error, result.status);
 }
 
 // Approvals and rewards resolve inside one database transaction (see

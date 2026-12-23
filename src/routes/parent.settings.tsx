@@ -627,7 +627,7 @@ function Settings() {
           <CardHeader>
             <CardTitle>Push notifications</CardTitle>
             <CardDescription>
-              Receive alerts when a child sends a money, loan, reward, or chore request.
+              Receive alerts when a child sends a money, loan, or reward request.
             </CardDescription>
           </CardHeader>
           <CardContent>

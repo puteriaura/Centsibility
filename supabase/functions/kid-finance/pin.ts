@@ -24,7 +24,9 @@ export async function checkKidLoginPin(
   const deviceHint = typeof deviceId === "string" && deviceId.trim()
     ? deviceId.trim().slice(0, 64)
     : (req.headers.get("user-agent") ?? "unknown").slice(0, 64);
-  const callerKey = await hashKey(`${ipKey}:${deviceHint}:${String(kid.id ?? "")}`);
+  const callerKey = await hashKey(
+    `${ipKey}:${deviceHint}:${String(kid.id ?? "")}:${String(kid.hashed_pin ?? "")}`,
+  );
 
   // Read-check active 900s window failures without incrementing on valid attempts.
   let lockHits = 0;
