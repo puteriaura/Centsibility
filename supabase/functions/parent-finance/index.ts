@@ -1,4 +1,4 @@
-import { normalizeTtsTone, synthesizeFishAudio } from "../_shared/fish-audio.ts";
+import { normalizeTtsLang, normalizeTtsTone, synthesizeFishAudio } from "../_shared/fish-audio.ts";
 import { PRIVACY_NOTICE_VERSION } from "../_shared/privacy-version.ts";
 import { malaysiaDay, validChildBirthday, validChildName, validAvatar, validAmount, validHibahDate, HIBAH_FREQUENCIES } from "../_shared/final-check-input.ts";
 import { normalizeUsername, isValidNewUsername } from "../_shared/username.ts";
@@ -126,8 +126,9 @@ Deno.serve(async (req: Request) => {
       case "tts": {
         const text = typeof params.text === "string" ? params.text : "";
         const tone = normalizeTtsTone(params.tone);
+        const lang = normalizeTtsLang(params.lang);
         try {
-          const result = await synthesizeFishAudio(text, tone);
+          const result = await synthesizeFishAudio(text, tone, fetch, lang);
           return jsonOk(result);
         } catch (err: unknown) {
           const e = err as { status?: number; code?: string; message?: string };

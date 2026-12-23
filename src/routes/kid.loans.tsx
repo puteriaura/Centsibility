@@ -146,7 +146,11 @@ function KidLoans() {
           <div className="deposit-hero__mascot" aria-hidden="true">
             <AppIcon name="loan" size={32} color="var(--on-brand-card)" />
           </div>
-          <SpeakButton text="Qard Hasan is an interest-free loan. Repaying on time keeps your amanah." />
+          <SpeakButton
+            tone="serious"
+            ariaLabel="Listen to Qard Hasan explanation"
+            text="Qard Hasan is an interest-free loan. Repaying on time keeps your amanah."
+          />
         </div>
       </section>
 

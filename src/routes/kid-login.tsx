@@ -10,6 +10,7 @@ import { markJustUnlocked } from "@/features/privacy";
 import { adminBypassKid, ADMIN_BYPASS } from "@/lib/admin-bypass";
 import { useLang } from "@/lib/theme";
 import { getAuthCopy } from "@/lib/i18n";
+import { AuthBrandPanel } from "@/features/auth/AuthBrandPanel";
 import { AppIcon } from "@/components/ui/app-icon";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -125,19 +126,7 @@ function KidLogin() {
 
   return (
     <div className="auth-shell">
-      <aside className="auth-aside">
-        <Link to="/" className="auth-aside__brand">
-          <img src="/icons/centsibility-app.svg" alt="" width={40} height={40} />
-          <span>Centsibility</span>
-        </Link>
-        <div className="auth-aside__copy">
-          <h2>{copy.asideTitle}</h2>
-          <p>{copy.asideBody}</p>
-        </div>
-        <div className="text-xs font-medium opacity-80" style={{ position: "relative", zIndex: 1 }}>
-          RM · Hibah · Tabung · Sadaqah · Qard Hasan
-        </div>
-      </aside>
+      <AuthBrandPanel lang={lang} />
 
       <main className="auth-main">
         <header className="auth-topbar">

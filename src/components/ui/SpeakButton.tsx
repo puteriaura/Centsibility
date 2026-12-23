@@ -1,39 +1,49 @@
-import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { useEffect, useId, useSyncExternalStore } from "react";
 import { AppIcon } from "@/components/ui/app-icon";
-import { edgeSpeakText, type TtsTone } from "@/lib/edge";
-import { isKidBypassed, isParentBypassed } from "@/lib/admin-bypass";
+import type { TtsTone } from "@/lib/edge";
 import { useLang } from "@/lib/theme";
+import { ttsPlayer, cleanClientTtsText } from "@/lib/tts-player";
 
-interface SpeakButtonProps {
+export interface SpeakButtonProps {
   text: string;
   label?: string;
+  ariaLabel?: string;
   tone?: TtsTone;
+  compact?: boolean;
+  stopPropagation?: boolean;
   className?: string;
-}
-
-type SpeakState = "idle" | "loading" | "playing";
-
-function base64ToArrayBuffer(b64: string): ArrayBuffer {
-  const binary = atob(b64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes.buffer;
+  onPlayStateChange?: (active: boolean) => void;
 }
 
 export function SpeakButton({
   text,
   label,
-  tone = "penny",
+  ariaLabel,
+  tone = "explanation",
+  compact = false,
+  stopPropagation = false,
   className = "",
+  onPlayStateChange,
 }: SpeakButtonProps) {
-  const [state, setState] = useState<SpeakState>("idle");
+  const id = useId();
   const [lang] = useLang();
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const sourceRef = useRef<AudioBufferSourceNode | null>(null);
-  const cancelledRef = useRef(false);
+  const state = useSyncExternalStore(
+    (cb) => ttsPlayer.subscribe(cb),
+    () => ttsPlayer.getState(id),
+    () => "idle" as const,
+  );
+
+  const isActive = state === "loading" || state === "playing";
+
+  useEffect(() => {
+    onPlayStateChange?.(isActive);
+  }, [isActive, onPlayStateChange]);
+
+  useEffect(() => {
+    return () => {
+      ttsPlayer.stop(id);
+    };
+  }, [id]);
 
   const speechSupported =
     typeof window !== "undefined" &&
@@ -44,105 +54,9 @@ export function SpeakButton({
     typeof window !== "undefined" &&
     ("AudioContext" in window || "webkitAudioContext" in window);
 
-  const stopAll = () => {
-    cancelledRef.current = true;
-    if (sourceRef.current) {
-      try {
-        sourceRef.current.stop();
-      } catch {
-        // Already stopped
-      }
-      sourceRef.current.disconnect();
-      sourceRef.current = null;
-    }
-    if (speechSupported) {
-      window.speechSynthesis.cancel();
-    }
-    setState("idle");
-  };
-
-  useEffect(() => {
-    return () => {
-      stopAll();
-      if (audioCtxRef.current) {
-        void audioCtxRef.current.close().catch(() => {});
-        audioCtxRef.current = null;
-      }
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  if ((!speechSupported && !audioSupported) || !text.trim()) return null;
-
-  const speakWithBrowserFallback = () => {
-    if (!speechSupported) {
-      setState("idle");
-      toast.error(
-        lang === "ms"
-          ? "Suara tidak tersedia pada pelayar ini."
-          : "Voice playback is unavailable on this browser.",
-      );
-      return;
-    }
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang === "ms" ? "ms-MY" : "en-MY";
-    utter.rate = tone === "quest" ? 0.92 : tone === "recap" ? 1.0 : 0.98;
-    utter.onend = () => setState("idle");
-    utter.onerror = () => setState("idle");
-    setState("playing");
-    window.speechSynthesis.speak(utter);
-  };
-
-  const handleSpeak = async () => {
-    if (state === "loading" || state === "playing") {
-      stopAll();
-      return;
-    }
-
-    cancelledRef.current = false;
-
-    // In local demo bypass mode without backend session, use browser fallback cleanly
-    if (isKidBypassed() || isParentBypassed() || !audioSupported) {
-      speakWithBrowserFallback();
-      return;
-    }
-
-    setState("loading");
-    try {
-      const res = await edgeSpeakText({ text, tone });
-      if (cancelledRef.current) return;
-
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const ctx = audioCtxRef.current ?? new AudioCtx();
-      audioCtxRef.current = ctx;
-      if (ctx.state === "suspended") {
-        await ctx.resume();
-      }
-
-      const buffer = await ctx.decodeAudioData(base64ToArrayBuffer(res.audioBase64));
-      if (cancelledRef.current) return;
-
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.connect(ctx.destination);
-      source.onended = () => {
-        if (sourceRef.current === source) {
-          sourceRef.current = null;
-          setState("idle");
-        }
-      };
-      sourceRef.current = source;
-      setState("playing");
-      source.start(0);
-    } catch {
-      if (cancelledRef.current) return;
-      // Graceful fallback to browser speechSynthesis when Fish Audio proxy is offline or unset
-      speakWithBrowserFallback();
-    }
-  };
+  if ((!speechSupported && !audioSupported) || !cleanClientTtsText(text)) {
+    return null;
+  }
 
   const defaultLabel =
     state === "loading"
@@ -158,16 +72,23 @@ export function SpeakButton({
           : "Speak";
 
   const textLabel = label ?? defaultLabel;
+  const accessibleLabel =
+    state === "loading" || state === "playing"
+      ? defaultLabel
+      : ariaLabel ?? textLabel;
 
   return (
     <button
       type="button"
-      onClick={() => void handleSpeak()}
-      aria-label={textLabel}
+      onClick={(e) => {
+        if (stopPropagation) e.stopPropagation();
+        void ttsPlayer.toggle({ id, text, tone, lang });
+      }}
+      aria-label={accessibleLabel}
       aria-pressed={state === "playing"}
       aria-busy={state === "loading"}
       style={{ color: "var(--ink)" }}
-      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--surface-sunken)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] ${className}`}
+      className={`inline-flex min-h-[44px] ${compact ? "min-w-[44px] justify-center px-2.5" : "px-3"} shrink-0 items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] py-1.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--surface-sunken)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] ${className}`}
     >
       {state === "loading" ? (
         <span
@@ -180,7 +101,7 @@ export function SpeakButton({
           className="h-4 w-4 text-[var(--action-text)]"
         />
       )}
-      <span style={{ color: "var(--ink)" }}>{textLabel}</span>
+      {!compact && <span style={{ color: "var(--ink)" }}>{textLabel}</span>}
     </button>
   );
 }

@@ -65,6 +65,10 @@ export async function actorLimit(admin: Admin, actor: "kid" | "parent", id: stri
     const perActor = await hit(admin, `${actor}-penny`, id, 10, 60);
     if (!perActor.allowed) return tooMany(perActor.retryAfter, cors);
   }
+  if (action === "tts") {
+    const perActor = await hit(admin, `${actor}-tts`, id, 30, 60);
+    if (!perActor.allowed) return tooMany(perActor.retryAfter, cors);
+  }
   return null;
 }
 

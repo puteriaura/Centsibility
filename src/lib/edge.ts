@@ -1779,11 +1779,20 @@ export async function edgeParentPennyChat(params: {
   }>("parent-finance", { action: "penny-chat", ...params });
 }
 
-export type TtsTone = "penny" | "quest" | "recap";
+export type TtsTone =
+  | "explanation"
+  | "instructions"
+  | "praise"
+  | "celebration"
+  | "serious"
+  | "penny"
+  | "quest"
+  | "recap";
 
 export async function edgeSpeakText(params: {
   text: string;
   tone?: TtsTone;
+  lang?: "en" | "ms";
 }) {
   const kidRaw = typeof window !== "undefined" ? window.localStorage.getItem("centsibility.kid") : null;
   let kidCode: string | null = null;
@@ -1795,20 +1804,25 @@ export async function edgeSpeakText(params: {
       kidCode = null;
     }
   }
+  const lang = params.lang === "ms" ? "ms" : "en";
   if (kidCode) {
     return invoke<{
       audioBase64: string;
       contentType: "audio/mpeg";
       voiceId: string;
       tone: TtsTone;
-    }>("kid-finance", { action: "tts", code: kidCode, text: params.text, tone: params.tone ?? "penny" });
+      lang?: "en" | "ms";
+      cached?: boolean;
+    }>("kid-finance", { action: "tts", code: kidCode, text: params.text, tone: params.tone ?? "explanation", lang });
   }
   return invoke<{
     audioBase64: string;
     contentType: "audio/mpeg";
     voiceId: string;
     tone: TtsTone;
-  }>("parent-finance", { action: "tts", text: params.text, tone: params.tone ?? "penny" });
+    lang?: "en" | "ms";
+    cached?: boolean;
+  }>("parent-finance", { action: "tts", text: params.text, tone: params.tone ?? "explanation", lang });
 }
 
 export interface TransferRecipientSibling {

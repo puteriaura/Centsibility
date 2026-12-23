@@ -1,4 +1,4 @@
-import { normalizeTtsTone, synthesizeFishAudio } from "../_shared/fish-audio.ts";
+import { normalizeTtsLang, normalizeTtsTone, synthesizeFishAudio } from "../_shared/fish-audio.ts";
 import { SUGGESTED_REWARDS } from "../_shared/reward-catalogue.ts";
 import { isJokeRequest, jokeReply } from "../_shared/penny-jokes.ts";
 import { malaysiaDay, validAmount, validChildBirthday, validDueDays, validSignature, SADAQAH_CAUSES } from "../_shared/final-check-input.ts";
@@ -259,8 +259,9 @@ Deno.serve(async (req: Request) => {
         await getKid(admin, params.code, requestId);
         const text = typeof params.text === "string" ? params.text : "";
         const tone = normalizeTtsTone(params.tone);
+        const lang = normalizeTtsLang(params.lang);
         try {
-          const result = await synthesizeFishAudio(text, tone);
+          const result = await synthesizeFishAudio(text, tone, fetch, lang);
           return jsonOk(result);
         } catch (err: unknown) {
           const e = err as { status?: number; code?: string; message?: string };

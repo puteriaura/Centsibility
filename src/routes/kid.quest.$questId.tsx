@@ -306,7 +306,7 @@ function KidQuestRunnerPage() {
           <h2 className="text-base sm:text-lg font-bold text-[var(--ink)] leading-snug m-0">
             {currentQ.prompt}
           </h2>
-          <SpeakButton text={currentQ.prompt} tone="quest" className="shrink-0" />
+          <SpeakButton text={currentQ.prompt} tone="instructions" className="shrink-0" />
         </div>
 
         {/* Choice Buttons */}
@@ -366,9 +366,17 @@ function KidQuestRunnerPage() {
         {/* Penny Explanation Bubble */}
         {answerResult && (
           <div className="p-4 rounded-2xl bg-[var(--surface-soft)] border border-[var(--border)] space-y-2 animate-in fade-in duration-200">
-            <div className="flex items-center gap-2 text-xs font-bold text-[var(--primary-text)]">
-              <AppIcon name="penny" size={16} />
-              <span>Penny says</span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--primary-text)]">
+                <AppIcon name="penny" size={16} />
+                <span>Penny says</span>
+              </div>
+              <SpeakButton
+                compact
+                ariaLabel="Listen to explanation"
+                tone={answerResult.correct ? "praise" : "explanation"}
+                text={answerResult.explanation}
+              />
             </div>
             <p className="text-xs sm:text-sm text-[var(--ink)] leading-relaxed m-0">
               {answerResult.explanation}

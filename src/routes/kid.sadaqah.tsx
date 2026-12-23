@@ -241,6 +241,8 @@ function KidSadaqah() {
               {SADAQAH_HADITH.source} · <Term termKey="sadaqah" />
             </p>
             <SpeakButton
+              tone="serious"
+              ariaLabel="Listen to Sadaqah hadith"
               text={`${SADAQAH_HADITH.text} ${SADAQAH_HADITH.source}. This is practice money. Ask your parent to pass it on.`}
             />
           </div>
@@ -339,8 +341,16 @@ function KidSadaqah() {
               </h2>
               <p className="text-sm text-[var(--text-2)] mt-1 mb-0">{copy.sadaqahBannerBody}</p>
             </div>
-            <div className="w-14 h-14 rounded-full bg-[var(--ink)]/10 flex items-center justify-center text-[var(--ink)] shrink-0">
-              <AppIcon name="heart" size={28} />
+            <div className="flex items-center gap-2 shrink-0">
+              <SpeakButton
+                compact
+                tone="serious"
+                ariaLabel="Listen to Sadaqah note"
+                text={`${copy.sadaqahBannerTitle}. ${copy.sadaqahBannerBody}`}
+              />
+              <div className="w-14 h-14 rounded-full bg-[var(--ink)]/10 flex items-center justify-center text-[var(--ink)] shrink-0">
+                <AppIcon name="heart" size={28} />
+              </div>
             </div>
           </div>
 

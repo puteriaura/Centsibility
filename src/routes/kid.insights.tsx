@@ -26,6 +26,7 @@ import { useMoney, Money, LogInToView, maskAmounts } from "@/features/privacy";
 import { usePenny } from "@/features/penny";
 import { useTheme } from "@/lib/theme";
 import { SCENARIO_BACKGROUNDS, storyBackgroundForSlide, isStoryTap } from "@/lib/recap-backgrounds";
+import { SpeakButton } from "@/components/ui/SpeakButton";
 
 export const Route = createFileRoute("/kid/insights")({
   head: () => ({ meta: [{ title: "Insights | Centsibility" }] }),
@@ -582,7 +583,23 @@ function KidInsights() {
             >
               Based on your transactions from {summary.rangeLabel}
             </span>
-            <div style={{ display: "flex", gap: "10px" }}>
+            <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+              <SpeakButton
+                compact
+                stopPropagation
+                ariaLabel={`Listen to ${slides[storyIdx].title}`}
+                tone={
+                  slides[storyIdx].scenario === "celebration"
+                    ? "celebration"
+                    : slides[storyIdx].scenario === "positive" || slides[storyIdx].scenario === "money-in"
+                      ? "praise"
+                      : slides[storyIdx].scenario === "supportive"
+                        ? "serious"
+                        : "explanation"
+                }
+                text={`${slides[storyIdx].title}. ${maskAmounts(slides[storyIdx].body, locked)}`}
+                onPlayStateChange={(active) => setIsPaused(active)}
+              />
               {/* Receipt Icon: Opens Transaction History Sheet */}
               <button
                 type="button"

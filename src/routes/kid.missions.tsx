@@ -20,6 +20,7 @@ import { getKidCopy } from "@/lib/i18n";
 import { sfx } from "@/lib/sounds";
 import { RewardsPanel } from "@/features/kid/RewardsPanel";
 import { StreakBadge } from "@/components/StreakBadge";
+import { SpeakButton } from "@/components/ui/SpeakButton";
 
 interface MissionsSearch {
   tab?: "quests" | "rewards";
@@ -334,22 +335,39 @@ function KidMissionsPage() {
 
                 if (isLocked) {
                   return (
-                    <div key={q.id} aria-disabled="true">
+                    <div key={q.id} aria-disabled="true" className="relative">
                       {cardContent}
+                      <div className="mt-1.5 flex justify-end">
+                        <SpeakButton
+                          compact
+                          tone="instructions"
+                          ariaLabel={`Listen to locked quest ${q.position}: ${q.title}`}
+                          text={`Quest ${q.position}: ${q.title}. ${prevTitle ? `Finish ${prevTitle} to unlock.` : q.summary}`}
+                        />
+                      </div>
                     </div>
                   );
                 }
 
                 return (
-                  <Link
-                    key={q.id}
-                    to="/kid/quest/$questId"
-                    params={{ questId: q.id }}
-                    onClick={() => sfx.tap()}
-                    className="no-underline block"
-                  >
-                    {cardContent}
-                  </Link>
+                  <div key={q.id} className="space-y-1.5">
+                    <Link
+                      to="/kid/quest/$questId"
+                      params={{ questId: q.id }}
+                      onClick={() => sfx.tap()}
+                      className="no-underline block"
+                    >
+                      {cardContent}
+                    </Link>
+                    <div className="flex justify-end">
+                      <SpeakButton
+                        compact
+                        tone="instructions"
+                        ariaLabel={`Listen to quest ${q.position}: ${q.title}`}
+                        text={`Quest ${q.position}: ${q.title}. ${q.summary}`}
+                      />
+                    </div>
+                  </div>
                 );
               })}
             </div>

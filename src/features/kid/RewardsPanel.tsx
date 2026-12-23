@@ -12,6 +12,7 @@ import { sfx } from "@/lib/sounds";
 import { AppIcon } from "@/components/ui/app-icon";
 import { formatDate } from "@/lib/format";
 import { useMoneyAction } from "@/hooks/use-money-action";
+import { SpeakButton } from "@/components/ui/SpeakButton";
 
 interface RewardsPanelProps {
   onGoToQuests?: () => void;
@@ -123,18 +124,26 @@ export function RewardsPanel({
                 </small>
               </div>
             </div>
-            {onGoToQuests ? (
-              <button
-                type="button"
-                onClick={() => {
-                  sfx.tap();
-                  onGoToQuests();
-                }}
-                className="text-xs font-bold text-[var(--primary-text)] hover:underline shrink-0 bg-transparent border-0 cursor-pointer p-0"
-              >
-                Go to quests
-              </button>
-            ) : null}
+            <div className="flex items-center gap-2 shrink-0">
+              <SpeakButton
+                compact
+                tone="instructions"
+                ariaLabel="Listen to unlock instructions"
+                text="Complete 1 quest to unlock rewards. Finish your first quest to unlock real-life privileges."
+              />
+              {onGoToQuests ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sfx.tap();
+                    onGoToQuests();
+                  }}
+                  className="text-xs font-bold text-[var(--primary-text)] hover:underline shrink-0 bg-transparent border-0 cursor-pointer p-0"
+                >
+                  Go to quests
+                </button>
+              ) : null}
+            </div>
           </Card>
         )}
 
@@ -145,53 +154,62 @@ export function RewardsPanel({
             const hasEnough = availablePoints >= s.cost;
             const isDisabled = busy || submittingName !== null || isPending;
             return (
-              <button
-                key={s.name}
-                type="button"
-                disabled={isDisabled}
-                aria-busy={isSubmitting || undefined}
-                onClick={() => {
-                  if (!rewardsUnlocked) {
-                    toast.error("Complete at least 1 quest to unlock rewards!");
-                    return;
+              <div key={s.name} className="flex flex-col gap-1">
+                <button
+                  type="button"
+                  disabled={isDisabled}
+                  aria-busy={isSubmitting || undefined}
+                  onClick={() => {
+                    if (!rewardsUnlocked) {
+                      toast.error("Complete at least 1 quest to unlock rewards!");
+                      return;
+                    }
+                    void submit(s.name, s.cost);
+                  }}
+                  aria-label={
+                    !rewardsUnlocked
+                      ? "Locked: complete a quest first"
+                      : isPending
+                        ? `${s.name} is pending parent approval`
+                        : isSubmitting
+                          ? `Requesting ${s.name}`
+                          : `Request ${s.name} for ${s.cost} points`
                   }
-                  void submit(s.name, s.cost);
-                }}
-                aria-label={
-                  !rewardsUnlocked
-                    ? "Locked: complete a quest first"
-                    : isPending
-                      ? `${s.name} is pending parent approval`
-                      : isSubmitting
-                        ? `Requesting ${s.name}`
-                        : `Request ${s.name} for ${s.cost} points`
-                }
-                className={`p-4 rounded-2xl border text-left transition-colors duration-150 min-h-[90px] flex flex-col justify-between ${
-                  isPending
-                    ? "bg-[var(--surface-soft)] border-[var(--border)] opacity-80 cursor-default"
-                    : !rewardsUnlocked
-                      ? "bg-[var(--surface)] border-transparent cursor-pointer"
-                      : hasEnough
-                        ? "bg-[var(--surface)] border-transparent hover:border-[var(--primary)] shadow-sm cursor-pointer"
-                        : "bg-[var(--surface)] border-dashed border-[var(--border)] hover:border-[var(--primary-soft)] cursor-pointer"
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <div className="w-8 h-8 rounded-lg bg-[var(--surface-pink)] text-[var(--primary-text)] flex items-center justify-center">
-                    <AppIcon name={!rewardsUnlocked ? "lock" : s.icon} size={18} />
+                  className={`p-4 rounded-2xl border text-left transition-colors duration-150 min-h-[90px] w-full flex flex-col justify-between ${
+                    isPending
+                      ? "bg-[var(--surface-soft)] border-[var(--border)] opacity-80 cursor-default"
+                      : !rewardsUnlocked
+                        ? "bg-[var(--surface)] border-transparent cursor-pointer"
+                        : hasEnough
+                          ? "bg-[var(--surface)] border-transparent hover:border-[var(--primary)] shadow-sm cursor-pointer"
+                          : "bg-[var(--surface)] border-dashed border-[var(--border)] hover:border-[var(--primary-soft)] cursor-pointer"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="w-8 h-8 rounded-lg bg-[var(--surface-pink)] text-[var(--primary-text)] flex items-center justify-center">
+                      <AppIcon name={!rewardsUnlocked ? "lock" : s.icon} size={18} />
+                    </div>
+                    {isPending ? (
+                      <Badge variant="warning">Pending</Badge>
+                    ) : (
+                      <span className={`inline-flex items-center gap-1 text-sm font-bold ${hasEnough ? "text-[var(--primary-hover)]" : "text-[var(--text-muted)]"}`}>
+                        {s.cost.toLocaleString("en-MY")} <AppIcon name="star" size={12} color={hasEnough ? "var(--action-text)" : "var(--text-muted)"} />
+                      </span>
+                    )}
                   </div>
-                  {isPending ? (
-                    <Badge variant="warning">Pending</Badge>
-                  ) : (
-                    <span className={`inline-flex items-center gap-1 text-sm font-bold ${hasEnough ? "text-[var(--primary-hover)]" : "text-[var(--text-muted)]"}`}>
-                      {s.cost.toLocaleString("en-MY")} <AppIcon name="star" size={12} color={hasEnough ? "var(--action-text)" : "var(--text-muted)"} />
-                    </span>
-                  )}
+                  <strong className="text-sm font-semibold text-[var(--ink)] line-clamp-2 leading-snug">
+                    {isSubmitting ? "Sending request..." : s.name}
+                  </strong>
+                </button>
+                <div className="flex justify-end">
+                  <SpeakButton
+                    compact
+                    tone="celebration"
+                    ariaLabel={`Listen to reward ${s.name}`}
+                    text={`${s.name}. ${s.cost} reward points.`}
+                  />
                 </div>
-                <strong className="text-sm font-semibold text-[var(--ink)] line-clamp-2 leading-snug">
-                  {isSubmitting ? "Sending request..." : s.name}
-                </strong>
-              </button>
+              </div>
             );
           })}
         </div>

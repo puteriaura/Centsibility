@@ -47,7 +47,11 @@ export function LessonCard({
             Source: {lesson.source}
           </p>
         </div>
-        <SpeakButton text={speakText} tone="quest" className="shrink-0" />
+        <SpeakButton
+          text={speakText}
+          tone={kind === "sadaqah" || kind === "qard" ? "serious" : "explanation"}
+          className="shrink-0"
+        />
       </div>
 
       {lesson.pledge && (

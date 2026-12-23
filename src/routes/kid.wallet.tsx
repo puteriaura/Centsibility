@@ -15,6 +15,7 @@ import { MoneyKeypad } from "@/components/MoneyKeypad";
 import { getBalanceSummary, isWalletTransaction } from "@/lib/finance";
 import { PennyMascot } from "@/components/PennyMascot";
 import { AppIcon } from "@/components/ui/app-icon";
+import { SpeakButton } from "@/components/ui/SpeakButton";
 import { formatDate, formatRM } from "@/lib/format";
 import { transactionTitle, transactionTypeLabel } from "@/lib/labels";
 import { useMoneyAction } from "@/hooks/use-money-action";
@@ -167,7 +168,15 @@ function KidWallet() {
         <div className="paper-guidance__body">
           <h3>Grow your savings</h3>
           <p>Give your next goal a place to grow.</p>
-          <Link to="/kid/goals">Explore Tabung →</Link>
+          <div className="flex items-center gap-3 flex-wrap">
+            <Link to="/kid/goals">Explore Tabung →</Link>
+            <SpeakButton
+              compact
+              tone="explanation"
+              ariaLabel="Listen to savings tip"
+              text="Grow your savings. Give your next goal a place to grow inside Tabung."
+            />
+          </div>
         </div>
         <PennyMascot state="encouraging" size={80} />
       </section>
@@ -216,18 +225,26 @@ function KidWallet() {
       {/* Tab Panels */}
       {tab === "deposit" && (
         <Card variant="default" className="p-5 space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="list-row__icon" aria-hidden="true">
-              <AppIcon name="deposit" size={20} />
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="list-row__icon" aria-hidden="true">
+                <AppIcon name="deposit" size={20} />
+              </div>
+              <div>
+                <h3 className="m-0 text-base font-bold text-[var(--ink)]">
+                  Ask a parent to add money
+                </h3>
+                <p className="m-0 text-sm text-[var(--text-2)]">
+                  They approve it before it reaches your wallet.
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="m-0 text-base font-bold text-[var(--ink)]">
-                Ask a parent to add money
-              </h3>
-              <p className="m-0 text-sm text-[var(--text-2)]">
-                They approve it before it reaches your wallet.
-              </p>
-            </div>
+            <SpeakButton
+              compact
+              tone="instructions"
+              ariaLabel="Listen to deposit instructions"
+              text="Ask a parent to add money. They approve it before it reaches your wallet."
+            />
           </div>
           <MoneyKeypad
             min={0.5}

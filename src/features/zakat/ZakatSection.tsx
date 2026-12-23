@@ -10,6 +10,7 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { calculateZakat, DEFAULT_NISAB, DEFAULT_ZAKAT_RATE } from "@/lib/math";
 import { NISAB } from "@/lib/nisab";
 import { Money } from "@/features/privacy/Money";
+import { SpeakButton } from "@/components/ui/SpeakButton";
 
 /**
  * Nisab threshold: approx. value of 85g of gold.
@@ -134,7 +135,7 @@ export function ZakatSection() {
         <div className="w-9 h-9 rounded-xl bg-[var(--surface-pink)] text-[var(--primary-text)] flex items-center justify-center shrink-0 mt-0.5">
           <AppIcon name="info" size={18} />
         </div>
-        <div>
+        <div className="flex-1 min-w-0">
           <h2 className="text-sm font-bold text-[var(--ink)] m-0">
             How Zakat on Wealth Works
           </h2>
@@ -143,6 +144,12 @@ export function ZakatSection() {
           </p>
           <details className="short-details text-xs"><summary>Details</summary><p>Nisab approximates 85g gold: RM{NISAB_RM.toLocaleString()}.</p></details>
         </div>
+        <SpeakButton
+          compact
+          tone="serious"
+          ariaLabel="Listen to Zakat explanation"
+          text={`How Zakat on wealth works. Due each lunar year, at 2.5 percent, above Nisab. Nisab is approximately 85 grams of gold, about RM${NISAB_RM.toLocaleString()}.`}
+        />
       </Card>
 
       {/* Wallet balance quick-add toggle */}
