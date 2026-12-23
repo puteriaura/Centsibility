@@ -25,6 +25,7 @@ interface RewardsPanelProps {
   kidState?: KidState | null;
   onRefresh?: () => void | Promise<void>;
   completedQuestsCount?: number;
+  unlockLoading?: boolean;
 }
 
 export function RewardsPanel({
@@ -32,6 +33,7 @@ export function RewardsPanel({
   kidState,
   onRefresh,
   completedQuestsCount,
+  unlockLoading = false,
 }: RewardsPanelProps) {
   const localKidData = useKidData();
   const data = kidState !== undefined ? kidState : localKidData.data;
@@ -65,8 +67,16 @@ export function RewardsPanel({
 
   const questsCompleted = Number((data as Record<string, unknown>).questsCompleted ?? 0);
   const quizTotalCorrect = Number((k as Record<string, unknown>).quiz_total_correct ?? 0);
-  const rewardsUnlocked =
+  const alreadyUnlocked =
     Math.max(questsCompleted, completedQuestsCount ?? 0) >= 1 || quizTotalCorrect >= 3;
+  const unlockStatus: "unlocked" | "checking" | "locked" = alreadyUnlocked
+    ? "unlocked"
+    : unlockLoading
+      ? "checking"
+      : "locked";
+  const rewardsUnlocked = unlockStatus === "unlocked";
+  const rewardsLocked = unlockStatus === "locked";
+  const rewardsChecking = unlockStatus === "checking";
 
   const submit = async (n: string, cost: number, onDone?: () => void) => {
     const rewardName = n.trim().replace(/\s+/g, " ");
@@ -138,7 +148,7 @@ export function RewardsPanel({
           )}
         </div>
 
-        {!rewardsUnlocked && (
+        {rewardsLocked && (
           <Card variant="soft" className="p-4 border border-[var(--primary-soft)] flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[var(--surface-pink)] text-[var(--primary-text)] flex items-center justify-center shrink-0">
@@ -181,42 +191,47 @@ export function RewardsPanel({
             const isPending = pendingNames.has(s.name.toLowerCase());
             const isSubmitting = submittingName === s.name;
             const hasEnough = availablePoints >= s.cost;
-            const isDisabled = busy || submittingName !== null || isPending;
+            const isDisabled = busy || submittingName !== null || isPending || rewardsChecking;
             return (
               <div key={s.name} className="flex flex-col gap-1">
                 <button
                   type="button"
                   disabled={isDisabled}
-                  aria-busy={isSubmitting || undefined}
+                  aria-busy={isSubmitting || rewardsChecking || undefined}
                   onClick={() => {
-                    if (!rewardsUnlocked) {
+                    if (rewardsChecking) return;
+                    if (rewardsLocked) {
                       toast.error("Complete at least 1 quest to unlock rewards!");
                       return;
                     }
                     void submit(s.name, s.cost);
                   }}
                   aria-label={
-                    !rewardsUnlocked
-                      ? "Locked: complete a quest first"
-                      : isPending
-                        ? `${s.name} is pending parent approval`
-                        : isSubmitting
-                          ? `Requesting ${s.name}`
-                          : `Request ${s.name} for ${s.cost} points`
+                    rewardsChecking
+                      ? `Checking reward availability for ${s.name}`
+                      : rewardsLocked
+                        ? "Locked: complete a quest first"
+                        : isPending
+                          ? `${s.name} is pending parent approval`
+                          : isSubmitting
+                            ? `Requesting ${s.name}`
+                            : `Request ${s.name} for ${s.cost} points`
                   }
                   className={`p-4 rounded-2xl border text-left transition-colors duration-150 min-h-[90px] w-full flex flex-col justify-between ${
                     isPending
                       ? "bg-[var(--surface-soft)] border-[var(--border)] opacity-80 cursor-default"
-                      : !rewardsUnlocked
-                        ? "bg-[var(--surface)] border-transparent cursor-pointer"
-                        : hasEnough
-                          ? "bg-[var(--surface)] border-transparent hover:border-[var(--primary)] shadow-sm cursor-pointer"
-                          : "bg-[var(--surface)] border-dashed border-[var(--border)] hover:border-[var(--primary-soft)] cursor-pointer"
+                      : rewardsChecking
+                        ? "bg-[var(--surface)] border-transparent opacity-70 cursor-wait"
+                        : rewardsLocked
+                          ? "bg-[var(--surface)] border-transparent cursor-pointer"
+                          : hasEnough
+                            ? "bg-[var(--surface)] border-transparent hover:border-[var(--primary)] shadow-sm cursor-pointer"
+                            : "bg-[var(--surface)] border-dashed border-[var(--border)] hover:border-[var(--primary-soft)] cursor-pointer"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="w-8 h-8 rounded-lg bg-[var(--surface-pink)] text-[var(--primary-text)] flex items-center justify-center">
-                      <AppIcon name={!rewardsUnlocked ? "lock" : s.icon} size={18} />
+                      <AppIcon name={rewardsLocked ? "lock" : s.icon} size={18} />
                     </div>
                     {isPending ? (
                       <Badge variant="warning">Pending</Badge>
@@ -252,7 +267,8 @@ export function RewardsPanel({
             className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!rewardsUnlocked) {
+              if (rewardsChecking) return;
+              if (rewardsLocked) {
                 toast.error("Complete at least 1 quest to unlock rewards!");
                 return;
               }
@@ -332,7 +348,7 @@ export function RewardsPanel({
               )}
             </div>
 
-            {!rewardsUnlocked && (
+            {rewardsLocked && (
               <p className="text-xs font-medium text-[var(--text-secondary)] flex items-center gap-1.5 m-0">
                 <AppIcon name="lock" size={14} aria-hidden="true" />
                 <span>Complete 1 quest to unlock custom rewards.</span>
@@ -342,14 +358,16 @@ export function RewardsPanel({
             <Button
               type="submit"
               variant="primary"
-              disabled={rewardsUnlocked ? !canSubmitCustom : busy || submittingName !== null}
+              disabled={rewardsChecking ? true : rewardsUnlocked ? !canSubmitCustom : busy || submittingName !== null}
               className="w-full justify-center text-sm font-bold min-h-[48px]"
             >
-              {submittingName && submittingName === trimmedCustomName
-                ? "Sending request..."
-                : parsedCustomPts > 0
-                  ? `Request Custom Reward (${parsedCustomPts.toLocaleString("en-MY")} pts)`
-                  : "Request Custom Reward"}
+              {rewardsChecking
+                ? "Checking..."
+                : submittingName && submittingName === trimmedCustomName
+                  ? "Sending request..."
+                  : parsedCustomPts > 0
+                    ? `Request Custom Reward (${parsedCustomPts.toLocaleString("en-MY")} pts)`
+                    : "Request Custom Reward"}
             </Button>
           </form>
         </Card>
