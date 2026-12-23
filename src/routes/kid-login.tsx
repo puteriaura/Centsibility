@@ -153,6 +153,12 @@ function KidLogin() {
         </header>
 
         <section className="auth-panel">
+          <div className="auth-mobile-emblem" aria-hidden="true">
+            <span className="auth-mobile-emblem__ring">
+              <img src="/icons/centsibility-app.svg" alt="" width={38} height={38} />
+            </span>
+          </div>
+
           <nav className="auth-role-switch" aria-label="Account type">
             <Link to="/login">
               {copy.parentRole}
@@ -228,9 +234,11 @@ function KidLogin() {
                   setStep("code");
                   setCodeVerifiedKid(null);
                 }}
-                className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-transparent bg-transparent px-3 text-sm font-semibold text-[var(--action-text)] hover:bg-[var(--surface-subtle)]"
+                className="auth-helper-btn mt-4"
               >
-                <AppIcon name="key" size={16} />
+                <span className="auth-helper-btn__icon" aria-hidden="true">
+                  <AppIcon name="key" size={16} />
+                </span>
                 <span>{copy.forgotOrFirst}</span>
               </button>
             </>
@@ -272,9 +280,11 @@ function KidLogin() {
               <button
                 type="button"
                 onClick={() => setStep("login")}
-                className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-transparent bg-transparent px-3 text-sm font-semibold text-[var(--action-text)] hover:bg-[var(--surface-subtle)]"
+                className="auth-helper-btn mt-4"
               >
-                <AppIcon name="back" size={16} />
+                <span className="auth-helper-btn__icon" aria-hidden="true">
+                  <AppIcon name="back" size={16} />
+                </span>
                 <span>{copy.backToPin}</span>
               </button>
             </>
