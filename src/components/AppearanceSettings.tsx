@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { KID_CARD_THEMES, useLang, useTheme } from "@/lib/theme";
+import { effectiveMotionState, KID_CARD_THEMES, useLang, useTheme } from "@/lib/theme";
 import { getAppearanceCopy } from "@/lib/i18n";
 import { Modal } from "@/components/ui/modal";
 
@@ -9,13 +9,14 @@ export function AppearanceSettings() {
     setPreference,
     motionPreference,
     setMotionPreference,
-    reduced,
+    systemReduced,
     kidTheme,
     setKidTheme,
   } = useTheme();
   const [lang, setLang] = useLang();
   const copy = getAppearanceCopy(lang);
   const activeCard = KID_CARD_THEMES.find((t) => t.id === kidTheme) ?? KID_CARD_THEMES[0];
+  const motionState = effectiveMotionState(motionPreference, systemReduced);
 
   return (
     <section className="space-y-5" aria-label={copy.appearance}>
@@ -126,17 +127,36 @@ export function AppearanceSettings() {
         </p>
       </fieldset>
 
-      <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-sm font-medium text-[var(--ink)]">
-        <span>{copy.reduceAnimations}</span>
+      <label
+        className={`flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--ink)] ${
+          motionState.disabled ? "cursor-not-allowed" : "cursor-pointer"
+        }`}
+      >
+        <span className="min-w-0 leading-snug">{copy.reduceAnimations}</span>
         <input
           type="checkbox"
-          className="toggle-switch"
-          checked={motionPreference}
-          onChange={(event) => setMotionPreference(event.target.checked)}
+          role="switch"
+          className="toggle-switch shrink-0"
+          checked={motionState.checked}
+          disabled={motionState.disabled}
+          aria-describedby="reduce-animations-help"
+          onChange={(event) => {
+            if (!motionState.disabled) setMotionPreference(event.target.checked);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !motionState.disabled) {
+              event.preventDefault();
+              setMotionPreference(!motionPreference);
+            }
+          }}
         />
       </label>
-      <p className="text-xs text-[var(--text-secondary)] m-0">
-        {reduced ? copy.reducedActive : copy.motionEnabled}
+      <p id="reduce-animations-help" className="text-xs text-[var(--text-secondary)] m-0">
+        {systemReduced
+          ? copy.reducedByDevice
+          : motionPreference
+            ? copy.reducedActive
+            : copy.motionEnabled}
       </p>
     </section>
   );

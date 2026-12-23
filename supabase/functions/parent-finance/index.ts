@@ -18,6 +18,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.105.3";
 import { encodeHex } from "https://deno.land/std@0.208.0/encoding/hex.ts";
 import { isValidPinFormat, hashPin, verifyStoredPin } from "./pin.ts";
 import { pinGateFailure, sha256 } from "./pin-gate.ts";
+import { startPinRecovery, checkPinRecovery, completePinRecovery } from "./pin-recovery.ts";
 import { verifyKidOwnership, OwnershipError } from "./ownership.ts";
 import { setMarketTracker } from "./market_tracker.ts";
 import { getStatement, StatementError } from "./statement.ts";
@@ -101,6 +102,25 @@ Deno.serve(async (req: Request) => {
         return await handleVerifyPin(adminClient, parentId, params);
       case "clear-pin":
         return await handleClearPin(adminClient, parentId, params);
+      case "start-pin-recovery": {
+        const res = await startPinRecovery(adminClient, user, authHeader, serviceRoleKey);
+        return res.ok ? jsonOk(res.data) : jsonError(res.error, res.status);
+      }
+      case "check-pin-recovery": {
+        const res = await checkPinRecovery(adminClient, user, authHeader, params, serviceRoleKey);
+        return jsonOk(res);
+      }
+      case "complete-pin-recovery": {
+        const res = await completePinRecovery(
+          adminClient,
+          user,
+          authHeader,
+          params,
+          serviceRoleKey,
+          issuePinSession,
+        );
+        return res.ok ? jsonOk(res.data) : jsonError(res.error, res.status);
+      }
       case "mark-notifications-read":
         return await handleMarkNotificationsRead(adminClient, parentId);
       case "set-avatar":
