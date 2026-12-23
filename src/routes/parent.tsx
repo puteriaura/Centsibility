@@ -2,7 +2,19 @@
 // avoid-ai-design-ignore-file: L1, SD4w
 import { createFileRoute, Navigate, Outlet } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
-import { edgeParentGetPin, edgeParentSetPin, edgeParentVerifyPin, edgeParentGetProfile } from "@/lib/edge";
+import {
+  edgeParentGetPin,
+  edgeParentSetPin,
+  edgeParentVerifyPin,
+  edgeParentGetProfile,
+  edgeParentStartPinRecovery,
+  edgeParentCheckPinRecovery,
+  edgeParentCompletePinRecovery,
+  saveParentPinRecovery,
+  getParentPinRecovery,
+  clearParentPinRecovery,
+} from "@/lib/edge";
+import { Modal } from "@/components/ui/modal";
 import { useAuth } from "@/providers/auth";
 import { AppShell } from "@/components/AppShell";
 import { PrivacyProvider, markJustUnlocked } from "@/features/privacy";
@@ -67,6 +79,12 @@ function ParentLayout() {
     const meta = (user?.user_metadata as any);
     return meta?.comfort_name || meta?.name || "";
   });
+  const [showForgotPinModal, setShowForgotPinModal] = useState(false);
+  const [startingRecovery, setStartingRecovery] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryStep, setRecoveryStep] = useState<"enter" | "confirm">("enter");
+  const [recoveryFirstPin, setRecoveryFirstPin] = useState("");
+  const [recoveryToken, setRecoveryToken] = useState<string | null>(null);
 
   // -----------------------------------------------------------------------
   // Listen for server-side 403 PIN required events
@@ -131,9 +149,35 @@ function ParentLayout() {
         if (cancelled) return;
 
         if (hasPin) {
-          // PIN exists → user must enter it
-          setIsSettingPin(false);
+          // PIN exists — check if returning from fresh Google OAuth recovery
+          const storedRecovery = getParentPinRecovery();
+          if (storedRecovery) {
+            try {
+              const check = await edgeParentCheckPinRecovery({ recoveryToken: storedRecovery.token });
+              if (cancelled) return;
+              if (check.valid) {
+                setRecoveryToken(storedRecovery.token);
+                setRecoveryMode(true);
+                setRecoveryStep("enter");
+                setRecoveryFirstPin("");
+                setPinInput("");
+                setIsSettingPin(false);
+              } else {
+                clearParentPinRecovery();
+                toast.error(check.error || pinCopy.recoveryExpired);
+                setIsSettingPin(false);
+              }
+            } catch {
+              clearParentPinRecovery();
+              toast.error(pinCopy.recoveryExpired);
+              setIsSettingPin(false);
+            }
+          } else {
+            // PIN exists → user must enter it
+            setIsSettingPin(false);
+          }
         } else {
+          clearParentPinRecovery();
           // No PIN yet — allow setting unconditionally
           setIsSettingPin(true);
         }
@@ -149,12 +193,100 @@ function ParentLayout() {
     };
   }, [user, authLoading]);
 
+  const handleStartForgotPin = useCallback(async () => {
+    if (startingRecovery) return;
+    setStartingRecovery(true);
+    const wasBypassed = isParentBypassed();
+    try {
+      const res = await edgeParentStartPinRecovery();
+      saveParentPinRecovery(res.recoveryToken, res.expiresAt);
+      setShowForgotPinModal(false);
+      endParentUnlock();
+      await supabase.auth.signOut();
+      if (wasBypassed) {
+        window.location.href = "/login";
+        return;
+      }
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/login`,
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (error) {
+        clearParentPinRecovery();
+        toast.error(error.message);
+        setStartingRecovery(false);
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Could not start PIN recovery.");
+      setStartingRecovery(false);
+    }
+  }, [startingRecovery]);
+
   // -----------------------------------------------------------------------
   // 2️⃣  Keypad
   // -----------------------------------------------------------------------
   const submitPin = useCallback(async (overridePin?: string) => {
     const pinToUse = overridePin ?? pinInput;
     if (pinToUse.length !== 6 || pinProcessing) {
+      return;
+    }
+
+    if (recoveryMode) {
+      if (recoveryStep === "enter") {
+        setRecoveryFirstPin(pinToUse);
+        setPinInput("");
+        setRecoveryStep("confirm");
+        sfx.pop();
+        return;
+      }
+      if (pinToUse !== recoveryFirstPin) {
+        toast.error(pinCopy.recoveryMismatch);
+        sfx.error();
+        setPinInput("");
+        return;
+      }
+      if (!recoveryToken) {
+        clearParentPinRecovery();
+        setRecoveryMode(false);
+        toast.error(pinCopy.recoveryExpired);
+        setPinInput("");
+        return;
+      }
+      setPinProcessing(true);
+      try {
+        const res = await edgeParentCompletePinRecovery({
+          pin: pinToUse,
+          recoveryToken,
+        });
+        clearParentPinRecovery();
+        setRecoveryToken(null);
+        setRecoveryFirstPin("");
+        setRecoveryMode(false);
+        const expiry = res.pinSessionExpiresAt
+          ? new Date(res.pinSessionExpiresAt).getTime()
+          : Date.now() + SESSION_DURATION_MS;
+        sessionStorage.setItem("parentSessionValidUntil", String(expiry));
+        markJustUnlocked();
+        sfx.success();
+        toast.success(pinCopy.recoverySaved);
+        setPinVerified(true);
+      } catch (e: any) {
+        const msg = e?.message ?? "PIN recovery failed";
+        toast.error(msg);
+        sfx.error();
+        setPinInput("");
+        if (/expired|used|invalid recovery|different account|fresh google/i.test(msg)) {
+          clearParentPinRecovery();
+          setRecoveryToken(null);
+          setRecoveryFirstPin("");
+          setRecoveryMode(false);
+        }
+      } finally {
+        setPinProcessing(false);
+      }
       return;
     }
 
@@ -210,7 +342,19 @@ function ParentLayout() {
     } finally {
       setPinProcessing(false);
     }
-  }, [pinInput, pinProcessing, isSettingPin, comfortNameInput]);
+  }, [
+    pinInput,
+    pinProcessing,
+    recoveryMode,
+    recoveryStep,
+    recoveryFirstPin,
+    recoveryToken,
+    isSettingPin,
+    comfortNameInput,
+    pinCopy.recoveryMismatch,
+    pinCopy.recoveryExpired,
+    pinCopy.recoverySaved,
+  ]);
 
   // -----------------------------------------------------------------------
   // 2️⃣  Keypad
@@ -242,7 +386,8 @@ function ParentLayout() {
   useEffect(() => {
     if (!pinEntryVisible) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (attemptStatus.locked) return;
+      if (!recoveryMode && attemptStatus.locked) return;
+      if (showForgotPinModal) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const tag = (document.activeElement as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -256,7 +401,7 @@ function ParentLayout() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [pinEntryVisible, attemptStatus.locked, handleKeyPress]);
+  }, [pinEntryVisible, recoveryMode, attemptStatus.locked, showForgotPinModal, handleKeyPress]);
 
   // -----------------------------------------------------------------------
   // 4️⃣  Render
@@ -282,6 +427,89 @@ function ParentLayout() {
         </button>
       </div>
     );
+
+    if (recoveryMode) {
+      return (
+        <div className="auth-shell">
+          <AuthBrandPanel lang={lang} />
+          <main className="auth-main">
+            <div className="auth-pin-topbar">
+              <button
+                type="button"
+                onClick={() => {
+                  clearParentPinRecovery();
+                  setRecoveryToken(null);
+                  setRecoveryFirstPin("");
+                  setRecoveryMode(false);
+                  setPinInput("");
+                }}
+                className="auth-pin-icon-btn"
+                aria-label={pinCopy.cancelAria}
+              >
+                <AppIcon name="close" size={20} />
+              </button>
+              {langToggle}
+            </div>
+
+            <section className="auth-pin-panel text-center">
+              <div className="auth-pin-badge">
+                <AppIcon name="key" size={14} />
+                <span>{pinCopy.recoveryBadge}</span>
+              </div>
+
+              <h1 className="m-0 font-display text-[28px] sm:text-[32px] font-extrabold leading-tight tracking-tight text-[var(--ink)]">
+                {recoveryStep === "enter" ? pinCopy.recoveryTitle : pinCopy.recoveryConfirmTitle}
+              </h1>
+              <p className="m-0 text-[15px] text-[var(--text-2)] mt-1.5">
+                {recoveryStep === "enter" ? pinCopy.recoverySub : pinCopy.recoveryConfirmSub}
+              </p>
+
+              <div className="auth-pin-boxes">
+                {Array.from({ length: 6 }).map((_, i) => {
+                  const filled = i < pinInput.length;
+                  const active = i === pinInput.length;
+                  return (
+                    <div
+                      key={i}
+                      className={`pin-box${filled ? " is-filled" : ""}${active ? " is-active" : ""}`}
+                      aria-hidden="true"
+                    >
+                      {filled ? "●" : ""}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <p className="m-0 text-xs text-[var(--text-3)] hidden sm:block">
+                {pinCopy.keyboardHint}
+              </p>
+
+              <NumericKeypad
+                keys={PIN_KEYPAD_KEYS}
+                onKeyPress={handleKeyPress}
+                disabled={pinProcessing}
+                variant="pin"
+                className="auth-pin-keypad"
+              />
+
+              {recoveryStep === "confirm" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRecoveryStep("enter");
+                    setRecoveryFirstPin("");
+                    setPinInput("");
+                  }}
+                  className="mt-3 text-sm font-semibold text-[var(--action-text)] min-h-[44px] inline-flex items-center justify-center rounded-xl px-3 hover:bg-[var(--surface-subtle)]"
+                >
+                  {pinCopy.recoveryStartOver}
+                </button>
+              )}
+            </section>
+          </main>
+        </div>
+      );
+    }
 
     if (isSettingPin) {
       return (
@@ -576,20 +804,58 @@ function ParentLayout() {
               {pinCopy.keyboardHint}
             </p>
 
-            <button
-              type="button"
-              onClick={() => {
-                endParentUnlock();
-                supabase.auth.signOut().then(() => {
-                  window.location.href = "/login";
-                });
-              }}
-              className="mt-3 text-sm font-semibold text-[var(--action-text)] min-h-[44px] inline-flex items-center justify-center rounded-xl px-3 hover:bg-[var(--surface-subtle)]"
-            >
-              <span>{pinCopy.googleInstead}</span>
-            </button>
+            <div className="mt-3 flex flex-col items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setShowForgotPinModal(true)}
+                className="text-sm font-semibold text-[var(--ink)] underline underline-offset-4 min-h-[44px] inline-flex items-center justify-center rounded-xl px-4 hover:bg-[var(--surface-subtle)]"
+              >
+                {pinCopy.forgotPin}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  endParentUnlock();
+                  supabase.auth.signOut().then(() => {
+                    window.location.href = "/login";
+                  });
+                }}
+                className="text-sm font-semibold text-[var(--action-text)] min-h-[44px] inline-flex items-center justify-center rounded-xl px-3 hover:bg-[var(--surface-subtle)]"
+              >
+                <span>{pinCopy.googleInstead}</span>
+              </button>
+            </div>
           </section>
         </main>
+
+        <Modal
+          isOpen={showForgotPinModal}
+          onClose={() => {
+            if (!startingRecovery) setShowForgotPinModal(false);
+          }}
+          title={pinCopy.forgotTitle}
+          description={pinCopy.forgotBody}
+        >
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={startingRecovery}
+              onClick={() => setShowForgotPinModal(false)}
+            >
+              {pinCopy.forgotCancel}
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              disabled={startingRecovery}
+              loading={startingRecovery}
+              onClick={() => void handleStartForgotPin()}
+            >
+              {startingRecovery ? pinCopy.forgotBusy : pinCopy.forgotContinue}
+            </Button>
+          </div>
+        </Modal>
       </div>
     );
   }

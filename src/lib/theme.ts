@@ -126,15 +126,27 @@ export function applyTheme(theme: "light" | "dark") {
       ?.setAttribute("content", canvas);
   }
 }
-export function reduceAnimations() {
+export function systemPrefersReducedMotion(): boolean {
   return (
-    read(MOTION_KEY) === "true" ||
-    (typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
+export function effectiveMotionState(motionPreference: boolean, systemReduced: boolean) {
+  return {
+    checked: motionPreference || systemReduced,
+    disabled: systemReduced,
+    reduced: motionPreference || systemReduced,
+  };
+}
+export function reduceAnimations() {
+  return read(MOTION_KEY) === "true" || systemPrefersReducedMotion();
+}
 function snapshot() {
-  return `${normalizeTheme(read(THEME_KEY))}:${getTheme()}:${read(MOTION_KEY) === "true"}:${reduceAnimations()}:${normalizeKidTheme(read(KID_THEME_KEY))}`;
+  const sysReduced = systemPrefersReducedMotion();
+  const savedMotion = read(MOTION_KEY) === "true";
+  return `${normalizeTheme(read(THEME_KEY))}:${getTheme()}:${savedMotion}:${savedMotion || sysReduced}:${sysReduced}:${normalizeKidTheme(read(KID_THEME_KEY))}`;
 }
 function subscribe(listener: () => void) {
   const dark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -166,8 +178,8 @@ export function useLang(): [AppLanguage, (next: AppLanguage) => void] {
   return [lang, setLang];
 }
 export function useTheme() {
-  const value = useSyncExternalStore(subscribe, snapshot, () => "system:light:false:false:periwinkle");
-  const [preference, theme, motionPreference, reduced, kidTheme] = value.split(":");
+  const value = useSyncExternalStore(subscribe, snapshot, () => "system:light:false:false:false:periwinkle");
+  const [preference, theme, motionPreference, reduced, systemReduced, kidTheme] = value.split(":");
   useEffect(() => {
     applyTheme(theme as "light" | "dark");
     document.documentElement.dataset.motion = reduced === "true" ? "reduced" : "full";
@@ -179,6 +191,7 @@ export function useTheme() {
     preference: preference as ThemePreference,
     theme: theme as "light" | "dark",
     reduced: reduced === "true",
+    systemReduced: systemReduced === "true",
     motionPreference: motionPreference === "true",
     kidTheme: kidTheme as KidCardTheme,
     setPreference: (next: ThemePreference) => persist(THEME_KEY, next),

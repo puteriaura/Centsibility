@@ -159,7 +159,7 @@ export function EditKidForm({ kid, onCancel, onSuccess }: EditKidFormProps) {
             setMarketEnabled(e.target.checked);
             setHasChangedMarket(true);
           }}
-          className="toggle-switch accent-[var(--primary)] shrink-0 w-5 h-5 cursor-pointer"
+          className="toggle-switch shrink-0"
         />
       </div>
 

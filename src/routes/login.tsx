@@ -2,7 +2,8 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/providers/auth";
-import { adminBypassParent, ADMIN_BYPASS } from "@/lib/admin-bypass";
+import { adminBypassParent, setParentBypassed, ADMIN_BYPASS } from "@/lib/admin-bypass";
+import { getParentPinRecovery } from "@/lib/edge";
 import { useLang } from "@/lib/theme";
 import { getAuthCopy } from "@/lib/i18n";
 import { AuthBrandPanel } from "@/features/auth/AuthBrandPanel";
@@ -163,6 +164,12 @@ function Login() {
                 onClick={async () => {
                   setBusy(true);
                   try {
+                    if (getParentPinRecovery()) {
+                      setParentBypassed(true);
+                      toast.success("Re-authenticated in demo mode. Set your new PIN.");
+                      nav({ to: "/parent" });
+                      return;
+                    }
                     const { name } = await adminBypassParent();
                     toast.success(`Signed in as ${name} (demo mode)`);
                     nav({ to: "/parent" });

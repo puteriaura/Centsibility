@@ -520,7 +520,7 @@ export function CrewMemberCard({
                   checked={cardFrozen}
                   disabled={savingFrozen}
                   onChange={handleToggleFreeze}
-                  className="toggle-switch accent-[var(--primary)] shrink-0"
+                  className="toggle-switch shrink-0"
                 />
               </div>
 
@@ -590,7 +590,7 @@ export function CrewMemberCard({
                   checked={onlineEnabled}
                   disabled={savingOnline}
                   onChange={handleToggleOnline}
-                  className="toggle-switch accent-[var(--primary)] shrink-0"
+                  className="toggle-switch shrink-0"
                 />
               </div>
 
@@ -615,7 +615,7 @@ export function CrewMemberCard({
                   checked={controlsLocked}
                   disabled={savingLock}
                   onChange={handleToggleLock}
-                  className="toggle-switch accent-[var(--primary)] shrink-0"
+                  className="toggle-switch shrink-0"
                 />
               </div>
             </div>
@@ -642,7 +642,7 @@ export function CrewMemberCard({
               checked={marketTrackerEnabled}
               disabled={savingMarketTracker}
               onChange={handleToggleMarketTracker}
-              className="toggle-switch accent-[var(--primary)] shrink-0 w-5 h-5 cursor-pointer"
+              className="toggle-switch shrink-0"
             />
           </div>
 

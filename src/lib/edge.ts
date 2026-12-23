@@ -80,10 +80,58 @@ export function getMockEdgeResponse<T>(
   switch (action) {
     case "get-profile":
       return { id: "demo-parent-id", email: DEMO_IDENTITY.parentEmail } as T;
-    case "get-pin":
+    case "get-pin": {
+      if (typeof window !== "undefined") {
+        const demoPin = sessionStorage.getItem("centsibility:demo-parent-pin");
+        if (demoPin) return { hasPin: true } as T;
+      }
       return { hasPin: false } as T;
-    case "verify-pin":
+    }
+    case "verify-pin": {
+      if (typeof window !== "undefined") {
+        const demoPin = sessionStorage.getItem("centsibility:demo-parent-pin");
+        if (demoPin) {
+          if (String(body.pin || "") === demoPin) {
+            return {
+              valid: true,
+              pinSession: "demo-pin-session",
+              pinSessionExpiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+            } as T;
+          }
+          return { valid: false, attemptsLeft: 4 } as T;
+        }
+      }
       return { valid: true } as T;
+    }
+    case "start-pin-recovery": {
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+      return {
+        ok: true,
+        recoveryToken: `demo-recovery-${Date.now()}`,
+        expiresAt,
+      } as T;
+    }
+    case "check-pin-recovery": {
+      const tok = String(body.recoveryToken || "");
+      const valid = tok.startsWith("demo-recovery-");
+      return (valid ? { valid: true } : { valid: false, error: "Recovery expired. Tap Forgot PIN to start again." }) as T;
+    }
+    case "complete-pin-recovery": {
+      const pin = String(body.pin || "");
+      const tok = String(body.recoveryToken || "");
+      if (!/^\d{6}$/.test(pin)) throw new Error("Invalid PIN format");
+      if (!tok.startsWith("demo-recovery-")) {
+        throw new Error("Invalid recovery request. Please tap Forgot PIN and sign in with Google again.");
+      }
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("centsibility:demo-parent-pin", pin);
+      }
+      return {
+        ok: true,
+        pinSession: "demo-pin-session-recovered",
+        pinSessionExpiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+      } as T;
+    }
     case "pin-status":
       return { attemptsLeft: 5, lockedUntil: null } as T;
     case "set-pin":
@@ -1314,12 +1362,114 @@ export async function edgeParentVerifyPin(params: { pin: string }) {
   return res;
 }
 
+const PARENT_PIN_RECOVERY_KEY = "centsibility.parent.pinRecovery";
+
+export interface StoredPinRecovery {
+  token: string;
+  expiresAt: string;
+}
+
+export function saveParentPinRecovery(token: string, expiresAt: string) {
+  if (typeof window === "undefined") return;
+  const payload = JSON.stringify({ token, expiresAt });
+  try {
+    sessionStorage.setItem(PARENT_PIN_RECOVERY_KEY, payload);
+  } catch {
+    // Ignore storage errors
+  }
+  try {
+    localStorage.setItem(PARENT_PIN_RECOVERY_KEY, payload);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getParentPinRecovery(): StoredPinRecovery | null {
+  if (typeof window === "undefined") return null;
+  let raw: string | null = null;
+  try {
+    raw = sessionStorage.getItem(PARENT_PIN_RECOVERY_KEY);
+  } catch {
+    raw = null;
+  }
+  if (!raw) {
+    try {
+      raw = localStorage.getItem(PARENT_PIN_RECOVERY_KEY);
+    } catch {
+      raw = null;
+    }
+  }
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<StoredPinRecovery>;
+    if (
+      typeof parsed.token !== "string" ||
+      !parsed.token ||
+      typeof parsed.expiresAt !== "string" ||
+      Date.parse(parsed.expiresAt) <= Date.now()
+    ) {
+      clearParentPinRecovery();
+      return null;
+    }
+    return { token: parsed.token, expiresAt: parsed.expiresAt };
+  } catch {
+    clearParentPinRecovery();
+    return null;
+  }
+}
+
+export function clearParentPinRecovery() {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.removeItem(PARENT_PIN_RECOVERY_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+  try {
+    localStorage.removeItem(PARENT_PIN_RECOVERY_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export async function edgeParentClearPin(params: { currentPin: string }) {
   const res = await invoke<{ ok: boolean }>("parent-finance", {
     action: "clear-pin",
     ...params,
   });
   clearParentPinSession();
+  return res;
+}
+
+export async function edgeParentStartPinRecovery() {
+  return invoke<{
+    ok: boolean;
+    recoveryToken: string;
+    expiresAt: string;
+  }>("parent-finance", { action: "start-pin-recovery" });
+}
+
+export async function edgeParentCheckPinRecovery(params: {
+  recoveryToken: string;
+}) {
+  return invoke<{ valid: boolean; error?: string }>("parent-finance", {
+    action: "check-pin-recovery",
+    ...params,
+  });
+}
+
+export async function edgeParentCompletePinRecovery(params: {
+  pin: string;
+  recoveryToken: string;
+}) {
+  const res = await invoke<{
+    ok: boolean;
+    pinSession?: string;
+    pinSessionExpiresAt?: string;
+  }>("parent-finance", { action: "complete-pin-recovery", ...params });
+  if (res.pinSession && res.pinSessionExpiresAt) {
+    setParentPinSession(res.pinSession, res.pinSessionExpiresAt);
+  }
   return res;
 }
 
