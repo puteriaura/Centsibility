@@ -1,6 +1,10 @@
 import { Link } from "@tanstack/react-router";
+import { useLang } from "@/lib/theme";
+import { getLandingCopy } from "@/lib/i18n";
 
 export function LandingFooter() {
+  const [lang] = useLang();
+  const copy = getLandingCopy(lang);
   return (
     <footer className="landing-footer">
       <div className="landing-wrap landing-footer-inner">
@@ -14,7 +18,7 @@ export function LandingFooter() {
           />
           <span>Centsibility</span>
         </Link>
-        <p>A family money app for kids in Malaysia.</p>
+        <p>{copy.footerTagline}</p>
         <small>© 2026 Centsibility</small>
       </div>
     </footer>

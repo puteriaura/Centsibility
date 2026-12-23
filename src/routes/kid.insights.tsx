@@ -25,7 +25,7 @@ import {
 import { useMoney, Money, LogInToView, maskAmounts } from "@/features/privacy";
 import { usePenny } from "@/features/penny";
 import { useTheme } from "@/lib/theme";
-import { SCENARIO_BACKGROUNDS, storyBackgroundForSlide, isStoryTap } from "@/lib/recap-backgrounds";
+import { storyBackgroundForSlide, isStoryTap } from "@/lib/recap-backgrounds";
 import { SpeakButton } from "@/components/ui/SpeakButton";
 
 export const Route = createFileRoute("/kid/insights")({
@@ -137,7 +137,7 @@ function KidInsights() {
   );
   const activeSlideBg = useMemo(() => {
     const slide = slides[storyIdx];
-    if (!slide) return { primary: SCENARIO_BACKGROUNDS.positive, fallback: "/recap/story-1.webp" };
+    if (!slide) return { primary: "/recap/story-1.webp", fallback: "/recap/story-1.webp" };
     return storyBackgroundForSlide(slide, storyIdx, data?.kid?.id || "guest", summary.rangeLabel);
   }, [slides, storyIdx, data?.kid?.id, summary.rangeLabel]);
 

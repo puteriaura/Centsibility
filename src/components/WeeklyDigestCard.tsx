@@ -40,27 +40,27 @@ export function WeeklyDigestCard({ kids, txs, approvals }: WeeklyDigestCardProps
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div className="rounded-xl bg-[var(--canvas)] p-2.5">
+        <div className="min-w-0 rounded-xl bg-[var(--canvas)] p-2.5">
           <p className="m-0 text-[11px] text-[var(--text-muted)]">Saved</p>
-          <p className="m-0 mt-0.5 text-sm font-bold text-[var(--ink)] tabular-nums">
+          <p className="m-0 mt-0.5 text-sm font-bold text-[var(--ink)] tabular-nums break-words">
             {locked ? "•••" : <Money amount={digest.savedAmount} />}
           </p>
         </div>
-        <div className="rounded-xl bg-[var(--canvas)] p-2.5">
+        <div className="min-w-0 rounded-xl bg-[var(--canvas)] p-2.5">
           <p className="m-0 text-[11px] text-[var(--text-muted)]">Given</p>
-          <p className="m-0 mt-0.5 text-sm font-bold text-[var(--ink)] tabular-nums">
+          <p className="m-0 mt-0.5 text-sm font-bold text-[var(--ink)] tabular-nums break-words">
             {locked ? "•••" : <Money amount={digest.givenAmount} />}
           </p>
         </div>
-        <div className="rounded-xl bg-[var(--canvas)] p-2.5">
+        <div className="min-w-0 rounded-xl bg-[var(--canvas)] p-2.5">
           <p className="m-0 text-[11px] text-[var(--text-muted)]">Requests</p>
           <p className="m-0 mt-0.5 text-sm font-bold text-[var(--ink)] tabular-nums">
             {digest.pendingRequests}
           </p>
         </div>
-        <div className="rounded-xl bg-[var(--canvas)] p-2.5">
+        <div className="min-w-0 rounded-xl bg-[var(--canvas)] p-2.5">
           <p className="m-0 text-[11px] text-[var(--text-muted)]">Top streak</p>
-          <p className="m-0 mt-0.5 text-sm font-bold text-[var(--ink)] tabular-nums truncate">
+          <p className="m-0 mt-0.5 text-sm font-bold text-[var(--ink)] tabular-nums break-words">
             {digest.topStreak > 0 ? `${digest.topStreak}d` : "None"}
           </p>
         </div>

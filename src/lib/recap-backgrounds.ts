@@ -1,12 +1,16 @@
 import type { StoryScenario, StorySlide } from "./penny-insights";
 
-export const SCENARIO_BACKGROUNDS: Record<StoryScenario, string> = {
-  positive: "/recap/scene-positive.webp",
-  supportive: "/recap/scene-supportive.webp",
-  "money-in": "/recap/scene-money-in.webp",
-  "money-out": "/recap/scene-money-out.webp",
-  category: "/recap/scene-category.webp",
-  celebration: "/recap/scene-celebration.webp",
+/**
+ * Each scenario pairs one legacy wallpaper (story-1..6.webp) with one approved
+ * scenario-specific cut-paper diorama (story-7..12.webp).
+ */
+export const SCENARIO_BACKGROUNDS: Record<StoryScenario, readonly [string, string]> = {
+  positive: ["/recap/story-5.webp", "/recap/story-7.webp"],
+  "money-in": ["/recap/story-4.webp", "/recap/story-8.webp"],
+  "money-out": ["/recap/story-3.webp", "/recap/story-9.webp"],
+  category: ["/recap/story-2.webp", "/recap/story-10.webp"],
+  celebration: ["/recap/story-6.webp", "/recap/story-11.webp"],
+  supportive: ["/recap/story-1.webp", "/recap/story-12.webp"],
 };
 
 export function recapBackgrounds(userId: string, period: string): string[] {
@@ -27,10 +31,17 @@ export function storyBackgroundForSlide(
   userId: string,
   period: string,
 ): { primary: string; fallback: string } {
-  const fallbacks = recapBackgrounds(userId, period);
-  const fallback = fallbacks[index % fallbacks.length];
-  const primary = SCENARIO_BACKGROUNDS[slide.scenario] ?? fallback;
-  return { primary, fallback };
+  const pair = SCENARIO_BACKGROUNDS[slide.scenario] ?? ["/recap/story-1.webp", "/recap/story-7.webp"];
+  let seed = 2166136261;
+  for (const char of `${userId}:${period}`) {
+    seed = Math.imul(seed ^ char.charCodeAt(0), 16777619) >>> 0;
+  }
+  // Alternate deterministically across slide index so consecutive same-scenario slides vary.
+  const pick = (seed + index) % 2;
+  return {
+    primary: pair[pick],
+    fallback: pair[0],
+  };
 }
 
 export function isStoryTap(startedAt: number, releasedAt: number) {

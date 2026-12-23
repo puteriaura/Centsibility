@@ -12,8 +12,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { sfx } from "@/lib/sounds";
 import { transactionAmount } from "@/lib/finance";
 import { ParentLoadError } from "@/features/parent/components/ParentLoadError";
-import { usePrivacy, Money, LogInToView } from "@/features/privacy";
+import { usePrivacy, Money, LogInToView, maskAmounts } from "@/features/privacy";
 import { WeeklyDigestCard } from "@/components/WeeklyDigestCard";
+import { useLang } from "@/lib/theme";
+import { getParentCopy } from "@/lib/i18n";
 
 export const Route = createFileRoute("/parent/insights")({
   head: () => ({ meta: [{ title: "Insights | Centsibility" }] }),
@@ -25,6 +27,8 @@ function ParentInsights() {
   const { kids, txs, approvals, loading, error, hasLoaded, lastLoadedAt, refresh } =
     useParentData();
   const { locked, openUnlockSheet, isMasked } = usePrivacy();
+  const [lang] = useLang();
+  const copy = getParentCopy(lang);
   const [kidFilter, setKidFilter] = useState<string>("all");
   const [query, setQuery] = useState("");
 
@@ -85,39 +89,44 @@ function ParentInsights() {
           lastLoadedAt={lastLoadedAt}
         />
       )}
-      <section className="deposit-hero" aria-label="Family cashflow">
+      <section className="deposit-hero" aria-label={copy.insightsCashflowAria}>
         <div className="deposit-hero__copy">
           <p className="deposit-hero__label">
-            {selectedKid ? `${selectedKid.name} · 90 days` : "Family · 90 days"}
+            {selectedKid ? copy.insightsKidPeriod(selectedKid.name) : copy.insightsFamilyPeriod}
           </p>
           {locked ? (
             <div className="my-1">
-              <LogInToView className="text-white text-base py-1" />
+              <LogInToView label={copy.insightsUnlockToView} className="!text-[var(--on-brand-card)] text-base py-1" />
             </div>
           ) : (
             <p className="deposit-hero__amount tabular-nums">
               <Money amount={summary.moneyOut} />
             </p>
           )}
-          <p
-            className="deposit-hero__link"
-            style={{ opacity: 0.9, cursor: "default" }}
-          >
-            Money out · Money in {locked ? "•••" : <Money amount={summary.moneyIn} />} ·{" "}
-            {summary.txCount} transactions
-          </p>
+          <dl className="deposit-hero__stats" aria-label={copy.insightsBreakdownAria}>
+            <div className="deposit-hero__stat">
+              <dt>{copy.insightsMoneyIn}</dt>
+              <dd className="tabular-nums">
+                {locked ? "•••" : <Money amount={summary.moneyIn} />}
+              </dd>
+            </div>
+            <div className="deposit-hero__stat">
+              <dt>{copy.insightsTransactions}</dt>
+              <dd className="tabular-nums">{summary.txCount}</dd>
+            </div>
+          </dl>
         </div>
         <div className="deposit-hero__mascot" aria-hidden="true">
-          <AppIcon name="reports" size={26} color="#fff" />
+          <AppIcon name="reports" size={26} color="var(--on-brand-card)" />
         </div>
       </section>
 
       <Card variant="default" className="m-0 p-3.5 space-y-2">
         <p className="text-xs font-semibold text-[var(--text-2)] m-0">
-          Spending recap
+          {copy.insightsSpendingRecap}
         </p>
         <p className="text-sm text-[var(--ink)] m-0 leading-snug font-semibold">
-          {summary.highlight}
+          {maskAmounts(summary.highlight, isMasked)}
         </p>
         <p className="text-[11px] text-[var(--text-muted)] m-0">
           {summary.rangeLabel}
@@ -129,7 +138,7 @@ function ParentInsights() {
       </div>
       <div className="page-split__details">
       <div className="space-y-2">
-        <SectionTitle>Children</SectionTitle>
+        <SectionTitle>{copy.children}</SectionTitle>
         {kids.length > 4 && (
           <div className="kid-search">
             <AppIcon name="users" size={16} />
@@ -137,12 +146,12 @@ function ParentInsights() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Search ${kids.length} children…`}
-              aria-label="Search children"
+              placeholder={copy.insightsSearchChildren(kids.length)}
+              aria-label={copy.insightsSearchChildren(kids.length)}
             />
           </div>
         )}
-        <div className="kid-chip-row" role="listbox" aria-label="Children">
+        <div className="kid-chip-row" role="listbox" aria-label={copy.children}>
           <button
             type="button"
             role="option"
@@ -153,7 +162,7 @@ function ParentInsights() {
               setKidFilter("all");
             }}
           >
-            All ({kids.length})
+            {copy.insightsAll(kids.length)}
           </button>
           {filteredKids.map((k) => (
             <button
@@ -180,7 +189,7 @@ function ParentInsights() {
 
       <Card variant="default" className="p-0 m-0 overflow-hidden">
         <p className="text-xs font-semibold text-[var(--text-2)] m-0 px-3.5 pt-3">
-          Top categories
+          {copy.insightsTopCategories}
         </p>
         {hasLoaded && !error && summary.topCategories.length === 0 ? (
           <p className="text-sm text-[var(--text-muted)] p-4 m-0 text-center">
@@ -234,7 +243,7 @@ function ParentInsights() {
           nav({ to: "/parent/reports" });
         }}
       >
-        View monthly statements
+        {copy.insightsViewStatements}
       </Button>
       </div>
     </div>

@@ -25,7 +25,7 @@ import {
   SCREENING,
   VERIFIED_STOCK_ADDITIONS,
 } from "../../supabase/functions/_shared/market-screening";
-import { SUGGESTED_REWARDS } from "../../supabase/functions/_shared/reward-catalogue";
+import { resolveRewardRequest } from "../../supabase/functions/_shared/reward-catalogue";
 
 type TransactionRow = Database["public"]["Tables"]["transactions"]["Row"];
 
@@ -118,22 +118,21 @@ export function getMockEdgeResponse<T>(
       } as T;
     }
     case "request-reward": {
-      const rawName = typeof body.name === "string" ? body.name.trim() : "";
-      const reward = SUGGESTED_REWARDS.find((item) => item.name.toLowerCase() === rawName.toLowerCase());
-      if (!reward) throw new Error("Choose a reward from the store");
+      const resolved = resolveRewardRequest({ name: body.name, cost: body.cost });
+      if (!resolved.ok) throw new Error(resolved.error);
       const pending = demoRewards.filter((r) => r.status === "requested");
-      if (pending.some((r) => r.name.toLowerCase() === reward.name.toLowerCase())) {
+      if (pending.some((r) => r.name.toLowerCase() === resolved.name.toLowerCase())) {
         throw new Error("You already requested this reward. Wait for your parent to review it.");
       }
       const pendingCost = pending.reduce((sum, r) => sum + Number(r.cost || 0), 0);
-      if (pendingCost + reward.cost > demoCoins) {
-        throw new Error(`Not enough available points (have ${demoCoins}, ${pendingCost} pending, need ${reward.cost})`);
+      if (pendingCost + resolved.cost > demoCoins) {
+        throw new Error(`Not enough available points (have ${demoCoins}, ${pendingCost} pending, need ${resolved.cost})`);
       }
       const created = {
         id: "demo-reward-" + Date.now(),
         kid_id: DEMO_IDENTITY.kidId,
-        name: reward.name,
-        cost: reward.cost,
+        name: resolved.name,
+        cost: resolved.cost,
         status: "requested",
         created_at: new Date().toISOString(),
       };

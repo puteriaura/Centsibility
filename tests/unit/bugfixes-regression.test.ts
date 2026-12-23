@@ -94,6 +94,68 @@ describe("rewards claim guards", () => {
       }),
     ).toThrow(/Already resolved/i);
   });
+
+  it("supports custom reward requests with validation, duplicate guard, and single deduction", () => {
+    const before = getMockEdgeResponse<{ kid: { coins: number } }>(
+      "kid-finance",
+      { action: "get-state" },
+    );
+    const startCoins = before.kid.coins;
+
+    // Invalid custom inputs rejected
+    expect(() =>
+      getMockEdgeResponse("kid-finance", { action: "request-reward", name: "   ", cost: 50 }),
+    ).toThrow(/reward name/i);
+    expect(() =>
+      getMockEdgeResponse("kid-finance", { action: "request-reward", name: "Museum trip", cost: 0 }),
+    ).toThrow(/whole number/i);
+    expect(() =>
+      getMockEdgeResponse("kid-finance", { action: "request-reward", name: "Museum trip", cost: 12.5 }),
+    ).toThrow(/whole number/i);
+
+    const customName = "Visit science museum";
+    const req = getMockEdgeResponse<{ ok: boolean }>("kid-finance", {
+      action: "request-reward",
+      name: `  ${customName}  `,
+      cost: 50,
+    });
+    expect(req.ok).toBe(true);
+
+    // Duplicate pending rejected case-insensitively
+    expect(() =>
+      getMockEdgeResponse("kid-finance", {
+        action: "request-reward",
+        name: customName.toLowerCase(),
+        cost: 50,
+      }),
+    ).toThrow(/already requested/i);
+
+    const mid = getMockEdgeResponse<{ rewards: Array<{ id: string; name: string; status: string; cost: number }> }>(
+      "kid-finance",
+      { action: "get-state" },
+    );
+    const pendingCustom = mid.rewards.find((r) => r.name === customName && r.status === "requested");
+    expect(pendingCustom).toBeTruthy();
+    expect(pendingCustom!.cost).toBe(50);
+
+    // Approve deducts exactly once
+    getMockEdgeResponse("parent-finance", {
+      action: "resolve-reward",
+      rewardId: pendingCustom!.id,
+      decision: "approve",
+    });
+    const after = getMockEdgeResponse<{ kid: { coins: number } }>("kid-finance", { action: "get-state" });
+    expect(after.kid.coins).toBe(startCoins - 50);
+
+    // Double resolve rejected
+    expect(() =>
+      getMockEdgeResponse("parent-finance", {
+        action: "resolve-reward",
+        rewardId: pendingCustom!.id,
+        decision: "approve",
+      }),
+    ).toThrow(/Already resolved/i);
+  });
 });
 
 describe("removed UI controls stay removed", () => {
@@ -112,7 +174,7 @@ describe("removed UI controls stay removed", () => {
     expect(helpSection).not.toContain("/parent/reports");
   });
 
-  it("keeps Appearance, Card colour, Seasonal theme, Reduce animations, and working EN/BM Language toggle", () => {
+  it("keeps Appearance, Card colour, Reduce animations, and EN/BM Language toggle without Seasonal theme", () => {
     const appearance = fs.readFileSync(path.resolve("src/components/AppearanceSettings.tsx"), "utf8");
     expect(appearance).toContain("useLang");
     expect(appearance).toContain("Bahasa Melayu");
@@ -120,7 +182,8 @@ describe("removed UI controls stay removed", () => {
     expect(appearance).toContain("toggle-switch");
     expect(appearance).toContain("copy.appearance");
     expect(appearance).toContain("copy.cardColour");
-    expect(appearance).toContain("copy.seasonalTheme");
     expect(appearance).toContain("copy.reduceAnimations");
+    expect(appearance).not.toContain("seasonalTheme");
+    expect(appearance).not.toContain("season-preview");
   });
 });

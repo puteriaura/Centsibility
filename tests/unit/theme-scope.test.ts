@@ -76,12 +76,11 @@ describe("switching person applies that person's values", () => {
     expect(getTheme()).toBe("light"); // child -> child switch brings kid A's value back
   });
 
-  it("shares seasonal preview across parent and kid views and toggles Tailwind dark class", () => {
-    store.set(theme.SEASON_PREVIEW_KEY, "ramadan");
-    theme.__setScopeForTest("parent");
-    expect(theme.getSeasonPreview()).toBe("ramadan");
-    theme.__setScopeForTest("kid:kidA");
-    expect(theme.getSeasonPreview()).toBe("ramadan");
+  it("ignores legacy stored season preview values and toggles Tailwind dark class", () => {
+    store.set("centsibility.season-preview", "ramadan");
+    expect("SEASON_PREVIEW_KEY" in theme).toBe(false);
+    expect("getSeasonPreview" in theme).toBe(false);
+    expect(getTheme()).toBe("light");
 
     const classes = new Set<string>();
     const docStub = {

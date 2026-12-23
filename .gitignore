@@ -45,3 +45,13 @@ graphify-out/
 
 # Private restore snapshots, backups and synthetic local credentials
 analysis/private/
+
+# Local agent scratch, generated caches, and stale artifact drops
+scratch/
+hyperframes-main/
+hyperframes-main.zip
+.claude/worktrees/
+analysis/__pycache__/
+analysis/handoff/
+playwright-report/
+deno.lock

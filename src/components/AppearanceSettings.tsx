@@ -12,13 +12,10 @@ export function AppearanceSettings() {
     reduced,
     kidTheme,
     setKidTheme,
-    seasonPreview,
-    setSeasonPreview,
   } = useTheme();
   const [lang, setLang] = useLang();
   const copy = getAppearanceCopy(lang);
   const activeCard = KID_CARD_THEMES.find((t) => t.id === kidTheme) ?? KID_CARD_THEMES[0];
-  const seasonLabel = seasonPreview === "ramadan" ? copy.ramadan : seasonPreview === "raya" ? copy.raya : copy.auto;
 
   return (
     <section className="space-y-5" aria-label={copy.appearance}>
@@ -38,7 +35,7 @@ export function AppearanceSettings() {
               backgroundColor: "color-mix(in srgb, currentColor 14%, transparent)",
             }}
           >
-            {activeCard.label} · {seasonLabel}
+            {activeCard.label}
           </span>
         </div>
         <div className="mt-2 font-[var(--font-display)] text-2xl font-extrabold tabular-nums">
@@ -127,36 +124,6 @@ export function AppearanceSettings() {
         <p className="text-xs text-[var(--text-secondary)]">
           {activeCard.label}: {copy.contrastNote} {activeCard.ratio} ({copy.aaNote}).
         </p>
-      </fieldset>
-
-      <fieldset className="space-y-2">
-        <legend className="text-base font-bold text-[var(--ink)]">{copy.seasonalTheme}</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {([
-            { id: "auto", label: copy.auto },
-            { id: "ramadan", label: copy.ramadan },
-            { id: "raya", label: copy.raya },
-          ] as const).map((opt) => (
-            <label
-              key={opt.id}
-              className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border px-2 text-sm font-medium transition-colors ${
-                seasonPreview === opt.id
-                  ? "border-[var(--action-text)] bg-[var(--brand-card-tint,var(--blue-100))] text-[var(--ink)]"
-                  : "border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)]"
-              }`}
-            >
-              <input
-                type="radio"
-                name="season-preview"
-                value={opt.id}
-                checked={seasonPreview === opt.id}
-                onChange={() => setSeasonPreview(opt.id)}
-              />
-              {opt.label}
-            </label>
-          ))}
-        </div>
-        <p className="text-xs text-[var(--text-secondary)]">{copy.seasonalHelp}</p>
       </fieldset>
 
       <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-sm font-medium text-[var(--ink)]">

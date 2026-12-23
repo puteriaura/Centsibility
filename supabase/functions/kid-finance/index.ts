@@ -1,5 +1,5 @@
 import { normalizeTtsLang, normalizeTtsTone, synthesizeFishAudio } from "../_shared/fish-audio.ts";
-import { SUGGESTED_REWARDS } from "../_shared/reward-catalogue.ts";
+import { resolveRewardRequest } from "../_shared/reward-catalogue.ts";
 import { isJokeRequest, jokeReply } from "../_shared/penny-jokes.ts";
 import { malaysiaDay, validAmount, validChildBirthday, validDueDays, validSignature, SADAQAH_CAUSES } from "../_shared/final-check-input.ts";
 import { normalizeUsername } from "../_shared/username.ts";
@@ -844,11 +844,53 @@ async function handleRequestLoan(admin: Admin, params: Record<string, unknown>, 
 }
 
 async function handleRequestReward(admin: Admin, params: Record<string, unknown>, requestId: string) {
-  const name = typeof params.name === "string" ? params.name.trim() : "";
-  const reward = SUGGESTED_REWARDS.find((item) => item.name.toLowerCase() === name.toLowerCase());
-  if (!reward) return jsonError("Choose a reward from the store", 400);
-  const { cost } = reward;
+  const resolved = resolveRewardRequest({ name: params.name, cost: params.cost });
+  if (!resolved.ok) return jsonError(resolved.error, resolved.status);
+  const { name: rewardName, cost } = resolved;
   const kid = await getKid(admin, params.code, requestId);
+
+  // Prefer the atomic RPC (locks kid row, checks unlock gate, duplicates, and reserved budget).
+  const { error: rpcErr } = await admin.rpc("kid_request_reward", {
+    p_kid_id: kid.id,
+    p_name: rewardName,
+    p_cost: cost,
+  });
+  if (!rpcErr) {
+    await notifyParent(admin, kid.parent_id as string, kid.id as string, "REWARD",
+      `${kid.name} wants "${rewardName}" (${cost} pts)`);
+    return jsonOk({ ok: true });
+  }
+
+  const rpcMsg = String(rpcErr.message || "");
+  if (rpcMsg.includes("rewards_locked")) {
+    return jsonError("Complete at least 1 quest to unlock rewards.", 403);
+  }
+  if (rpcMsg.includes("duplicate_pending_reward") || rpcErr.code === "23505") {
+    return jsonError("You already requested this reward. Wait for your parent to review it.", 409);
+  }
+  if (rpcMsg.includes("insufficient_coins")) {
+    return jsonError("Not enough available points for this reward.", 400);
+  }
+  if (rpcMsg.includes("invalid_reward_name") || rpcMsg.includes("invalid_reward_cost")) {
+    return jsonError("Invalid reward name or points cost.", 400);
+  }
+  if (rpcErr.code !== "PGRST202" && !/could not find the function/i.test(rpcMsg)) {
+    return jsonError(`Failed to create reward request: ${rpcMsg}`, 500);
+  }
+
+  // Fallback before migration 20261224000000_atomic_reward_request.sql is applied remotely.
+  const quizCorrect = Number(kid.quiz_total_correct ?? 0);
+  if (quizCorrect < 3) {
+    const { count: questsCompleted, error: qErr } = await admin
+      .from("quest_completions")
+      .select("id", { count: "exact", head: true })
+      .eq("kid_id", kid.id);
+    if (qErr) return jsonError(`Failed to verify reward unlock: ${qErr.message}`, 500);
+    if ((questsCompleted ?? 0) < 1) {
+      return jsonError("Complete at least 1 quest to unlock rewards.", 403);
+    }
+  }
+
   const { data: pendingRows, error: pendingErr } = await admin
     .from("rewards")
     .select("name, cost")
@@ -856,7 +898,7 @@ async function handleRequestReward(admin: Admin, params: Record<string, unknown>
     .eq("status", "requested");
   if (pendingErr) return jsonError(`Failed to check existing reward requests: ${pendingErr.message}`, 500);
   const existing = pendingRows ?? [];
-  if (existing.some((row) => String(row.name || "").trim().toLowerCase() === reward.name.toLowerCase())) {
+  if (existing.some((row) => String(row.name || "").trim().toLowerCase() === rewardName.toLowerCase())) {
     return jsonError("You already requested this reward. Wait for your parent to review it.", 409);
   }
   const pendingCost = existing.reduce((sum, row) => sum + Number(row.cost || 0), 0);
@@ -869,10 +911,15 @@ async function handleRequestReward(admin: Admin, params: Record<string, unknown>
       400,
     );
   }
-  const { error } = await admin.from("rewards").insert({ kid_id: kid.id, name: reward.name, cost, status: "requested" });
-  if (error) return jsonError(`Failed to create reward request: ${error.message}`, 500);
+  const { error } = await admin.from("rewards").insert({ kid_id: kid.id, name: rewardName, cost, status: "requested" });
+  if (error) {
+    if (error.code === "23505") {
+      return jsonError("You already requested this reward. Wait for your parent to review it.", 409);
+    }
+    return jsonError(`Failed to create reward request: ${error.message}`, 500);
+  }
   await notifyParent(admin, kid.parent_id as string, kid.id as string, "REWARD",
-    `${kid.name} wants "${reward.name}" (${cost} pts)`);
+    `${kid.name} wants "${rewardName}" (${cost} pts)`);
   return jsonOk({ ok: true });
 }
 

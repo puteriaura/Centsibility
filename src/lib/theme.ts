@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
-import type { SeasonPreviewMode } from "@/content/ramadan";
 
 export type ThemePreference = "light" | "dark" | "system";
 export type AppLanguage = "en" | "ms";
@@ -31,7 +30,6 @@ export const KID_CARD_THEMES: readonly KidCardThemeOption[] = [
 export const THEME_KEY = "centsibility.appearance";
 export const MOTION_KEY = "centsibility.reduce-animations";
 export const KID_THEME_KEY = "centsibility.kid-theme";
-export const SEASON_PREVIEW_KEY = "centsibility.season-preview";
 export const LANG_KEY = "centsibility.lang";
 const changeEvent = "centsibility:appearance";
 const KID_SESSION_KEY = "centsibility.kid";
@@ -90,9 +88,6 @@ export function normalizeKidTheme(value: unknown): KidCardTheme {
     ? value
     : "periwinkle";
 }
-export function normalizeSeasonPreview(value: unknown): SeasonPreviewMode {
-  return value === "ramadan" || value === "raya" ? value : "auto";
-}
 export function normalizeLang(value: unknown): AppLanguage {
   return value === "ms" ? "ms" : "en";
 }
@@ -138,11 +133,8 @@ export function reduceAnimations() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches)
   );
 }
-export function getSeasonPreview(): SeasonPreviewMode {
-  return normalizeSeasonPreview(readRaw(SEASON_PREVIEW_KEY));
-}
 function snapshot() {
-  return `${normalizeTheme(read(THEME_KEY))}:${getTheme()}:${read(MOTION_KEY) === "true"}:${reduceAnimations()}:${normalizeKidTheme(read(KID_THEME_KEY))}:${getSeasonPreview()}`;
+  return `${normalizeTheme(read(THEME_KEY))}:${getTheme()}:${read(MOTION_KEY) === "true"}:${reduceAnimations()}:${normalizeKidTheme(read(KID_THEME_KEY))}`;
 }
 function subscribe(listener: () => void) {
   const dark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -174,25 +166,23 @@ export function useLang(): [AppLanguage, (next: AppLanguage) => void] {
   return [lang, setLang];
 }
 export function useTheme() {
-  const value = useSyncExternalStore(subscribe, snapshot, () => "system:light:false:false:periwinkle:auto");
-  const [preference, theme, motionPreference, reduced, kidTheme, seasonPreview] = value.split(":");
+  const value = useSyncExternalStore(subscribe, snapshot, () => "system:light:false:false:periwinkle");
+  const [preference, theme, motionPreference, reduced, kidTheme] = value.split(":");
   useEffect(() => {
     applyTheme(theme as "light" | "dark");
     document.documentElement.dataset.motion = reduced === "true" ? "reduced" : "full";
     document.documentElement.dataset.kidTheme = kidTheme;
-    document.documentElement.dataset.season = seasonPreview;
+    delete document.documentElement.dataset.season;
     applyLang(getLang());
-  }, [theme, reduced, kidTheme, seasonPreview]);
+  }, [theme, reduced, kidTheme]);
   return {
     preference: preference as ThemePreference,
     theme: theme as "light" | "dark",
     reduced: reduced === "true",
     motionPreference: motionPreference === "true",
     kidTheme: kidTheme as KidCardTheme,
-    seasonPreview: seasonPreview as SeasonPreviewMode,
     setPreference: (next: ThemePreference) => persist(THEME_KEY, next),
     setMotionPreference: (next: boolean) => persist(MOTION_KEY, String(next)),
     setKidTheme: (next: KidCardTheme) => persist(KID_THEME_KEY, next),
-    setSeasonPreview: (next: SeasonPreviewMode) => persist(SEASON_PREVIEW_KEY, next, false),
   };
 }

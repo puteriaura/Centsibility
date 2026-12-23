@@ -1,6 +1,12 @@
 import { useRef, useState } from "react";
-import { SUGGESTED_REWARDS as SUGGESTED } from "../../../supabase/functions/_shared/reward-catalogue";
+import {
+  MAX_CUSTOM_REWARD_COST,
+  MAX_CUSTOM_REWARD_NAME_LENGTH,
+  SUGGESTED_REWARDS as SUGGESTED,
+} from "../../../supabase/functions/_shared/reward-catalogue";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { SectionTitle } from "@/components/ui/section-title";
 import { useKidData, type KidState } from "@/hooks/use-kid-data";
@@ -33,6 +39,8 @@ export function RewardsPanel({
   const { busy, run } = useMoneyAction();
   const submittingRef = useRef(false);
   const [submittingName, setSubmittingName] = useState<string | null>(null);
+  const [customName, setCustomName] = useState("");
+  const [customPts, setCustomPts] = useState("");
 
   if (!data) return null;
 
@@ -60,10 +68,15 @@ export function RewardsPanel({
   const rewardsUnlocked =
     Math.max(questsCompleted, completedQuestsCount ?? 0) >= 1 || quizTotalCorrect >= 3;
 
-  const submit = async (n: string, cost: number) => {
-    const rewardName = n.trim();
+  const submit = async (n: string, cost: number, onDone?: () => void) => {
+    const rewardName = n.trim().replace(/\s+/g, " ");
     if (!code || !rewardName) return;
     if (submittingRef.current || busy) return;
+    if (!Number.isInteger(cost) || cost < 1 || cost > MAX_CUSTOM_REWARD_COST) {
+      sfx.error();
+      toast.error(`Enter a whole number of points between 1 and ${MAX_CUSTOM_REWARD_COST.toLocaleString("en-MY")}.`);
+      return;
+    }
     if (pendingNames.has(rewardName.toLowerCase())) {
       sfx.error();
       toast.error("This reward is already waiting for your parent.");
@@ -87,6 +100,7 @@ export function RewardsPanel({
           success: `Reward request sent: ${rewardName}`,
           failure: "Could not request reward",
           retry: false,
+          onSuccess: onDone,
           refresh,
         },
       );
@@ -95,6 +109,21 @@ export function RewardsPanel({
       setSubmittingName(null);
     }
   };
+
+  const trimmedCustomName = customName.trim().replace(/\s+/g, " ");
+  const parsedCustomPts = /^\d+$/.test(customPts.trim()) ? Number.parseInt(customPts.trim(), 10) : 0;
+  const isCustomDuplicate = Boolean(trimmedCustomName) && pendingNames.has(trimmedCustomName.toLowerCase());
+  const customOverBudget = parsedCustomPts > availablePoints;
+  const canSubmitCustom =
+    rewardsUnlocked &&
+    !busy &&
+    submittingName === null &&
+    trimmedCustomName.length >= 1 &&
+    trimmedCustomName.length <= MAX_CUSTOM_REWARD_NAME_LENGTH &&
+    parsedCustomPts >= 1 &&
+    parsedCustomPts <= MAX_CUSTOM_REWARD_COST &&
+    !isCustomDuplicate &&
+    !customOverBudget;
 
   return (
     <div className="space-y-6">
@@ -213,6 +242,117 @@ export function RewardsPanel({
             );
           })}
         </div>
+      </div>
+
+      {/* Custom Reward Request */}
+      <div className="space-y-3">
+        <SectionTitle>Custom Reward</SectionTitle>
+        <Card variant="default" className="p-5 space-y-4 border border-[var(--border)]">
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!rewardsUnlocked) {
+                toast.error("Complete at least 1 quest to unlock rewards!");
+                return;
+              }
+              void submit(customName, parsedCustomPts, () => {
+                setCustomName("");
+                setCustomPts("");
+              });
+            }}
+          >
+            <Input
+              label="What reward would you like?"
+              id="custom-reward-name"
+              value={customName}
+              onChange={(e) => setCustomName(e.target.value)}
+              placeholder="E.g. Visit science museum, new drawing set"
+              maxLength={MAX_CUSTOM_REWARD_NAME_LENGTH}
+              className="min-h-[48px] text-base"
+            />
+            {isCustomDuplicate && (
+              <p className="text-xs font-medium text-[var(--error)] m-0" role="alert">
+                You already have a pending request for this reward.
+              </p>
+            )}
+
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                <label htmlFor="custom-reward-cost" className="font-semibold text-[var(--ink)]">
+                  Points cost
+                </label>
+                <span className="tabular-nums">
+                  Available: <strong>{Math.round(availablePoints).toLocaleString("en-MY")} pts</strong>
+                </span>
+              </div>
+              <Input
+                id="custom-reward-cost"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={MAX_CUSTOM_REWARD_COST}
+                step={1}
+                value={customPts}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === "" || /^\d{0,5}$/.test(val)) setCustomPts(val);
+                }}
+                placeholder="e.g. 300"
+                className="min-h-[48px] text-base tabular-nums"
+              />
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Quick point amounts">
+                {[100, 300, 500, 1000].map((preset) => {
+                  const active = parsedCustomPts === preset;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        sfx.tap();
+                        setCustomPts(String(preset));
+                      }}
+                      aria-pressed={active}
+                      className={`inline-flex min-h-[44px] items-center gap-1 rounded-full border px-3.5 text-xs font-bold tabular-nums transition-colors ${
+                        active
+                          ? "border-[var(--action-text)] bg-[var(--action-tint-strong)] text-[var(--action-text)]"
+                          : "border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-sunken)]"
+                      }`}
+                    >
+                      {preset.toLocaleString("en-MY")} pts
+                    </button>
+                  );
+                })}
+              </div>
+              {parsedCustomPts > 0 && customOverBudget && (
+                <p className="text-xs font-medium text-[var(--error)] m-0" role="alert">
+                  Exceeds available points ({Math.round(availablePoints).toLocaleString("en-MY")} pts
+                  {pendingCost > 0 ? `, ${Math.round(pendingCost).toLocaleString("en-MY")} pts reserved` : ""}).
+                </p>
+              )}
+            </div>
+
+            {!rewardsUnlocked && (
+              <p className="text-xs font-medium text-[var(--text-secondary)] flex items-center gap-1.5 m-0">
+                <AppIcon name="lock" size={14} aria-hidden="true" />
+                <span>Complete 1 quest to unlock custom rewards.</span>
+              </p>
+            )}
+
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={rewardsUnlocked ? !canSubmitCustom : busy || submittingName !== null}
+              className="w-full justify-center text-sm font-bold min-h-[48px]"
+            >
+              {submittingName && submittingName === trimmedCustomName
+                ? "Sending request..."
+                : parsedCustomPts > 0
+                  ? `Request Custom Reward (${parsedCustomPts.toLocaleString("en-MY")} pts)`
+                  : "Request Custom Reward"}
+            </Button>
+          </form>
+        </Card>
       </div>
 
       {/* Waiting for Parent Section */}

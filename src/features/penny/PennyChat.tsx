@@ -89,8 +89,7 @@ export function PennyChat({ inDrawer = false, mode }: PennyChatProps) {
   const [pinProcessing, setPinProcessing] = React.useState(false);
   const threadRef = React.useRef<HTMLDivElement>(null);
 
-  // Scroll only the thread: scrollIntoView also scrolled the page and the drawer.
-  // Until the conversation starts, keep the welcome and its AI notice in view.
+  // Keep the welcome compact and scroll-free once conversation grows.
   React.useEffect(() => {
     const thread = threadRef.current;
     if (!thread || (messages.length <= 1 && !busy)) return;
@@ -231,14 +230,14 @@ export function PennyChat({ inDrawer = false, mode }: PennyChatProps) {
         </div>
       ) : (
         <>
-          {/* Messages Thread: the welcome, starters and replies scroll together */}
+          {/* Messages Thread: compact welcome, wrapped suggestions, and replies */}
           <div
             ref={threadRef}
             className="penny-chat__thread"
             role="log"
             aria-live="polite"
           >
-            <div className="penny-chat__mascot" aria-live="off">
+            <div className="penny-chat__welcome" aria-live="off">
               <PennyMascot
                 state={
                   busy
@@ -249,15 +248,16 @@ export function PennyChat({ inDrawer = false, mode }: PennyChatProps) {
                         ? "welcome"
                         : "neutral"
                 }
-                size={72}
+                size={44}
               />
-              <span className="penny-chat__tagline">
-                {busy ? "Preparing your reply…" : "Your money buddy"}
-              </span>
-              <p className="penny-chat__note">
-                Penny is an AI helper and can make mistakes. Ask a parent about
-                real money decisions.
-              </p>
+              <div className="penny-chat__welcome-copy">
+                <strong className="penny-chat__tagline">
+                  {busy ? "Preparing your reply..." : "Your money buddy"}
+                </strong>
+                <p className="penny-chat__note">
+                  Penny is an AI helper and can make mistakes. Ask a parent about real money decisions.
+                </p>
+              </div>
             </div>
             {messages.map((m) =>
               m.role === "user" ? (
@@ -324,60 +324,46 @@ export function PennyChat({ inDrawer = false, mode }: PennyChatProps) {
             {busy && (
               <div className="penny-assistant">
                 <p className="penny-assistant__text text-[var(--text-secondary)] flex items-center gap-1.5">
-                  <ShiningText text="Penny is thinking…" />
+                  <ShiningText text="Penny is thinking..." />
                 </p>
               </div>
             )}
-            {/* Quick Starters (shown when only initial welcome message) */}
-            {messages.length <= 1 && mode === "kid" && (
+            {/* Wrapped Suggestions (no horizontal clipping at 360px/390px) */}
+            {messages.length <= 1 && (
               <div className="penny-starters" aria-label="Suggested questions">
-                {KID_STARTERS.map((s) => (
+                {(mode === "kid"
+                  ? [...KID_COACH_CHIPS, ...KID_STARTERS]
+                  : PARENT_COACH_CHIPS
+                ).map((chip) => (
                   <button
-                    key={s.label}
+                    key={chip.label}
                     type="button"
-                    className="insights-ask-chip"
-                    onClick={() => void send(s.prompt)}
+                    className="penny-starter-chip"
+                    disabled={busy}
+                    onClick={() => void send(chip.prompt)}
                   >
-                    {s.label}
+                    {chip.label}
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Pinned footer: suggestions, composer and disclaimer never shrink the thread */}
+          {/* Pinned footer: compact composer + concise safeguard line */}
           <div className="penny-chat__footer">
-            {/* Coach Suggestions */}
-            <div
-              className="flex gap-2 overflow-x-auto px-4 py-2 no-scrollbar"
-              aria-label="Coach suggestions"
-            >
-              {(mode === "kid" ? KID_COACH_CHIPS : PARENT_COACH_CHIPS).map(
-                (chip) => (
-                  <button
-                    key={chip.label}
-                    type="button"
-                    className="insights-ask-chip whitespace-nowrap shrink-0"
-                    disabled={busy}
-                    onClick={() => void send(chip.prompt)}
-                  >
-                    {chip.label}
-                  </button>
-                ),
-              )}
-            </div>
+            <AIInputWithLoading
+              id={`penny-input-${mode}`}
+              busy={busy}
+              onSubmit={send}
+              placeholder={mode === "kid" ? "Ask Penny..." : "Ask about family money..."}
+            />
 
-            {/* Message Composer */}
-            <AIInputWithLoading id={`penny-input-${mode}`} busy={busy} onSubmit={send} placeholder={mode === "kid" ? "Ask about saving, spending, or where to tap" : "Ask about your family’s money habits"} />
-
-            {/* Disclaimer */}
             <p className="penny-chat__disclaimer">
               {mode === "kid"
-                ? "Penny's AI sees your question with names and numbers removed. Content is educational and not financial advice."
-                : "Penny's AI sees your question with names and numbers removed. Penny gives general guidance, not financial, legal or religious rulings."}
+                ? "Never share your PIN. Names and numbers are removed. Educational only, not financial advice. "
+                : "Never share your PIN. Names and numbers are removed. General guidance, not financial, legal or religious rulings. "}
+              <Link to="/privacy" className="penny-chat__privacy">Privacy notice</Link>
             </p>
-
-            <Link to="/privacy" className="penny-chat__privacy">Privacy notice</Link>
 
             {/* Link to Insights on full-page kid chat only */}
             {!inDrawer && mode === "kid" && (
