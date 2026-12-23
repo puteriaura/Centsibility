@@ -89,11 +89,47 @@ describe("QA Round 3 pre-ship regression fixes", () => {
     } as unknown as KidState;
 
     const html = renderToString(
-      <RewardsPanel kidState={lockedKidState} completedQuestsCount={0} />,
+      <RewardsPanel kidState={lockedKidState} completedQuestsCount={0} unlockLoading={false} />,
     );
+    expect(html).toContain("Complete 1 Quest to Unlock Rewards");
     expect(html).toContain("Complete 1 quest to unlock custom rewards.");
+    expect(html).toContain("Locked: complete a quest first");
     expect(html).toMatch(/<button[^>]*type="submit"[^>]*>Request Custom Reward<\/button>/);
     expect(html).not.toMatch(/<button[^>]*type="submit"[^>]*disabled=""[^>]*>Request Custom Reward<\/button>/);
+  });
+
+  it("defers lock UI while quest board unlock status is loading and unlocks once completed count arrives", () => {
+    const baseKidState = {
+      kid: { id: "k1", name: "Aiman", coins: 500, balance: 20, quiz_total_correct: 0 },
+      questsCompleted: 0,
+      rewards: [],
+      goals: [],
+      txs: [],
+      loans: [],
+      approvals: [],
+      notifications: [],
+      unreadNotifications: 0,
+      ageGroup: "10-12",
+      chores: [],
+    } as unknown as KidState;
+
+    const checkingHtml = renderToString(
+      <RewardsPanel kidState={baseKidState} completedQuestsCount={0} unlockLoading={true} />,
+    );
+    expect(checkingHtml).toContain("Checking...");
+    expect(checkingHtml).toMatch(/<button[^>]*disabled=""[^>]*type="submit"[^>]*>Checking\.\.\.<\/button>|<button[^>]*type="submit"[^>]*disabled=""[^>]*>Checking\.\.\.<\/button>/);
+    expect(checkingHtml).not.toContain("Complete 1 Quest to Unlock Rewards");
+    expect(checkingHtml).not.toContain("Complete 1 quest to unlock custom rewards.");
+    expect(checkingHtml).not.toContain("Locked: complete a quest first");
+
+    const unlockedHtml = renderToString(
+      <RewardsPanel kidState={baseKidState} completedQuestsCount={1} unlockLoading={false} />,
+    );
+    expect(unlockedHtml).not.toContain("Complete 1 Quest to Unlock Rewards");
+    expect(unlockedHtml).not.toContain("Complete 1 quest to unlock custom rewards.");
+    expect(unlockedHtml).not.toContain("Locked: complete a quest first");
+    expect(unlockedHtml).not.toContain("Checking...");
+    expect(unlockedHtml).toContain("Request Custom Reward");
   });
 
   it("removes all Ramadan/Raya seasonal theme UI, tokens, and ramadan.ts module", () => {

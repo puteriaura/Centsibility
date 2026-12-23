@@ -383,6 +383,7 @@ function KidMissionsPage() {
           kidState={kidState}
           onRefresh={refresh}
           completedQuestsCount={completedCount}
+          unlockLoading={boardLoading}
         />
       )}
     </div>
