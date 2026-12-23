@@ -1,5 +1,4 @@
 import { StreakLevelCard } from "@/components/StreakLevelCard";
-import { useTheme } from "@/lib/theme";
 import { getKidCopy } from "@/lib/i18n";
 import { InstallHint } from "@/components/InstallHint";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,12 +55,10 @@ const groups = [
 ] as const;
 
 function KidMore() {
-  const { lang } = useTheme();
   const { data, refresh } = useKidData();
   const { openPenny } = usePenny();
   const { level, progress } = kidLevel(data?.kid);
   const name = levelNameFor(level);
-  const copy = getKidCopy(lang, data?.ageGroup);
   const { busy, run } = useMoneyAction();
   const [muted, setMuted] = useState(isMuted());
   const [preferences, setPreferences] = useState(false);
@@ -89,11 +86,6 @@ function KidMore() {
             level={data.kid.level}
             hasFreeze={Number(data.questsCompleted ?? 0) > 0}
           />
-          {lang === "ms" && (
-            <p className="text-xs font-semibold text-[var(--text-2)]">
-              {copy.tapSpeakerHint}
-            </p>
-          )}
         </>
       ) : <Skeleton style={{ height: 120, borderRadius: 26 }} />}
       {unclaimed > 0 && (

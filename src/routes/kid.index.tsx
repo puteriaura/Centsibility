@@ -17,7 +17,6 @@ import { FeatureIcon } from "@/components/FeatureIcon";
 import { PennyMascot } from "@/components/PennyMascot";
 import { PennyBuddy } from "@/components/PennyBuddy";
 import { SproutIllustration, getSproutStage } from "@/components/SproutIllustration";
-import { useTheme } from "@/lib/theme";
 import { getKidCopy } from "@/lib/i18n";
 import { SpeakButton } from "@/components/ui/SpeakButton";
 import { Term } from "@/components/ui/Term";
@@ -51,7 +50,6 @@ export const Route = createFileRoute("/kid/")({
 function KidHome() {
   const nav = useNavigate();
   const { profile } = Route.useSearch();
-  const { lang } = useTheme();
   const { data, loading, error, refresh, pennyMood } = useKidData();
 
   const [showProfile, setShowProfile] = useState(false);
@@ -144,7 +142,7 @@ function KidHome() {
   };
 
   const ageGroup = data.ageGroup ?? "10-12";
-  const copy = getKidCopy(lang, ageGroup);
+  const copy = getKidCopy(ageGroup);
   const shortcuts = [
     { to: "/kid/transfer", label: copy.send, key: "send" },
     { to: "/kid/goals", label: copy.goals, key: "tabung" },

@@ -23,9 +23,29 @@ export const validChildName = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0 && value.trim().length <= 80 &&
   !/[\p{Cc}]/u.test(value);
 
-export const validAvatar = (value: unknown): value is string =>
-  typeof value === "string" && value.trim().length > 0 && value.length <= 80 &&
-  !/[<>&/\p{Cc}]/u.test(value);
+const AVATAR_PUBLIC_PREFIX = "/storage/v1/object/public/avatars/";
+
+export const validAvatar = (value: unknown, allowedOrigin?: string): value is string => {
+  if (typeof value !== "string") return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("https://")) {
+    if (trimmed.length > 512 || /[\s<>\p{Cc}]/u.test(trimmed)) return false;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== "https:") return false;
+      if (allowedOrigin && parsed.origin !== allowedOrigin) return false;
+      if (!parsed.pathname.startsWith(AVATAR_PUBLIC_PREFIX)) return false;
+      const rel = parsed.pathname.slice(AVATAR_PUBLIC_PREFIX.length);
+      if (!rel || rel.split("/").some((part) => part === "" || part === "." || part === "..")) return false;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  if (trimmed.includes(":") && !/^phosphor:[A-Za-z0-9]+$/.test(trimmed)) return false;
+  return trimmed.length <= 80 && !/[<>&/\p{Cc}]/u.test(trimmed);
+};
 
 export const validDueDays = (value: unknown): value is number =>
   value === 7 || value === 14 || value === 30 || value === 60;

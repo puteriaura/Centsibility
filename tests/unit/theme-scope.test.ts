@@ -75,4 +75,37 @@ describe("switching person applies that person's values", () => {
     theme.__setScopeForTest(viewAs("/kid/home", "kidA"));
     expect(getTheme()).toBe("light"); // child -> child switch brings kid A's value back
   });
+
+  it("shares seasonal preview across parent and kid views and toggles Tailwind dark class", () => {
+    store.set(theme.SEASON_PREVIEW_KEY, "ramadan");
+    theme.__setScopeForTest("parent");
+    expect(theme.getSeasonPreview()).toBe("ramadan");
+    theme.__setScopeForTest("kid:kidA");
+    expect(theme.getSeasonPreview()).toBe("ramadan");
+
+    const classes = new Set<string>();
+    const docStub = {
+      documentElement: {
+        dataset: {} as Record<string, string>,
+        style: {} as Record<string, string>,
+        classList: {
+          toggle: (cls: string, force?: boolean) => {
+            if (force) classes.add(cls);
+            else classes.delete(cls);
+          },
+        },
+      },
+      querySelector: () => null,
+    };
+    vi.stubGlobal("document", docStub);
+    vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
+
+    theme.applyTheme("dark");
+    expect(docStub.documentElement.dataset.theme).toBe("dark");
+    expect(classes.has("dark")).toBe(true);
+
+    theme.applyTheme("light");
+    expect(docStub.documentElement.dataset.theme).toBe("light");
+    expect(classes.has("dark")).toBe(false);
+  });
 });

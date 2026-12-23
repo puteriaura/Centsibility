@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { sfx } from "@/lib/sounds";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ImageUploadCrop } from "./ImageUploadCrop";
+import { ImageUploadCrop, dataUrlToFile } from "./ImageUploadCrop";
 import { AppIcon } from "@/components/ui/app-icon";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -98,7 +98,7 @@ export function AvatarPicker({
   kind = "kid",
 }: {
   value: string;
-  onChange: (v: string) => void;
+  onChange: (v: string) => void | Promise<void>;
   kind?: "kid" | "parent";
 }) {
   const [open, setOpen] = useState(false);
@@ -113,23 +113,21 @@ export function AvatarPicker({
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) throw new Error("Not signed in");
 
-      const res = await fetch(base64);
-      const blob = await res.blob();
-      const file = new File([blob], `avatar-${Date.now()}.webp`, { type: "image/webp" });
-
-      const path = `${u.user.id}/${kind}-${Date.now()}.webp`;
+      const file = dataUrlToFile(base64, `${kind}-${Date.now()}`);
+      const ext = file.name.split(".").pop() || "webp";
+      const path = `${u.user.id}/${kind}-${Date.now()}.${ext}`;
       const { error } = await supabase.storage
         .from("avatars")
         .upload(path, file, { upsert: false, contentType: file.type });
       if (error) throw error;
       const { data } = supabase.storage.from("avatars").getPublicUrl(path);
-      sfx.pop();
-      onChange(data.publicUrl);
+      await onChange(data.publicUrl);
       setOpen(false);
       setIsCropping(false);
-      toast.success("Photo updated!");
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Upload failed");
+      const msg = e instanceof Error ? e.message : "Upload failed";
+      toast.error(msg);
+      throw e instanceof Error ? e : new Error(msg);
     } finally {
       setUploading(false);
     }
@@ -188,8 +186,9 @@ export function AvatarPicker({
                       aria-pressed={selected}
                       onClick={() => {
                         sfx.tap();
-                        onChange(e);
-                        setOpen(false);
+                        void Promise.resolve(onChange(e))
+                          .then(() => setOpen(false))
+                          .catch(() => {});
                       }}
                       className={`p-2.5 rounded-xl flex items-center justify-center transition-colors cursor-pointer border min-h-[44px] ${
                         selected

@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
 import { GLOSSARY_TERMS, type GlossaryKey } from "@/lib/i18n";
-import { useTheme } from "@/lib/theme";
 
 interface TermProps {
   termKey: GlossaryKey;
@@ -9,7 +8,6 @@ interface TermProps {
 
 export function Term({ termKey, children }: TermProps) {
   const [open, setOpen] = useState(false);
-  const { lang } = useTheme();
   const panelId = useId();
   const entry = GLOSSARY_TERMS[termKey];
   if (!entry) return <>{children ?? termKey}</>;
@@ -40,7 +38,7 @@ export function Term({ termKey, children }: TermProps) {
               className="rounded-lg px-2 py-1 text-[11px] font-semibold text-[var(--text-2)] hover:bg-[var(--surface-sunken)]"
               aria-label={`Close ${entry.term} explanation`}
             >
-              {lang === "ms" ? "Tutup" : "Close"}
+              Close
             </button>
           </span>
           <span className="mt-1 block text-[var(--text)]">{entry.en}</span>

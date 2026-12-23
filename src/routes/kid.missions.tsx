@@ -16,7 +16,6 @@ import {
 } from "@/lib/edge";
 import { toast } from "sonner";
 import { Money } from "@/features/privacy";
-import { useTheme } from "@/lib/theme";
 import { getKidCopy } from "@/lib/i18n";
 import { sfx } from "@/lib/sounds";
 import { RewardsPanel } from "@/features/kid/RewardsPanel";
@@ -37,9 +36,8 @@ export const Route = createFileRoute("/kid/missions")({
 function KidMissionsPage() {
   const { tab = "quests" } = Route.useSearch();
   const navigate = useNavigate();
-  const { lang } = useTheme();
   const { data: kidState, loading: kidLoading, refresh } = useKidData();
-  const copy = getKidCopy(lang, kidState?.ageGroup);
+  const copy = getKidCopy(kidState?.ageGroup);
   const [choreBusyId, setChoreBusyId] = useState<string | null>(null);
 
   const handleMarkChoreDone = async (choreId: string) => {
@@ -362,7 +360,12 @@ function KidMissionsPage() {
 
       {/* Rewards Tab Content */}
       {tab === "rewards" && (
-        <RewardsPanel onGoToQuests={() => setTab("quests")} />
+        <RewardsPanel
+          onGoToQuests={() => setTab("quests")}
+          kidState={kidState}
+          onRefresh={refresh}
+          completedQuestsCount={completedCount}
+        />
       )}
     </div>
   );

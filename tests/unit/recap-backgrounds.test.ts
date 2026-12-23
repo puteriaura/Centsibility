@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { recapBackgrounds, isStoryTap } from "../../src/lib/recap-backgrounds";
 describe("recap selection and press semantics", () => {
@@ -12,5 +14,26 @@ describe("recap selection and press semantics", () => {
     expect(isStoryTap(100, 200)).toBe(true);
     expect(isStoryTap(100, 350)).toBe(false);
     expect(isStoryTap(100, 5100)).toBe(false);
+  });
+  it("defines story and seasonal CSS tokens and ships all 6 recap images", () => {
+    const css = fs.readFileSync(path.resolve("src/styles.css"), "utf8");
+    for (const token of [
+      "--media-scrim:",
+      "--on-media:",
+      "--season-night:",
+      "--season-night-2:",
+      "--season-lamp:",
+      "--season-lamp-off:",
+      "--season-text:",
+      "--season-green:",
+      "--season-green-2:",
+    ]) {
+      expect(css).toContain(token);
+    }
+    for (let i = 1; i <= 6; i++) {
+      const file = path.resolve(`public/recap/story-${i}.webp`);
+      expect(fs.existsSync(file)).toBe(true);
+      expect(fs.statSync(file).size).toBeGreaterThan(0);
+    }
   });
 });

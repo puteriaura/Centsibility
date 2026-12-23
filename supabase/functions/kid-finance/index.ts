@@ -832,11 +832,30 @@ async function handleRequestReward(admin: Admin, params: Record<string, unknown>
   if (!reward) return jsonError("Choose a reward from the store", 400);
   const { cost } = reward;
   const kid = await getKid(admin, params.code, requestId);
-  if (cost > Number(kid.coins)) return jsonError(`Not enough coins (have ${kid.coins}, need ${cost})`, 400);
+  const { data: pendingRows, error: pendingErr } = await admin
+    .from("rewards")
+    .select("name, cost")
+    .eq("kid_id", kid.id)
+    .eq("status", "requested");
+  if (pendingErr) return jsonError(`Failed to check existing reward requests: ${pendingErr.message}`, 500);
+  const existing = pendingRows ?? [];
+  if (existing.some((row) => String(row.name || "").trim().toLowerCase() === reward.name.toLowerCase())) {
+    return jsonError("You already requested this reward. Wait for your parent to review it.", 409);
+  }
+  const pendingCost = existing.reduce((sum, row) => sum + Number(row.cost || 0), 0);
+  const currentCoins = Number(kid.coins);
+  if (pendingCost + cost > currentCoins) {
+    return jsonError(
+      pendingCost > 0
+        ? `Not enough available points (have ${currentCoins}, ${pendingCost} pending, need ${cost})`
+        : `Not enough points (have ${currentCoins}, need ${cost})`,
+      400,
+    );
+  }
   const { error } = await admin.from("rewards").insert({ kid_id: kid.id, name: reward.name, cost, status: "requested" });
   if (error) return jsonError(`Failed to create reward request: ${error.message}`, 500);
   await notifyParent(admin, kid.parent_id as string, kid.id as string, "REWARD",
-    `${kid.name} wants "${name}" (${cost} 🪙)`);
+    `${kid.name} wants "${reward.name}" (${cost} pts)`);
   return jsonOk({ ok: true });
 }
 

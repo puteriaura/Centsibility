@@ -50,4 +50,12 @@ describe("navigation map", () => {
     expect(NAV.kid.filter((i) => i.center)).toHaveLength(1);
     expect(NAV.parent.filter((i) => i.center)).toHaveLength(1);
   });
+
+  it("shows Zakat in the header when viewing the Zakat tab or route", () => {
+    expect(pageTitle("/kid/sadaqah", "kid")).toBe("Sadaqah");
+    expect(pageTitle("/kid/sadaqah", "kid", { tab: "sadaqah" })).toBe("Sadaqah");
+    expect(pageTitle("/kid/sadaqah", "kid", { tab: "zakat" })).toBe("Zakat");
+    expect(pageTitle("/kid/sadaqah", "kid", "?tab=zakat")).toBe("Zakat");
+    expect(pageTitle("/kid/zakat", "kid")).toBe("Zakat");
+  });
 });

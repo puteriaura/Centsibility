@@ -1,5 +1,3 @@
-import type { AppLanguage } from "@/lib/theme";
-
 export type GlossaryKey =
   | "hibah"
   | "qard_hasan"
@@ -145,59 +143,15 @@ const EN_COPY: KidCopySet = {
   sadaqahBannerBody: "This is practice money. The cause receives a donation only if your parent passes it on.",
 };
 
-const MS_COPY: KidCopySet = {
-  home: "Utama",
-  wallet: "Dompet",
-  goals: "Tabung",
-  more: "Lagi",
-  missions: "Misi",
-  sadaqah: "Sadaqah",
-  send: "Hantar",
-  askForMoney: "Minta duit",
-  loans: "Pinjaman",
-  outstandingBorrowing: "Pinjaman belum selesai",
-  history: "Transaksi",
-  insights: "Ringkasan",
-  notifications: "Pemberitahuan",
-  myBalance: "Baki saya",
-  saveForGoal: "Simpan untuk matlamat",
-  tapSpeakerHint: "Tekan ikon pembesar suara untuk mendengar bacaan.",
-  spendLabel: "Belanja",
-  tabungLabel: "Tabung",
-  pennyIdle: "Sedia bila-bila masa.",
-  pennyMoneyIn: "Duit masuk! Teruskan usaha yang baik.",
-  pennyGoalReached: "Matlamat tercapai! Tunas kamu sudah berkembang.",
-  pennyThinking: "Sedang berfikir...",
-  pennyDeclined: "Belum diluluskan kali ini. Cuba lagi nanti.",
-  pennyStreakAtRisk: "Peringatan petang: kekalkan rentetan hari ini.",
-  choresTitle: "Tugas rumah",
-  markDone: "Tandakan siap",
-  waitingParent: "Menunggu ibu bapa",
-  approved: "Diluluskan",
-  declined: "Tidak diluluskan",
-  open: "Perlu dibuat",
-  agesPrefix: "Umur",
-  toSpend: "untuk belanja",
-  daySingular: "hari",
-  dayPlural: "hari",
-  streakLabel: "Rentetan",
-  sadaqahHeroLabel: "Janji derma tahun ini",
-  giveAnytime: "Beri bila-bila masa",
-  sadaqahBannerTitle: "Buat janji Sadaqah latihan dari RM1",
-  sadaqahBannerBody: "Ini duit latihan. Badan amal hanya menerima sumbangan jika ibu bapa meneruskannya.",
-};
-
 export function getKidCopy(
-  lang: AppLanguage,
   ageGroup?: "6-9" | "10-12" | "13-17" | string,
 ): KidCopySet {
-  const base = lang === "ms" ? MS_COPY : EN_COPY;
   if (ageGroup === "6-9") {
     return {
-      ...base,
-      outstandingBorrowing: lang === "ms" ? "Duit yang saya pinjam" : "Money I owe",
-      insights: lang === "ms" ? "Cerita saya" : "My summary",
+      ...EN_COPY,
+      outstandingBorrowing: "Money I owe",
+      insights: "My summary",
     };
   }
-  return base;
+  return EN_COPY;
 }

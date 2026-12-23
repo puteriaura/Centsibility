@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { AppIcon } from "@/components/ui/app-icon";
-import { useTheme } from "@/lib/theme";
 
 interface SpeakButtonProps {
   text: string;
@@ -9,7 +8,6 @@ interface SpeakButtonProps {
 }
 
 export function SpeakButton({ text, label, className = "" }: SpeakButtonProps) {
-  const { lang } = useTheme();
   const [speaking, setSpeaking] = useState(false);
 
   const supported =
@@ -34,7 +32,7 @@ export function SpeakButton({ text, label, className = "" }: SpeakButtonProps) {
     }
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang === "ms" ? "ms-MY" : "en-MY";
+    utter.lang = "en-MY";
     utter.rate = 0.95;
     utter.onend = () => setSpeaking(false);
     utter.onerror = () => setSpeaking(false);
@@ -42,7 +40,7 @@ export function SpeakButton({ text, label, className = "" }: SpeakButtonProps) {
     window.speechSynthesis.speak(utter);
   }
 
-  const textLabel = label ?? (lang === "ms" ? (speaking ? "Henti" : "Dengar") : (speaking ? "Stop" : "Speak"));
+  const textLabel = label ?? (speaking ? "Stop" : "Speak");
 
   return (
     <button

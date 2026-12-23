@@ -1,6 +1,6 @@
 import { useKidData } from "@/hooks/use-kid-data";
 import { useParentData } from "@/hooks/use-parent-data";
-import { edgeKidLogout } from "@/lib/edge";
+import { edgeKidLogout, edgeParentGetSelfAvatar } from "@/lib/edge";
 import { toast } from "sonner";
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
@@ -18,7 +18,6 @@ import { sfx } from "@/lib/sounds";
 import { SlidingPill } from "@/components/ui/sliding-pill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppIcon } from "@/components/ui/app-icon";
-import { useTheme } from "@/lib/theme";
 import { getKidCopy } from "@/lib/i18n";
 import { AvatarBubble } from "@/components/AvatarBubble";
 import {
@@ -114,6 +113,23 @@ export function AppShell({
       const meta = session?.user?.user_metadata as
         { avatar?: string } | undefined;
       setParentAvatar(meta?.avatar || "phosphor:User");
+      if (session && !isParentBypassed()) {
+        let active = true;
+        void edgeParentGetSelfAvatar()
+          .then((res) => {
+            if (active && res.avatar) setParentAvatar(res.avatar);
+          })
+          .catch(() => {});
+        const handleParentAvatar = (e: Event) => {
+          const custom = e as CustomEvent<{ avatar?: string }>;
+          if (custom.detail?.avatar) setParentAvatar(custom.detail.avatar);
+        };
+        window.addEventListener("centsibility:parent-avatar", handleParentAvatar);
+        return () => {
+          active = false;
+          window.removeEventListener("centsibility:parent-avatar", handleParentAvatar);
+        };
+      }
     } else {
       const handleAvatar = (e: Event) => {
         const custom = e as CustomEvent<{ avatar?: string }>;
@@ -430,7 +446,8 @@ function TopBar({
   const isKid = mode === "kid";
   const { openPenny } = usePenny();
   const currentPath = useRouterState({ select: (s) => s.matches[s.matches.length - 1]?.pathname ?? s.location.pathname });
-  const title = pageTitle(currentPath, mode);
+  const currentSearch = useRouterState({ select: (s) => s.location.search as { tab?: string } | string | undefined });
+  const title = pageTitle(currentPath, mode, currentSearch);
 
   if (isKid && trimSlash(currentPath) === "/kid/card") {
     return (
@@ -502,8 +519,7 @@ function TopBar({
 
 function BottomNav({ mode, unread, hiddenOnPhone }: { mode: Mode; unread: number; hiddenOnPhone: boolean }) {
   const pathname = useRouterState({ select: (s) => s.matches[s.matches.length - 1]?.pathname ?? s.location.pathname });
-  const { lang } = useTheme();
-  const copy = getKidCopy(lang);
+  const copy = getKidCopy();
   const kidLabels: Record<string, string> = {
     "/kid": copy.home,
     "/kid/wallet": copy.wallet,

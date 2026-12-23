@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParentData } from "@/hooks/use-parent-data";
 import {
   edgeParentApproveRequest,
@@ -51,6 +51,7 @@ function Approvals() {
   const { locked } = usePrivacy();
   const search = Route.useSearch();
   const [busyId, setBusyId] = useState<string | null>(null);
+  const busyRef = useRef(false);
   const [chores, setChores] = useState<ChoreItem[]>([]);
   // The bell opens the Activity tab: notifications are marked read on this
   // page, so this is also where their text has to be readable.
@@ -68,6 +69,8 @@ function Approvals() {
   const doneChores = chores.filter((c) => c.status === "DONE");
 
   const decideChore = async (id: string, decision: "approve" | "decline") => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusyId(id);
     try {
       await edgeParentResolveChore({
@@ -77,10 +80,11 @@ function Approvals() {
       toast.success(decision === "approve" ? "Chore approved" : "Chore not approved. No money was added.");
       const res = await edgeParentListChores();
       setChores(res.chores ?? []);
-      refresh();
+      await refresh();
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "An error occurred");
     } finally {
+      busyRef.current = false;
       setBusyId(null);
     }
   };
@@ -90,27 +94,33 @@ function Approvals() {
   }, [tab, refresh]);
 
   const decide = async (id: string, decision: "approve" | "decline") => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusyId(id);
     try {
       await edgeParentApproveRequest({ approvalId: id, decision });
       toast.success(decision === "approve" ? "Request Approved" : "Request Declined");
-      refresh();
+      await refresh();
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "An error occurred");
     } finally {
+      busyRef.current = false;
       setBusyId(null);
     }
   };
 
   const decideReward = async (id: string, decision: "approve" | "decline") => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusyId(id);
     try {
       await edgeParentResolveReward({ rewardId: id, decision });
       toast.success(decision === "approve" ? "Reward granted" : "Reward declined");
-      refresh();
+      await refresh();
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "An error occurred");
     } finally {
+      busyRef.current = false;
       setBusyId(null);
     }
   };

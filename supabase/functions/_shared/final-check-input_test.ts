@@ -28,6 +28,10 @@ Deno.test("child names, avatars, loan due days and signatures enforce their inpu
   check(validChildName("Nur Amina"));
   check(!validChildName("  "));
   check(validAvatar("phosphor:User"));
+  check(validAvatar("https://uoghvqciodboxhfopuip.supabase.co/storage/v1/object/public/avatars/user-1/parent-123.webp", "https://uoghvqciodboxhfopuip.supabase.co"));
+  check(!validAvatar("https://evil.example/storage/v1/object/public/avatars/user-1/parent-123.webp", "https://uoghvqciodboxhfopuip.supabase.co"));
+  check(!validAvatar("https://uoghvqciodboxhfopuip.supabase.co/storage/v1/object/public/avatars/../secret.webp", "https://uoghvqciodboxhfopuip.supabase.co"));
+  check(!validAvatar("javascript:alert(1)"));
   check(!validAvatar("<script>"));
   check(validDueDays(14));
   check(!validDueDays("14"));

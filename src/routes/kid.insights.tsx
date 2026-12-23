@@ -440,7 +440,8 @@ function KidInsights() {
             className="story-card"
             style={{
               flex: "none",
-              width: "min(100%, calc((100dvh - 170px) * 9 / 16))",
+              width: "min(100%, max(220px, calc((100dvh - 170px) * 9 / 16)))",
+              maxHeight: "calc(100dvh - 170px)",
               aspectRatio: "9 / 16",
               alignSelf: "center",
               borderRadius: "24px",
@@ -451,6 +452,7 @@ function KidInsights() {
               cursor: "pointer",
               position: "relative",
               overflow: "hidden",
+              backgroundColor: "var(--blue-800)",
               backgroundImage: `linear-gradient(color-mix(in srgb, var(--media-scrim) 30%, transparent), color-mix(in srgb, var(--media-scrim) 12%, transparent)), url("${backgrounds[storyIdx % backgrounds.length]}")`,
               backgroundSize: "cover",
               backgroundPosition: "center",

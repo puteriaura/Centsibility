@@ -49,13 +49,13 @@ describe("V3 Delight unit checks", () => {
     expect(r2.hijriYear).toBe("1448H");
   });
 
-  it("supports age 6-9 simplified words, BM dictionary, and 7 glossary terms", () => {
-    expect(getKidCopy("en", "6-9").outstandingBorrowing).toBe("Money I owe");
-    expect(getKidCopy("ms", "10-12").home).toBe("Utama");
+  it("supports age 6-9 simplified words and 7 glossary terms", () => {
+    expect(getKidCopy("6-9").outstandingBorrowing).toBe("Money I owe");
+    expect(getKidCopy("10-12").home).toBe("Home");
     expect(Object.keys(GLOSSARY_TERMS)).toHaveLength(7);
   });
 
-  it("maps named kid levels, BM copy, and CHORE labels/credits", () => {
+  it("maps named kid levels, copy, and CHORE labels/credits", () => {
     expect(levelNameFor(1)).toBe("Seedling");
     expect(levelNameFor(2)).toBe("Sprout");
     expect(levelNameFor(3)).toBe("Sapling");
@@ -63,8 +63,8 @@ describe("V3 Delight unit checks", () => {
     expect(TRANSACTION_TYPE_LABELS.CHORE).toBe("Chore reward");
     expect(APPROVAL_KIND_LABELS.CHORE).toBe("Chore request");
     expect(KNOWN_CREDIT_TYPES.has("CHORE")).toBe(true);
-    expect(getKidCopy("ms", "6-9").agesPrefix).toBe("Umur");
-    expect(getKidCopy("ms", "6-9").toSpend).toBe("untuk belanja");
+    expect(getKidCopy("6-9").agesPrefix).toBe("Ages");
+    expect(getKidCopy("6-9").toSpend).toBe("to spend");
     expect(walletDeltaCents({ type: "CHORE", amount: 3.5 })).toBe(350);
   });
 });

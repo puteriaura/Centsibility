@@ -186,6 +186,15 @@ input, textarea, select {
 
   --focus: var(--blue-600);
   --focus-ring: 0 0 0 3px var(--blue-100);
+  --media-scrim: #0F121A;
+  --on-media: #FFFFFF;
+  --season-night: #101629;
+  --season-night-2: #1B2447;
+  --season-lamp: #F6E7A8;
+  --season-lamp-off: #2A3558;
+  --season-text: #FFFFFF;
+  --season-green: #0E7A4E;
+  --season-green-2: #169B65;
 
   /* Chart categories: the only place more hues are allowed. The first is the
      brand blue on purpose: one brand hue is the brief (restrained palette).
@@ -1502,7 +1511,7 @@ input, textarea, select {
   /* Four shortcuts: one-colour line icons in white circles */
   .quick-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--quick-cols, 4), minmax(0, 1fr));
     gap: 20px 4px;
     padding: 20px 0 4px;
   }
