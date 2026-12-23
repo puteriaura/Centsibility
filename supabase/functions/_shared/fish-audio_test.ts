@@ -103,6 +103,27 @@ Deno.test("fish-audio: server cache returns cached audio on repeat request witho
   }
 });
 
+Deno.test("fish-audio: redacts sensitive details and masked placeholders server-side", () => {
+  const dirty =
+    "Contact mom@example.com, PIN: 123456, access code XYZ999, card 4111-2222-3333-4444, phone 019-8765432, Bearer abc.def.ghi, jwt eyJhbGciOiJI.eyJzdWIiOiIxIn0.c2lnbmF0dXJl, balance RM*****";
+  const cleaned = cleanTtsText(dirty);
+  assertEquals(cleaned.includes("mom@example.com"), false);
+  assertEquals(cleaned.includes("123456"), false);
+  assertEquals(cleaned.includes("XYZ999"), false);
+  assertEquals(cleaned.includes("4111"), false);
+  assertEquals(cleaned.includes("019-8765432"), false);
+  assertEquals(cleaned.includes("abc.def.ghi"), false);
+  assertEquals(cleaned.includes("eyJhbGciOiJI"), false);
+  assertEquals(cleaned.includes("RM*****"), false);
+  assertEquals(cleaned.includes("hidden security detail"), true);
+  assertEquals(cleaned.includes("hidden number"), true);
+  assertEquals(cleaned.includes("a hidden amount"), true);
+
+  const payload = buildFishAudioPayload("PIN 987654 and balance RM*****", "explanation");
+  assertEquals(payload.text.includes("987654"), false);
+  assertEquals(payload.text.includes("RM*****"), false);
+});
+
 Deno.test("fish-audio: returns 503 tts_unavailable when API key is missing", async () => {
   clearFishAudioCacheForTest();
   const prevA = Deno.env.get("FISH_AUDIO_API_KEY");

@@ -13,6 +13,7 @@ import {
   MAX_TTS_CHARS,
   normalizeClientTtsTone,
   PENNY_VOICE_ID,
+  sanitizeForTts,
   ttsPlayer,
 } from "../../src/lib/tts-player";
 
@@ -119,6 +120,79 @@ describe("SpeakButton & shared TTS player (Fish Audio + cache + single-clip)", (
     // Changing language triggers a fresh fetch
     await ttsPlayer.toggle({ id: "btn-2-ms", text: "Great job!", tone: "praise", lang: "ms" });
     expect(edgeSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("redacts sensitive data unconditionally and RM amounts when masked", async () => {
+    // RM amounts kept when unmasked, redacted when masked
+    expect(sanitizeForTts("Your balance is RM128.50 today.", { isMasked: false })).toBe(
+      "Your balance is RM128.50 today.",
+    );
+    expect(sanitizeForTts("Your balance is RM128.50 today.", { isMasked: true })).toBe(
+      "Your balance is a hidden amount today.",
+    );
+    expect(sanitizeForTts("Baki anda RM42.00.", { isMasked: true, lang: "ms" })).toBe(
+      "Baki anda jumlah tersembunyi.",
+    );
+    // Static public educational amounts allowed even when masked
+    expect(
+      sanitizeForTts("Nisab is about RM29,500.", { isMasked: true, allowPublicAmounts: true }),
+    ).toBe("Nisab is about RM29,500.");
+
+    // Unconditional redaction even when unmasked
+    const leaked =
+      "Email parent@example.com, PIN 123456, access code ABCD1234, card 4111 2222 3333 4444, phone 012-3456789, token eyJhbGciOiJI.eyJzdWIiOiIxIn0.c2lnbmF0dXJl, and RM*****";
+    const safe = sanitizeForTts(leaked, { isMasked: false });
+    expect(safe).not.toContain("parent@example.com");
+    expect(safe).not.toContain("123456");
+    expect(safe).not.toContain("ABCD1234");
+    expect(safe).not.toContain("4111");
+    expect(safe).not.toContain("012-3456789");
+    expect(safe).not.toContain("eyJhbGciOiJI");
+    expect(safe).not.toContain("RM*****");
+    expect(safe).toContain("hidden security detail");
+    expect(safe).toContain("hidden number");
+    expect(safe).toContain("a hidden amount");
+
+    // Verify ttsPlayer.toggle sends ONLY sanitized text to edgeSpeakText when masked
+    class MockAudioContext {
+      state = "running";
+      destination = {};
+      resume = vi.fn().mockResolvedValue(undefined);
+      decodeAudioData = vi.fn().mockResolvedValue({ duration: 1 });
+      createBufferSource = vi.fn(() => ({
+        buffer: null,
+        connect: vi.fn(),
+        start: vi.fn(),
+        stop: vi.fn(),
+        disconnect: vi.fn(),
+        onended: null,
+      }));
+    }
+    vi.stubGlobal("window", {
+      AudioContext: MockAudioContext,
+      localStorage: { getItem: () => null },
+    });
+    const edgeSpy = vi.spyOn(edge, "edgeSpeakText").mockResolvedValue({
+      audioBase64: btoa("fake-mp3-data"),
+      contentType: "audio/mpeg",
+      voiceId: PENNY_VOICE_ID,
+      tone: "explanation",
+      lang: "en",
+      cached: false,
+    });
+    await ttsPlayer.toggle({
+      id: "masked-btn",
+      text: "My balance is RM128.50 and PIN is 654321",
+      tone: "explanation",
+      lang: "en",
+      isMasked: true,
+    });
+    expect(edgeSpy).toHaveBeenCalledTimes(1);
+    const sent = edgeSpy.mock.calls[0][0].text;
+    expect(sent).not.toContain("RM128.50");
+    expect(sent).not.toContain("654321");
+    expect(sent).toContain("a hidden amount");
+    expect(sent).toContain("hidden security detail");
   });
 
   it("uses Web Audio API decoding instead of CSP-blocked blob/data audio elements and falls back to speechSynthesis", () => {

@@ -1,11 +1,14 @@
 import { useEffect, useId, useSyncExternalStore } from "react";
 import { AppIcon } from "@/components/ui/app-icon";
+import { usePrivacy } from "@/features/privacy/PrivacyContext";
 import type { TtsTone } from "@/lib/edge";
 import { useLang } from "@/lib/theme";
 import { ttsPlayer, cleanClientTtsText } from "@/lib/tts-player";
 
 export interface SpeakButtonProps {
   text: string;
+  maskedText?: string;
+  allowPublicAmounts?: boolean;
   label?: string;
   ariaLabel?: string;
   tone?: TtsTone;
@@ -17,6 +20,8 @@ export interface SpeakButtonProps {
 
 export function SpeakButton({
   text,
+  maskedText,
+  allowPublicAmounts = false,
   label,
   ariaLabel,
   tone = "explanation",
@@ -27,6 +32,7 @@ export function SpeakButton({
 }: SpeakButtonProps) {
   const id = useId();
   const [lang] = useLang();
+  const { isMasked } = usePrivacy();
   const state = useSyncExternalStore(
     (cb) => ttsPlayer.subscribe(cb),
     () => ttsPlayer.getState(id),
@@ -34,10 +40,17 @@ export function SpeakButton({
   );
 
   const isActive = state === "loading" || state === "playing";
+  const effectiveText = isMasked && maskedText ? maskedText : text;
 
   useEffect(() => {
     onPlayStateChange?.(isActive);
   }, [isActive, onPlayStateChange]);
+
+  useEffect(() => {
+    if (isMasked && !allowPublicAmounts) {
+      ttsPlayer.stop(id);
+    }
+  }, [isMasked, allowPublicAmounts, id]);
 
   useEffect(() => {
     return () => {
@@ -54,7 +67,7 @@ export function SpeakButton({
     typeof window !== "undefined" &&
     ("AudioContext" in window || "webkitAudioContext" in window);
 
-  if ((!speechSupported && !audioSupported) || !cleanClientTtsText(text)) {
+  if ((!speechSupported && !audioSupported) || !cleanClientTtsText(effectiveText)) {
     return null;
   }
 
@@ -82,7 +95,14 @@ export function SpeakButton({
       type="button"
       onClick={(e) => {
         if (stopPropagation) e.stopPropagation();
-        void ttsPlayer.toggle({ id, text, tone, lang });
+        void ttsPlayer.toggle({
+          id,
+          text: effectiveText,
+          tone,
+          lang,
+          isMasked,
+          allowPublicAmounts,
+        });
       }}
       aria-label={accessibleLabel}
       aria-pressed={state === "playing"}

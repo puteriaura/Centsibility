@@ -345,6 +345,7 @@ function KidSadaqah() {
               <SpeakButton
                 compact
                 tone="serious"
+                allowPublicAmounts
                 ariaLabel="Listen to Sadaqah note"
                 text={`${copy.sadaqahBannerTitle}. ${copy.sadaqahBannerBody}`}
               />
