@@ -1257,6 +1257,7 @@ export async function edgeParentResetKidPin(params: { kidId: string }) {
     ok: boolean;
     kidId: string;
     name: string;
+    username?: string | null;
     loginCode: string;
   }>("parent-finance", { action: "reset-kid-pin", ...params });
 }
@@ -1526,7 +1527,8 @@ export async function edgeKidVerifyAccessCode(params: { loginCode: string }) {
   return invoke<{
     ok: boolean;
     kidId: string;
-    username: string;
+    username: string | null;
+    needsUsername?: boolean;
     name: string;
     needsBirthday?: boolean;
   }>("kid-finance", { action: "verify-access-code", ...params });
@@ -1535,10 +1537,11 @@ export async function edgeKidVerifyAccessCode(params: { loginCode: string }) {
 export async function edgeKidSetInitialPin(params: {
   loginCode: string;
   pin: string;
+  username?: string;
   comfortName?: string;
   birthDate?: string;
 }) {
-  return invoke<{ ok: boolean; kidId: string; name: string; code: string }>(
+  return invoke<{ ok: boolean; kidId: string; name: string; username?: string | null; code: string }>(
     "kid-finance",
     { action: "set-initial-pin", ...params },
   );

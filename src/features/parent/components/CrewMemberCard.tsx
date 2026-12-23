@@ -91,6 +91,9 @@ export function CrewMemberCard({
   const [savingLock, setSavingLock] = useState(false);
   const [resetCode, setResetCode] = useState<string | null>(null);
   const [resettingPin, setResettingPin] = useState(false);
+  useEffect(() => {
+    if (kid.has_pin) setResetCode(null);
+  }, [kid.has_pin]);
 
   const handleResetPin = async () => {
     if (
@@ -338,6 +341,11 @@ export function CrewMemberCard({
             try { await navigator.clipboard.writeText(activeCode); toast.success("Code copied!"); }
             catch { toast.error("Copy failed. Try again."); }
           }}><AppIcon name="copy" size={16} />Copy code</Button>
+          <p className="w-full m-0 text-xs text-[var(--text-2)]">
+            {kid.username
+              ? <>Username: <strong className="font-mono text-[var(--ink)]">{kid.username}</strong></>
+              : "No username yet. Your child will pick one when they set their PIN."}
+          </p>
           <p className="w-full m-0 text-xs text-[var(--text-2)]">Valid for 3 days. Your child enters it once on the login screen.</p>
         </div>}
       </Modal>}

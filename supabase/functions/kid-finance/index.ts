@@ -3,8 +3,7 @@ import { resolveRewardRequest } from "../_shared/reward-catalogue.ts";
 import { isJokeRequest, jokeReply } from "../_shared/penny-jokes.ts";
 import { malaysiaDay, validAmount, validChildBirthday, validDueDays, validSignature, SADAQAH_CAUSES } from "../_shared/final-check-input.ts";
 import { normalizeUsername } from "../_shared/username.ts";
-import { issueKidSession, resolveKidSession, revokeKidSession } from "../_shared/kid-session.ts";
-import { isCodeUsable, INVALID_ACCESS_CODE } from "../_shared/access-code.ts";
+import { resolveKidSession, revokeKidSession } from "../_shared/kid-session.ts";
 import { preAuthLimit, actorLimit, pennyGlobalLimit, hit, hashKey, tooMany } from "../_shared/rate-limit.ts";
 import { validateAvatarImage } from "../_shared/image.ts";
 import { logEvent } from "../_shared/log.ts";
@@ -15,8 +14,8 @@ import { getVapidConfig, sendPushToSubscriptions } from "../_shared/web-push.ts"
 // supabase/functions/kid-finance/index.ts
 
 import { createClient } from "npm:@supabase/supabase-js@2.105.3";
-import bcrypt from "npm:bcryptjs@3.0.3";
-import { checkKidLoginPin, checkKidPin } from "./pin.ts";
+import { loginKid, verifyKidAccessCode, setKidInitialPin } from "./auth.ts";
+import { checkKidPin } from "./pin.ts";
 import {
   buildPennyRequest,
   callPenny,
@@ -330,127 +329,18 @@ async function notifyParent(
 // ---------------------------------------------------------------------------
 
 async function handleLogin(admin: Admin, req: Request, params: Record<string, unknown>, requestId: string) {
-  const username = typeof params.username === "string" ? normalizeUsername(params.username) : "";
-  const pin = typeof params.pin === "string" ? params.pin.trim() : "";
-  if (!username || !pin) return jsonError("Missing username or PIN", 400);
-  if (pin.length < 6 || !/^\d{6}$/.test(pin)) {
-    return jsonError("PINs are now 6 digits. Ask your parent to tap Reset PIN for a new access code.", 400);
-  }
-
-  const { data: kid, error: kidErr } = await admin.from("kids").select("*").eq("username", username).maybeSingle();
-  if (kidErr) return jsonError(`DB error: ${kidErr.message}`, 500);
-  if (!kid) return jsonError("Invalid username or PIN", 400);
-
-  if (!kid.hashed_pin) {
-    return jsonError("Account setup incomplete. Please enter your one-time access code to set your 6-digit PIN.", 400);
-  }
-
-  const pinCheck = await checkKidLoginPin(admin, req, kid, pin, params.deviceId);
-  if (!pinCheck.ok) return jsonError(pinCheck.error || "Invalid username or PIN", pinCheck.status || 400);
-
-  const sessionToken = await issueKidSession(admin, kid.id, kid.hashed_pin);
-  console.log(`[kid-finance][${requestId}] handleLogin success kid id=${kid.id}`);
-  return jsonOk({ kidId: kid.id, name: kid.comfort_name || kid.name, code: sessionToken });
+  const result = await loginKid(admin, req, params, requestId);
+  return result.ok ? jsonOk(result.data) : jsonError(result.error, result.status, result.detail);
 }
 
-
-
 async function handleVerifyAccessCode(admin: Admin, params: Record<string, unknown>, requestId: string) {
-  const loginCode = typeof params.loginCode === "string" ? params.loginCode.trim().toUpperCase() : "";
-  if (!loginCode) return jsonError("Missing access code", 400);
-
-  const { data: kid, error: kidErr } = await admin
-    .from("kids")
-    .select("id, name, comfort_name, username, hashed_pin, login_code, login_code_expires_at, birth_date, birth_year")
-    .eq("login_code", loginCode)
-    .maybeSingle();
-  if (kidErr) return jsonError(`DB error: ${kidErr.message}`, 500);
-  if (!kid || !isCodeUsable(kid)) return jsonError(INVALID_ACCESS_CODE, 400);
-
-  console.log(`[kid-finance][${requestId}] handleVerifyAccessCode success kidId=${kid.id}`);
-  return jsonOk({
-    ok: true,
-    kidId: kid.id,
-    username: kid.username,
-    name: kid.comfort_name || kid.name,
-    needsBirthday: !kid.birth_date && !kid.birth_year,
-  });
+  const result = await verifyKidAccessCode(admin, params, requestId);
+  return result.ok ? jsonOk(result.data) : jsonError(result.error, result.status, result.detail);
 }
 
 async function handleSetInitialPin(admin: Admin, params: Record<string, unknown>, requestId: string) {
-  const loginCode = typeof params.loginCode === "string" ? params.loginCode.trim().toUpperCase() : "";
-  const pin = typeof params.pin === "string" ? params.pin.trim() : "";
-  const comfortNameRaw = typeof params.comfortName === "string" ? params.comfortName.trim() : undefined;
-  const birthDateRaw = typeof params.birthDate === "string" ? params.birthDate.trim() : undefined;
-
-  if (!loginCode || !pin) return jsonError("Missing access code or PIN", 400);
-  if (pin.length < 6 || !/^\d{6}$/.test(pin)) {
-    return jsonError("PIN must be exactly 6 digits", 400);
-  }
-
-  let comfortName: string | null = null;
-  if (comfortNameRaw !== undefined && comfortNameRaw !== "") {
-    if (comfortNameRaw.length < 1 || comfortNameRaw.length > 30 || !/^[A-Za-z0-9 '\-]+$/.test(comfortNameRaw)) {
-      return jsonError("Comfort name must be 1-30 characters (letters, digits, spaces, ' and - only)", 400);
-    }
-    comfortName = comfortNameRaw;
-  }
-
-  let birthDate: string | null = null;
-  let birthYear: number | null = null;
-  if (birthDateRaw) {
-    if (!validChildBirthday(birthDateRaw)) return jsonError("Enter a valid birthday for ages 6 to 17.", 400);
-    birthDate = birthDateRaw;
-    birthYear = Number(birthDateRaw.slice(0, 4));
-  }
-
-  const { data: kid, error: kidErr } = await admin
-    .from("kids")
-    .select("id, name, username, hashed_pin, login_code, login_code_expires_at, birth_date, birth_year")
-    .eq("login_code", loginCode)
-    .maybeSingle();
-  if (kidErr) return jsonError(`DB error: ${kidErr.message}`, 500);
-  if (!kid || !isCodeUsable(kid)) return jsonError(INVALID_ACCESS_CODE, 400);
-
-  let hashedPin: string;
-  try {
-    hashedPin = await bcrypt.hash(pin, 10);
-  } catch (e) {
-    return jsonError("Failed to hash PIN", 500, e);
-  }
-
-  const updateData: Record<string, unknown> = {
-    hashed_pin: hashedPin,
-    login_code: null,
-    failed_login_attempts: 0,
-    locked_until: null,
-  };
-  if (comfortName) {
-    updateData.comfort_name = comfortName;
-  }
-  if (birthDate && !kid.birth_date && !kid.birth_year) {
-    updateData.birth_date = birthDate;
-    updateData.birth_year = birthYear;
-  }
-
-  const { data: updatedRows, error: updateErr } = await admin
-    .from("kids")
-    .update(updateData)
-    .eq("id", kid.id)
-    .is("hashed_pin", null)
-    .eq("login_code", loginCode)
-    .gt("login_code_expires_at", new Date().toISOString())
-    .select("id, name, comfort_name");
-
-  if (updateErr) return jsonError(`DB error: ${updateErr.message}`, 500);
-  if (!updatedRows || updatedRows.length === 0) {
-    return jsonError(INVALID_ACCESS_CODE, 400);
-  }
-
-  const updatedKid = updatedRows[0];
-  const sessionToken = await issueKidSession(admin, kid.id, hashedPin);
-  console.log(`[kid-finance][${requestId}] handleSetInitialPin success kidId=${kid.id}`);
-  return jsonOk({ ok: true, kidId: kid.id, name: updatedKid.comfort_name || updatedKid.name, code: sessionToken });
+  const result = await setKidInitialPin(admin, params, requestId);
+  return result.ok ? jsonOk(result.data) : jsonError(result.error, result.status, result.detail);
 }
 
 

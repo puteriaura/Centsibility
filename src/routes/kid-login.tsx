@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   edgeKidLogin,
   edgeKidVerifyAccessCode,
@@ -30,13 +30,16 @@ function KidLogin() {
   const [pin, setPin] = useState("");
   const [quickCode, setQuickCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
 
   const [codeVerifiedKid, setCodeVerifiedKid] = useState<{
     kidId: string;
-    username: string;
+    username: string | null;
+    needsUsername?: boolean;
     name: string;
     needsBirthday?: boolean;
   } | null>(null);
+  const [newUsername, setNewUsername] = useState("");
   const [comfortName, setComfortName] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [newPin, setNewPin] = useState("");
@@ -44,8 +47,8 @@ function KidLogin() {
 
   const handleLogin = async (e?: React.FormEvent, pinToUse?: string) => {
     e?.preventDefault();
-    if (busy) return;
-    const cleanUsername = username.trim().toLowerCase();
+    if (busyRef.current) return;
+    const cleanUsername = username.trim().replace(/^@+/, "").toLowerCase();
     const cleanPin = (pinToUse ?? pin).trim();
     if (!cleanUsername) {
       toast.error("Please enter your username first");
@@ -53,6 +56,7 @@ function KidLogin() {
     }
     if (cleanPin.length !== 6) return;
 
+    busyRef.current = true;
     setBusy(true);
     try {
       const res = await edgeKidLogin({ username: cleanUsername, pin: cleanPin });
@@ -67,31 +71,45 @@ function KidLogin() {
         setStep("code");
       }
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   };
 
   const handleVerifyCode = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busyRef.current) return;
     const cleanCode = quickCode.trim().toUpperCase();
     if (!cleanCode) return;
+    busyRef.current = true;
     setBusy(true);
     try {
       const res = await edgeKidVerifyAccessCode({ loginCode: cleanCode });
       setCodeVerifiedKid(res);
       setComfortName(res.name);
+      setNewUsername(res.username ?? "");
+      if (res.username) {
+        setUsername(res.username);
+      }
       setStep("create_pin");
       toast.success("Code verified. Set your PIN.");
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Invalid or expired access code.");
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   };
 
   const handleCreatePin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!codeVerifiedKid) return;
+    if (!codeVerifiedKid || busyRef.current) return;
+    const needsUsername = !codeVerifiedKid.username;
+    const cleanNewUsername = newUsername.trim().replace(/^@+/, "").toLowerCase();
+    if (needsUsername && !/^[a-z0-9._-]{3,24}$/.test(cleanNewUsername)) {
+      toast.error(copy.usernameHint);
+      return;
+    }
     if (codeVerifiedKid.needsBirthday && !birthDate) {
       toast.error("Please enter your birthday so we can find your quests!");
       return;
@@ -104,22 +122,30 @@ function KidLogin() {
       toast.error("PINs do not match. Please re-enter.");
       return;
     }
+    busyRef.current = true;
     setBusy(true);
     try {
       const cleanCode = quickCode.trim().toUpperCase();
       const res = await edgeKidSetInitialPin({
         loginCode: cleanCode,
         pin: newPin,
+        username: needsUsername ? cleanNewUsername : undefined,
         comfortName: comfortName.trim() || undefined,
         birthDate: birthDate || undefined,
       });
       setKidSession({ kidId: res.kidId, code: res.code || "", name: res.name });
       markJustUnlocked();
-      toast.success(`All set, ${res.name}! Your 6-digit PIN is active.`);
+      const savedUsername = res.username || (needsUsername ? cleanNewUsername : codeVerifiedKid.username);
+      toast.success(
+        savedUsername
+          ? `All set, ${res.name}! Sign in next time with "${savedUsername}" and your new PIN.`
+          : `All set, ${res.name}! Your 6-digit PIN is active.`,
+      );
       nav({ to: "/kid" });
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to activate PIN. Please try again.");
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   };
@@ -302,21 +328,55 @@ function KidLogin() {
               </div>
 
               <form onSubmit={handleCreatePin} className="flex flex-col gap-4">
+                {codeVerifiedKid.username ? (
+                  <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-subtle)] p-3.5">
+                    <span className="block text-xs font-semibold text-[var(--text-2)]">
+                      {copy.yourUsernameLabel}
+                    </span>
+                    <strong className="mt-0.5 block font-mono text-base font-bold text-[var(--ink)]">
+                      {codeVerifiedKid.username}
+                    </strong>
+                    <span className="mt-1 block text-xs text-[var(--text-2)]">
+                      {copy.yourUsernameHint}
+                    </span>
+                  </div>
+                ) : (
+                  <div>
+                    <label htmlFor="kid-new-username" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
+                      {copy.chooseUsernameLabel}
+                    </label>
+                    <Input
+                      id="kid-new-username"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      required
+                      maxLength={24}
+                      value={newUsername}
+                      onChange={(e) =>
+                        setNewUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ""))
+                      }
+                      placeholder={copy.usernamePlaceholder}
+                      autoComplete="username"
+                      helperText={copy.usernameHint}
+                    />
+                  </div>
+                )}
                 <div>
                   <label htmlFor="kid-comfort-name" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
-                    Nickname
+                    {copy.nicknameLabel}
                   </label>
                   <Input
                     id="kid-comfort-name"
                     value={comfortName}
                     onChange={(e) => setComfortName(e.target.value)}
-                    placeholder="Your nickname"
+                    placeholder={copy.nicknamePlaceholder}
                   />
                 </div>
                 {codeVerifiedKid.needsBirthday && (
                   <div>
                     <label htmlFor="kid-birthday" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
-                      Birthday
+                      {copy.birthdayLabel}
                     </label>
                     <Input
                       id="kid-birthday"
@@ -329,7 +389,7 @@ function KidLogin() {
                 )}
                 <div>
                   <label htmlFor="kid-new-pin" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
-                    New 6-digit PIN
+                    {copy.newPinLabel}
                   </label>
                   <Input
                     id="kid-new-pin"
@@ -346,7 +406,7 @@ function KidLogin() {
                 </div>
                 <div>
                   <label htmlFor="kid-confirm-pin" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
-                    Confirm PIN
+                    {copy.confirmPinLabel}
                   </label>
                   <Input
                     id="kid-confirm-pin"

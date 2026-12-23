@@ -166,6 +166,32 @@ describe("removed UI controls stay removed", () => {
     expect(parentHome).not.toContain('label: "Approve"');
   });
 
+  it("removes Chores UI and counts from parent approvals and notification copy", () => {
+    const approvals = fs.readFileSync(path.resolve("src/routes/parent.approvals.tsx"), "utf8");
+    expect(approvals).not.toContain("edgeParentListChores");
+    expect(approvals).not.toContain("edgeParentResolveChore");
+    expect(approvals).not.toContain("ChoreItem");
+    expect(approvals).not.toContain("choreStatusLabel");
+    expect(approvals).not.toContain("doneChores");
+    expect(approvals).not.toContain("decideChore");
+    expect(approvals).not.toContain(">Chore<");
+    expect(approvals).toContain("const totalPending = approvals.length + rewards.length;");
+    expect(approvals).toContain("const requestsCount = approvals.length;");
+    expect(approvals).toContain("hasLoaded && !error && approvals.length === 0 ?");
+    expect(approvals).toContain("edgeParentApproveRequest");
+    expect(approvals).toContain("edgeParentResolveReward");
+    expect(approvals).toContain("Qard Loan");
+    expect(approvals).toContain("Transfer Request");
+    expect(approvals).toContain("Reward Store");
+
+    const settings = fs.readFileSync(path.resolve("src/routes/parent.settings.tsx"), "utf8");
+    expect(settings).toContain(
+      "Receive alerts when a child sends a money, loan, or reward request.",
+    );
+    expect(settings).not.toContain("or chore request");
+    expect(settings).toContain("all children, balances, goals, chores, loans, and uploaded photos");
+  });
+
   it("removes Monthly statements under Help & information and keeps Ask Penny", () => {
     const settings = fs.readFileSync(path.resolve("src/routes/parent.settings.tsx"), "utf8");
     const helpSection = settings.slice(settings.indexOf("Help & information"));
