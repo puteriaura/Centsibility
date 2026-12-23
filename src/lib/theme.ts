@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import type { SeasonPreviewMode } from "@/content/ramadan";
 
 export type ThemePreference = "light" | "dark" | "system";
+export type AppLanguage = "en" | "ms";
 export type KidCardTheme =
   | "periwinkle"
   | "pandan"
@@ -31,6 +32,7 @@ export const THEME_KEY = "centsibility.appearance";
 export const MOTION_KEY = "centsibility.reduce-animations";
 export const KID_THEME_KEY = "centsibility.kid-theme";
 export const SEASON_PREVIEW_KEY = "centsibility.season-preview";
+export const LANG_KEY = "centsibility.lang";
 const changeEvent = "centsibility:appearance";
 const KID_SESSION_KEY = "centsibility.kid";
 const fallback: Record<string, string> = {};
@@ -91,6 +93,21 @@ export function normalizeKidTheme(value: unknown): KidCardTheme {
 export function normalizeSeasonPreview(value: unknown): SeasonPreviewMode {
   return value === "ramadan" || value === "raya" ? value : "auto";
 }
+export function normalizeLang(value: unknown): AppLanguage {
+  return value === "ms" ? "ms" : "en";
+}
+export function getLang(): AppLanguage {
+  return normalizeLang(readRaw(LANG_KEY));
+}
+export function applyLang(lang: AppLanguage) {
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = lang;
+  }
+}
+export function setLang(next: AppLanguage) {
+  persist(LANG_KEY, next, false);
+  applyLang(next);
+}
 export function resolveTheme(preference: ThemePreference, systemDark: boolean): "light" | "dark" {
   return preference === "system" ? (systemDark ? "dark" : "light") : preference;
 }
@@ -146,6 +163,16 @@ function persist(baseKey: string, value: string, scoped = true) {
   try { window.localStorage.setItem(key, value); delete fallback[key]; } catch { fallback[key] = value; }
   window.dispatchEvent(new Event(changeEvent));
 }
+function langSnapshot() {
+  return getLang();
+}
+export function useLang(): [AppLanguage, (next: AppLanguage) => void] {
+  const lang = useSyncExternalStore(subscribe, langSnapshot, () => "en" as AppLanguage);
+  useEffect(() => {
+    applyLang(lang);
+  }, [lang]);
+  return [lang, setLang];
+}
 export function useTheme() {
   const value = useSyncExternalStore(subscribe, snapshot, () => "system:light:false:false:periwinkle:auto");
   const [preference, theme, motionPreference, reduced, kidTheme, seasonPreview] = value.split(":");
@@ -153,8 +180,9 @@ export function useTheme() {
     applyTheme(theme as "light" | "dark");
     document.documentElement.dataset.motion = reduced === "true" ? "reduced" : "full";
     document.documentElement.dataset.kidTheme = kidTheme;
-    document.documentElement.lang = "en";
-  }, [theme, reduced, kidTheme]);
+    document.documentElement.dataset.season = seasonPreview;
+    applyLang(getLang());
+  }, [theme, reduced, kidTheme, seasonPreview]);
   return {
     preference: preference as ThemePreference,
     theme: theme as "light" | "dark",

@@ -112,13 +112,15 @@ describe("removed UI controls stay removed", () => {
     expect(helpSection).not.toContain("/parent/reports");
   });
 
-  it("removes Language control while keeping Appearance, Card colour, Seasonal theme, and Reduce animations", () => {
+  it("keeps Appearance, Card colour, Seasonal theme, Reduce animations, and working EN/BM Language toggle", () => {
     const appearance = fs.readFileSync(path.resolve("src/components/AppearanceSettings.tsx"), "utf8");
-    expect(appearance).not.toContain("Language");
-    expect(appearance).not.toContain("Bahasa Melayu");
-    expect(appearance).toContain("Appearance");
-    expect(appearance).toContain("Card colour");
-    expect(appearance).toContain("Seasonal theme");
-    expect(appearance).toContain("Reduce animations");
+    expect(appearance).toContain("useLang");
+    expect(appearance).toContain("Bahasa Melayu");
+    expect(appearance).toContain("appearance-live-preview");
+    expect(appearance).toContain("toggle-switch");
+    expect(appearance).toContain("copy.appearance");
+    expect(appearance).toContain("copy.cardColour");
+    expect(appearance).toContain("copy.seasonalTheme");
+    expect(appearance).toContain("copy.reduceAnimations");
   });
 });

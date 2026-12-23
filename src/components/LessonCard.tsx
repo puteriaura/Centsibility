@@ -47,7 +47,7 @@ export function LessonCard({
             Source: {lesson.source}
           </p>
         </div>
-        <SpeakButton text={speakText} className="shrink-0" />
+        <SpeakButton text={speakText} tone="quest" className="shrink-0" />
       </div>
 
       {lesson.pledge && (

@@ -1,5 +1,4 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { SlidingPill } from "@/components/ui/sliding-pill";
 import { useState } from "react";
 import {
   edgeKidLogin,
@@ -9,9 +8,10 @@ import {
 import { setKidSession } from "@/lib/kid-session";
 import { markJustUnlocked } from "@/features/privacy";
 import { adminBypassKid, ADMIN_BYPASS } from "@/lib/admin-bypass";
+import { useLang } from "@/lib/theme";
+import { getAuthCopy } from "@/lib/i18n";
 import { AppIcon } from "@/components/ui/app-icon";
 import { toast } from "sonner";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -22,14 +22,14 @@ export const Route = createFileRoute("/kid-login")({
 
 function KidLogin() {
   const nav = useNavigate();
-  // Default tab is Username + PIN for returning kids
-  const [tab, setTab] = useState<"login" | "code">("login");
+  const [lang, setLang] = useLang();
+  const copy = getAuthCopy(lang);
+  const [step, setStep] = useState<"login" | "code" | "create_pin">("login");
   const [username, setUsername] = useState("");
   const [pin, setPin] = useState("");
   const [quickCode, setQuickCode] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // One-time access code -> PIN setup state
   const [codeVerifiedKid, setCodeVerifiedKid] = useState<{
     kidId: string;
     username: string;
@@ -63,7 +63,7 @@ function KidLogin() {
       toast.error(msg);
       setPin("");
       if (msg.toLowerCase().includes("access code")) {
-        setTab("code");
+        setStep("code");
       }
     } finally {
       setBusy(false);
@@ -79,6 +79,7 @@ function KidLogin() {
       const res = await edgeKidVerifyAccessCode({ loginCode: cleanCode });
       setCodeVerifiedKid(res);
       setComfortName(res.name);
+      setStep("create_pin");
       toast.success("Code verified. Set your PIN.");
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Invalid or expired access code.");
@@ -123,99 +124,70 @@ function KidLogin() {
   };
 
   return (
-    <main
-      style={{
-        minHeight: "100dvh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "2rem 1rem",
-        background: "var(--canvas)",
-      }}
-    >
-      <div style={{ width: "100%", maxWidth: "440px" }}>
-        {/* Brand / Logo */}
-        <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: "50%",
-              background: "var(--primary)",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#fff",
-              boxShadow: "0 4px 16px rgba(230, 0, 18, 0.25)",
-              marginBottom: "0.75rem",
-            }}
-          >
-            <AppIcon name="penny" size={28} color="#fff" />
-          </div>
-          <h1 style={{ fontSize: "1.65rem", fontWeight: 800, color: "var(--ink)", margin: 0, letterSpacing: "-0.02em" }}>
-            Young Saver Vault
-          </h1>
-          <p style={{ margin: "0.25rem 0 0", fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-            Sign in with your PIN or code.
-          </p>
+    <div className="auth-shell">
+      <aside className="auth-aside">
+        <Link to="/" className="auth-aside__brand">
+          <img src="/icons/centsibility-app.svg" alt="" width={40} height={40} />
+          <span>Centsibility</span>
+        </Link>
+        <div className="auth-aside__copy">
+          <h2>{copy.asideTitle}</h2>
+          <p>{copy.asideBody}</p>
         </div>
+        <div className="text-xs font-medium opacity-80" style={{ position: "relative", zIndex: 1 }}>
+          RM · Hibah · Tabung · Sadaqah · Qard Hasan
+        </div>
+      </aside>
 
-        <Card variant="default" style={{ padding: "0.5rem" }}>
-          {/* Method Switcher Tabs */}
-          <div style={{ padding: "1rem 1rem 0" }}>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                padding: "0.25rem",
-                background: "var(--surface-soft)",
-                borderRadius: "0.875rem",
-                border: "1px solid var(--border)",
-                gap: "0.25rem",
-              }}
-              role="tablist"
-              aria-label="Login method"
+      <main className="auth-main">
+        <header className="auth-topbar">
+          <Link to="/" className="auth-brand">
+            <img src="/icons/centsibility-app.svg" alt="" width={34} height={34} />
+            <span>Centsibility</span>
+          </Link>
+          <div className="auth-lang-toggle" role="group" aria-label="Language">
+            <button
+              type="button"
+              aria-pressed={lang === "en"}
+              onClick={() => setLang("en")}
             >
-              <Button
-                type="button"
-                role="tab"
-                aria-selected={tab === "login"}
-                variant={tab === "login" ? "selected" : "ghost"}
-                size="sm"
-                onClick={() => {
-                  setTab("login");
-                  setCodeVerifiedKid(null);
-                }}
-                className="sliding-option"
-                style={{ borderRadius: "0.625rem" }}
-              >
-                {tab === "login" && <SlidingPill layoutId="kid-login-method" />}
-                <AppIcon name="user" size={16} />
-                <span className="whitespace-nowrap">Username + PIN</span>
-              </Button>
-              <Button
-                type="button"
-                role="tab"
-                aria-selected={tab === "code"}
-                variant={tab === "code" ? "selected" : "ghost"}
-                size="sm"
-                onClick={() => setTab("code")}
-                className="sliding-option"
-                style={{ borderRadius: "0.625rem" }}
-              >
-                {tab === "code" && <SlidingPill layoutId="kid-login-method" />}
-                <AppIcon name="key" size={16} />
-                <span className="whitespace-nowrap">First-time code</span>
-              </Button>
-            </div>
+              EN
+            </button>
+            <button
+              type="button"
+              aria-pressed={lang === "ms"}
+              onClick={() => setLang("ms")}
+            >
+              BM
+            </button>
           </div>
+        </header>
 
-          <CardContent style={{ padding: "1.25rem 1.5rem 1.5rem" }}>
-            {tab === "login" && (
-              <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+        <section className="auth-panel">
+          <nav className="auth-role-switch" aria-label="Account type">
+            <Link to="/login">
+              {copy.parentRole}
+            </Link>
+            <Link to="/kid-login" aria-current="page">
+              {copy.kidRole}
+            </Link>
+          </nav>
+
+          {step === "login" && (
+            <>
+              <div className="mb-6">
+                <h1 className="m-0 font-display text-[28px] font-extrabold leading-tight tracking-tight text-[var(--ink)]">
+                  {copy.kidHeading}
+                </h1>
+                <p className="m-0 mt-1.5 text-[15px] leading-relaxed text-[var(--text-2)]">
+                  {copy.kidSub}
+                </p>
+              </div>
+
+              <form onSubmit={handleLogin} className="flex flex-col gap-4">
                 <div>
-                  <label htmlFor="kid-username" style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.35rem" }}>
-                    Username
+                  <label htmlFor="kid-username" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
+                    {copy.usernameLabel}
                   </label>
                   <Input
                     id="kid-username"
@@ -225,13 +197,13 @@ function KidLogin() {
                     required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Your username"
+                    placeholder={copy.usernamePlaceholder}
                     autoComplete="username"
                   />
                 </div>
                 <div>
-                  <label htmlFor="kid-pin" style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.35rem" }}>
-                    6-Digit Secret PIN
+                  <label htmlFor="kid-pin" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
+                    {copy.pinLabel}
                   </label>
                   <Input
                     id="kid-pin"
@@ -246,230 +218,198 @@ function KidLogin() {
                       if (busy) return;
                       const next = e.target.value.replace(/\D/g, "").slice(0, 6);
                       setPin(next);
-                      if (next.length === 6) {
+                      if (next.length === 6 && username.trim()) {
                         void handleLogin(undefined, next);
                       }
                     }}
                     placeholder="••••••"
                     autoComplete="current-password"
-                    style={{ textAlign: "center", fontSize: "1.35rem", letterSpacing: "0.3em" }}
+                    className="tracking-[0.35em] text-center font-bold"
                   />
-                  <small style={{ display: "block", textAlign: "center", color: "var(--text-muted)", marginTop: "0.35rem" }}>
-                    First time or forgot your PIN? Use a code from your parent.
-                  </small>
                 </div>
-              </form>
-            )}
 
-            {tab === "code" && !codeVerifiedKid && (
-              <form onSubmit={handleVerifyCode} style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+                <Button type="submit" variant="primary" size="lg" disabled={busy} className="mt-1 w-full">
+                  {busy ? copy.checking : copy.kidSignIn}
+                </Button>
+              </form>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setStep("code");
+                  setCodeVerifiedKid(null);
+                }}
+                className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-transparent bg-transparent px-3 text-sm font-semibold text-[var(--action-text)] hover:bg-[var(--surface-subtle)]"
+              >
+                <AppIcon name="key" size={16} />
+                <span>{copy.forgotOrFirst}</span>
+              </button>
+            </>
+          )}
+
+          {step === "code" && (
+            <>
+              <div className="mb-6">
+                <h1 className="m-0 font-display text-[28px] font-extrabold leading-tight tracking-tight text-[var(--ink)]">
+                  {copy.codeHeading}
+                </h1>
+                <p className="m-0 mt-1.5 text-[15px] leading-relaxed text-[var(--text-2)]">
+                  {copy.codeSub}
+                </p>
+              </div>
+
+              <form onSubmit={handleVerifyCode} className="flex flex-col gap-4">
                 <div>
-                  <label htmlFor="kid-code" style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.35rem", textAlign: "center" }}>
-                    Enter Your One-Time Access Code
+                  <label htmlFor="kid-code" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
+                    {copy.codeLabel}
                   </label>
                   <Input
                     id="kid-code"
                     required
                     value={quickCode}
                     onChange={(e) => setQuickCode(e.target.value.toUpperCase())}
-                    placeholder="e.g. ABC123"
-                    maxLength={6}
-                    autoFocus
-                    autoComplete="one-time-code"
-                    style={{
-                      textAlign: "center",
-                      fontSize: "1.65rem",
-                      fontWeight: 800,
-                      letterSpacing: "0.25em",
-                      textTransform: "uppercase",
-                      height: "56px",
-                    }}
+                    placeholder="ABC123"
+                    autoCapitalize="characters"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    className="text-center font-bold tracking-[0.2em] uppercase"
                   />
-                  <small style={{ display: "block", textAlign: "center", color: "var(--text-muted)", marginTop: "0.35rem" }}>
-                    Ask your parent for your one-time code to set up your 6-digit PIN
-                  </small>
                 </div>
-
-                <Button disabled={busy || !quickCode.trim()} type="submit" variant="primary" style={{ width: "100%", height: "48px", fontSize: "1rem" }}>
-                  {busy ? "Checking code…" : "Continue"}
+                <Button type="submit" variant="primary" size="lg" disabled={busy} className="w-full">
+                  {busy ? copy.checking : copy.continueBtn}
                 </Button>
               </form>
-            )}
 
-            {tab === "code" && codeVerifiedKid && (
-              <form onSubmit={handleCreatePin} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                <div style={{ textAlign: "center", padding: "0.5rem 0" }}>
-                  <h3 style={{ fontSize: "1.1rem", fontWeight: 700, margin: 0, color: "var(--ink)" }}>
-                    Create Your 6-Digit PIN
-                  </h3>
-                  <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", margin: "0.25rem 0 0" }}>
-                    Setting PIN for <strong>{codeVerifiedKid.name}</strong> (@{codeVerifiedKid.username})
-                  </p>
-                </div>
+              <button
+                type="button"
+                onClick={() => setStep("login")}
+                className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-transparent bg-transparent px-3 text-sm font-semibold text-[var(--action-text)] hover:bg-[var(--surface-subtle)]"
+              >
+                <AppIcon name="back" size={16} />
+                <span>{copy.backToPin}</span>
+              </button>
+            </>
+          )}
 
+          {step === "create_pin" && codeVerifiedKid && (
+            <>
+              <div className="mb-6">
+                <h1 className="m-0 font-display text-[28px] font-extrabold leading-tight tracking-tight text-[var(--ink)]">
+                  {copy.createPinHeading}
+                </h1>
+                <p className="m-0 mt-1.5 text-[15px] leading-relaxed text-[var(--text-2)]">
+                  {copy.createPinSub}
+                </p>
+              </div>
+
+              <form onSubmit={handleCreatePin} className="flex flex-col gap-4">
                 <div>
-                  <label htmlFor="kid-comfort-name" style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.35rem" }}>
-                    What should Penny call you? (Comfort Name)
+                  <label htmlFor="kid-comfort-name" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
+                    Nickname
                   </label>
                   <Input
                     id="kid-comfort-name"
                     value={comfortName}
                     onChange={(e) => setComfortName(e.target.value)}
-                    placeholder="e.g. Aiman"
-                    maxLength={30}
+                    placeholder="Your nickname"
                   />
                 </div>
-
                 {codeVerifiedKid.needsBirthday && (
                   <div>
-                    <label htmlFor="kid-birthdate" style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.35rem" }}>
-                      When is your birthday?
+                    <label htmlFor="kid-birthday" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
+                      Birthday
                     </label>
                     <Input
-                      id="kid-birthdate"
-                      required
+                      id="kid-birthday"
                       type="date"
+                      required
                       value={birthDate}
                       onChange={(e) => setBirthDate(e.target.value)}
-                      max={new Date().toISOString().slice(0, 10)}
                     />
-                    <p style={{ margin: "0.25rem 0 0", fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                      We use this to pick the right quests for your age!
-                    </p>
                   </div>
                 )}
-
                 <div>
-                  <label htmlFor="new-kid-pin" style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.35rem" }}>
-                    Choose 6-Digit PIN
+                  <label htmlFor="kid-new-pin" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
+                    New 6-digit PIN
                   </label>
                   <Input
-                    id="new-kid-pin"
+                    id="kid-new-pin"
                     required
                     type="password"
                     inputMode="numeric"
                     pattern="\d{6}"
                     maxLength={6}
                     value={newPin}
-                    onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))}
+                    onChange={(e) => setNewPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
                     placeholder="••••••"
-                    style={{ textAlign: "center", fontSize: "1.35rem", letterSpacing: "0.3em" }}
-                    autoFocus
+                    className="tracking-[0.35em] text-center font-bold"
                   />
                 </div>
-
                 <div>
-                  <label htmlFor="confirm-kid-pin" style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.35rem" }}>
-                    Confirm 6-Digit PIN
+                  <label htmlFor="kid-confirm-pin" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
+                    Confirm PIN
                   </label>
                   <Input
-                    id="confirm-kid-pin"
+                    id="kid-confirm-pin"
                     required
                     type="password"
                     inputMode="numeric"
                     pattern="\d{6}"
                     maxLength={6}
                     value={confirmPin}
-                    onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, ""))}
+                    onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
                     placeholder="••••••"
-                    style={{ textAlign: "center", fontSize: "1.35rem", letterSpacing: "0.3em" }}
+                    className="tracking-[0.35em] text-center font-bold"
                   />
                 </div>
-
-                <div style={{ marginTop: "0.5rem", display: "flex", gap: "0.5rem" }}>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setCodeVerifiedKid(null)}
-                    style={{ flex: 1 }}
-                  >
-                    Back
-                  </Button>
-                  <Button
-                    disabled={busy || newPin.length !== 6 || confirmPin.length !== 6}
-                    type="submit"
-                    variant="primary"
-                    style={{ flex: 2, height: "48px", fontSize: "1rem" }}
-                  >
-                    {busy ? "Saving PIN…" : "Save PIN and sign in"}
-                  </Button>
-                </div>
-              </form>
-            )}
-
-            <hr style={{ border: "none", borderTop: "1px solid var(--border)", margin: "1.25rem 0" }} />
-
-            {/* Parent Login Link */}
-            <div style={{ textAlign: "center" }}>
-              <Link
-                to="/login"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.4rem",
-                  fontSize: "0.875rem",
-                  color: "var(--action-text)",
-                  fontWeight: 600,
-                  textDecoration: "none",
-                  minHeight: "44px",
-                  padding: "0.5rem 0.75rem",
-                }}
-              >
-                <AppIcon name="parent" size={16} />
-                <span>Parent? Sign in here</span>
-              </Link>
-              <Link to="/privacy" className="flex min-h-[44px] items-center justify-center text-sm underline">Privacy notice</Link>
-            </div>
-
-            {/* Dev Mode Bypass */}
-            {import.meta.env.DEV && (
-              <div
-                style={{
-                  marginTop: "1.5rem",
-                  padding: "0.875rem",
-                  borderRadius: "0.875rem",
-                  background: "var(--surface-soft)",
-                  border: "1px dashed var(--border)",
-                  textAlign: "center",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.5rem",
-                }}
-              >
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    try {
-                      const name = await adminBypassKid();
-                      toast.success(`Admin bypass: hi ${name}!`);
-                      nav({ to: "/kid" });
-                    } catch (err: unknown) {
-                      toast.error(
-                        err instanceof Error
-                          ? err.message
-                          : `Bypass failed. Seed kid ${ADMIN_BYPASS.kid.username} first.`,
-                      );
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                  style={{ width: "100%", justifyContent: "center" }}
-                >
-                  <AppIcon name="shieldcheck" size={16} />
-                  <span>Dev Mode: Demo Kid Bypass</span>
+                <Button type="submit" variant="primary" size="lg" disabled={busy} className="w-full">
+                  {busy ? copy.checking : copy.savePinBtn}
                 </Button>
-                <small style={{ fontSize: "0.6875rem", color: "var(--text-muted)" }}>
-                  Logs in as {ADMIN_BYPASS.kid.username}
-                </small>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+              </form>
+            </>
+          )}
+
+          <p className="m-0 pt-3 text-center">
+            <Link
+              to="/privacy"
+              className="inline-flex min-h-[44px] items-center text-sm font-medium text-[var(--text-2)] underline underline-offset-4 hover:text-[var(--ink)]"
+            >
+              {copy.privacy}
+            </Link>
+          </p>
+
+          {import.meta.env.DEV && (
+            <div className="mt-8 rounded-2xl border border-dashed border-[var(--line-strong)] bg-[var(--surface-subtle)] p-4">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    const name = await adminBypassKid();
+                    toast.success(`Signed in as ${name} (demo mode)`);
+                    nav({ to: "/kid" });
+                  } catch (err: unknown) {
+                    toast.error(err instanceof Error ? err.message : "Demo bypass failed");
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+                className="w-full"
+              >
+                <AppIcon name="shield" size={16} />
+                <span>Dev Mode: Demo Kid</span>
+              </Button>
+              <p className="m-0 mt-2 text-center text-xs text-[var(--text-2)]">
+                {ADMIN_BYPASS.kid.username
+                  ? `Logs in as ${ADMIN_BYPASS.kid.username}`
+                  : "Demo kid: Aiman"}
+              </p>
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
   );
 }

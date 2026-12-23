@@ -95,6 +95,26 @@ Deno.test("T27 Prompts: kidSystemPrompt differ in tone line and share grounding 
   assertEquals(p1317.includes(grounding), true);
 });
 
+Deno.test("Defect J: kidSystemPrompt scales light brainrot humour by age and skips serious topics", () => {
+  const p69 = kidSystemPrompt("6-9");
+  const p1012 = kidSystemPrompt("10-12");
+  const p1317 = kidSystemPrompt("13-17");
+
+  for (const prompt of [p69, p1012, p1317]) {
+    assertEquals(prompt.includes("plain answer and real numbers FIRST"), true);
+    assertEquals(prompt.includes("at most ONE short playful line per reply"), true);
+    assertEquals(prompt.includes("Skip humour completely when"), true);
+    assertEquals(prompt.includes("exact balances, fees, debt, loans, requests, rewards, faith/Shariah"), true);
+    assertEquals(prompt.includes("If replying in Bahasa Melayu, do not force English slang into it."), true);
+    assertEquals(prompt.includes("strictly PG for minors"), true);
+    assertEquals(prompt.includes("Under 120 words, or under 180 for a summary."), true);
+  }
+
+  assertEquals(p69.includes("almost none"), true);
+  assertEquals(p1012.includes("playful and upbeat with light slang"), true);
+  assertEquals(p1317.includes("more fluent and self-aware"), true);
+});
+
 Deno.test("T27 Prompts: parentSystemPrompt contains the no rulings rule", () => {
   const pPrompt = parentSystemPrompt();
   assertEquals(pPrompt.includes("no investment, legal or religious rulings"), true);

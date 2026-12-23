@@ -1,3 +1,4 @@
+import { normalizeTtsTone, synthesizeFishAudio } from "../_shared/fish-audio.ts";
 import { SUGGESTED_REWARDS } from "../_shared/reward-catalogue.ts";
 import { isJokeRequest, jokeReply } from "../_shared/penny-jokes.ts";
 import { malaysiaDay, validAmount, validChildBirthday, validDueDays, validSignature, SADAQAH_CAUSES } from "../_shared/final-check-input.ts";
@@ -254,6 +255,21 @@ Deno.serve(async (req: Request) => {
       case "update-profile":   return await handleUpdateProfile(admin, params, requestId);
       case "upload-avatar":    return await handleUploadAvatar(admin, params, requestId);
       case "penny-chat":       return await handlePennyChat(admin, params, requestId);
+      case "tts": {
+        await getKid(admin, params.code, requestId);
+        const text = typeof params.text === "string" ? params.text : "";
+        const tone = normalizeTtsTone(params.tone);
+        try {
+          const result = await synthesizeFishAudio(text, tone);
+          return jsonOk(result);
+        } catch (err: unknown) {
+          const e = err as { status?: number; code?: string; message?: string };
+          return new Response(
+            JSON.stringify({ error: e.message || "Voice service unavailable", code: e.code || "tts_unavailable" }),
+            { status: e.status || 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+          );
+        }
+      }
       case "transfer-recipients": return await handleTransferRecipients(admin, params, requestId);
       case "transfer":         return await handleTransfer(admin, params, requestId);
       case "complete-chore":   return await handleCompleteChore(admin, params, requestId);

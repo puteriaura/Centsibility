@@ -1,18 +1,23 @@
+import { useLang } from "@/lib/theme";
+import { getLandingCopy } from "@/lib/i18n";
+
 export function LandingTrustStrip() {
+  const [lang] = useLang();
+  const copy = getLandingCopy(lang);
   return (
     <section className="landing-facts" aria-label="Quick facts">
       <div className="landing-wrap landing-facts-inner">
         <p className="landing-fact">
-          <b>6 to 17</b>
-          <span>The ages it's made for.</span>
+          <b>{copy.trust1Title}</b>
+          <span>{copy.trust1Body}</span>
         </p>
         <p className="landing-fact">
-          <b>RM0</b>
-          <span>Interest on a family loan. No late fees either.</span>
+          <b>{copy.trust2Title}</b>
+          <span>{copy.trust2Body}</span>
         </p>
         <p className="landing-fact">
-          <b>Your say</b>
-          <span>Withdrawals, loans and rewards wait for a parent's OK.</span>
+          <b>{copy.trust3Title}</b>
+          <span>{copy.trust3Body}</span>
         </p>
       </div>
     </section>

@@ -206,39 +206,59 @@ export function pennyReply(
   return `Here is your current money breakdown: money in ${formatRM(s.moneyIn)}, money out ${formatRM(s.moneyOut)}, across ${s.txCount} transactions. Top areas: ${topLine}.\n\nAsk me about spending habits, Tabung, or sadaqah for a deeper dive. (Educational guidance only, not formal financial advice.)`;
 }
 
-export function buildStorySlides(summary: SpendingSummary, coins: number) {
+export type StoryScenario =
+  | "positive"
+  | "supportive"
+  | "money-in"
+  | "money-out"
+  | "category"
+  | "celebration";
+
+export interface StorySlide {
+  title: string;
+  body: string;
+  tone: "primary" | "lilac" | "navy";
+  scenario: StoryScenario;
+}
+
+export function buildStorySlides(summary: SpendingSummary, coins: number): StorySlide[] {
   const netSavings = summary.moneyIn - summary.moneyOut;
   const topCat = summary.topCategories[0];
 
-  const slides = [
+  const slides: StorySlide[] = [
     {
       title: "Daily wrap",
       body:
         summary.highlight ||
         `You made ${summary.txCount} transactions totaling ${formatRM(summary.moneyOut)} during this period.`,
-      tone: "primary" as const,
+      tone: "primary",
+      scenario: netSavings > 0 ? "positive" : summary.moneyIn === 0 || netSavings < 0 ? "supportive" : "positive",
     },
     {
       title: "Money in",
       body: `You received ${formatRM(summary.moneyIn)} in total inflows this period. Tucking away just 20% (${formatRM(summary.moneyIn * 0.2)}) into a Tabung locks in solid progress.`,
-      tone: "lilac" as const,
+      tone: "lilac",
+      scenario: summary.moneyIn > 0 ? "money-in" : "supportive",
     },
     {
       title: "Money out",
       body: `Total spend was ${formatRM(summary.moneyOut)} across ${summary.txCount} transactions. That is an average of ${formatRM(summary.avgTx)} per purchase (${formatRM(summary.dailyAvg)} per day).`,
-      tone: "navy" as const,
+      tone: "navy",
+      scenario: summary.moneyOut > summary.moneyIn && summary.moneyOut > 0 ? "supportive" : "money-out",
     },
     {
       title: "Top category",
       body: topCat
         ? `${topCat.label} took the largest share at ${topCat.pct.toFixed(0)}% of your expenses (${formatRM(topCat.amount)}). Keeping an eye on this category is key.`
         : "No expense categories recorded yet. Your breakdown will automatically populate as you spend.",
-      tone: "primary" as const,
+      tone: "primary",
+      scenario: "category",
     },
     {
       title: "Reward Points",
       body: `You have earned ${Math.round(coins)} reward points from daily quizzes and smart habits! Use them to claim treats in the Rewards shop.`,
-      tone: "lilac" as const,
+      tone: "lilac",
+      scenario: coins > 0 ? "celebration" : "supportive",
     },
     {
       title: "Key Takeaway",
@@ -246,7 +266,8 @@ export function buildStorySlides(summary: SpendingSummary, coins: number) {
         netSavings >= 0
           ? `You kept ${formatRM(netSavings)} in net savings this period! W saving discipline. Chat with Penny to allocate it toward your Tabung.`
           : `Outflows were ${formatRM(Math.abs(netSavings))} higher than inflows this period. Chat with Penny to spot easy cuts and rebalance.`,
-      tone: "navy" as const,
+      tone: "navy",
+      scenario: netSavings >= 0 && summary.moneyIn > 0 ? "positive" : "supportive",
     },
   ];
   return slides;

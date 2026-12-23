@@ -306,7 +306,7 @@ function KidQuestRunnerPage() {
           <h2 className="text-base sm:text-lg font-bold text-[var(--ink)] leading-snug m-0">
             {currentQ.prompt}
           </h2>
-          <SpeakButton text={currentQ.prompt} className="shrink-0" />
+          <SpeakButton text={currentQ.prompt} tone="quest" className="shrink-0" />
         </div>
 
         {/* Choice Buttons */}

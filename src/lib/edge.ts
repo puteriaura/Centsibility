@@ -1779,6 +1779,38 @@ export async function edgeParentPennyChat(params: {
   }>("parent-finance", { action: "penny-chat", ...params });
 }
 
+export type TtsTone = "penny" | "quest" | "recap";
+
+export async function edgeSpeakText(params: {
+  text: string;
+  tone?: TtsTone;
+}) {
+  const kidRaw = typeof window !== "undefined" ? window.localStorage.getItem("centsibility.kid") : null;
+  let kidCode: string | null = null;
+  if (kidRaw) {
+    try {
+      const parsed = JSON.parse(kidRaw) as { code?: unknown };
+      if (typeof parsed.code === "string" && parsed.code) kidCode = parsed.code;
+    } catch {
+      kidCode = null;
+    }
+  }
+  if (kidCode) {
+    return invoke<{
+      audioBase64: string;
+      contentType: "audio/mpeg";
+      voiceId: string;
+      tone: TtsTone;
+    }>("kid-finance", { action: "tts", code: kidCode, text: params.text, tone: params.tone ?? "penny" });
+  }
+  return invoke<{
+    audioBase64: string;
+    contentType: "audio/mpeg";
+    voiceId: string;
+    tone: TtsTone;
+  }>("parent-finance", { action: "tts", text: params.text, tone: params.tone ?? "penny" });
+}
+
 export interface TransferRecipientSibling {
   id: string;
   name: string;

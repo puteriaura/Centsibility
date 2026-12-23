@@ -25,7 +25,7 @@ import {
 import { useMoney, Money, LogInToView, maskAmounts } from "@/features/privacy";
 import { usePenny } from "@/features/penny";
 import { useTheme } from "@/lib/theme";
-import { recapBackgrounds, isStoryTap } from "@/lib/recap-backgrounds";
+import { SCENARIO_BACKGROUNDS, storyBackgroundForSlide, isStoryTap } from "@/lib/recap-backgrounds";
 
 export const Route = createFileRoute("/kid/insights")({
   head: () => ({ meta: [{ title: "Insights | Centsibility" }] }),
@@ -134,10 +134,11 @@ function KidInsights() {
     () => buildStorySlides(summary, Number(data?.kid?.coins ?? 0)),
     [summary, data?.kid?.coins],
   );
-  const backgrounds = useMemo(
-    () => recapBackgrounds(data?.kid?.id || "guest", summary.rangeLabel),
-    [data?.kid?.id, summary.rangeLabel],
-  );
+  const activeSlideBg = useMemo(() => {
+    const slide = slides[storyIdx];
+    if (!slide) return { primary: SCENARIO_BACKGROUNDS.positive, fallback: "/recap/story-1.webp" };
+    return storyBackgroundForSlide(slide, storyIdx, data?.kid?.id || "guest", summary.rangeLabel);
+  }, [slides, storyIdx, data?.kid?.id, summary.rangeLabel]);
 
   const monthData = useMemo(
     () => insightPeriod(data?.txs ?? [], selectedMonth, metric),
@@ -453,7 +454,7 @@ function KidInsights() {
               position: "relative",
               overflow: "hidden",
               backgroundColor: "var(--blue-800)",
-              backgroundImage: `linear-gradient(color-mix(in srgb, var(--media-scrim) 30%, transparent), color-mix(in srgb, var(--media-scrim) 12%, transparent)), url("${backgrounds[storyIdx % backgrounds.length]}")`,
+              backgroundImage: `linear-gradient(180deg, color-mix(in srgb, var(--media-scrim) 58%, transparent) 0%, color-mix(in srgb, var(--media-scrim) 36%, transparent) 52%, color-mix(in srgb, var(--media-scrim) 24%, transparent) 100%), url("${activeSlideBg.primary}"), url("${activeSlideBg.fallback}")`,
               backgroundSize: "cover",
               backgroundPosition: "center",
               touchAction: "manipulation",

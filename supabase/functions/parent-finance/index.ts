@@ -1,3 +1,4 @@
+import { normalizeTtsTone, synthesizeFishAudio } from "../_shared/fish-audio.ts";
 import { PRIVACY_NOTICE_VERSION } from "../_shared/privacy-version.ts";
 import { malaysiaDay, validChildBirthday, validChildName, validAvatar, validAmount, validHibahDate, HIBAH_FREQUENCIES } from "../_shared/final-check-input.ts";
 import { normalizeUsername, isValidNewUsername } from "../_shared/username.ts";
@@ -122,6 +123,20 @@ Deno.serve(async (req: Request) => {
         return await handleTransfer(adminClient, parentId, params, user);
       case "penny-chat":
         return await handlePennyChat(adminClient, parentId, params, user);
+      case "tts": {
+        const text = typeof params.text === "string" ? params.text : "";
+        const tone = normalizeTtsTone(params.tone);
+        try {
+          const result = await synthesizeFishAudio(text, tone);
+          return jsonOk(result);
+        } catch (err: unknown) {
+          const e = err as { status?: number; code?: string; message?: string };
+          return new Response(
+            JSON.stringify({ error: e.message || "Voice service unavailable", code: e.code || "tts_unavailable" }),
+            { status: e.status || 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+          );
+        }
+      }
       case "kid-investments":
         return await handleKidInvestments(adminClient, parentId, params);
       case "set-market-tracker":

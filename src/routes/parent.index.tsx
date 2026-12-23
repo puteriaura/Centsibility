@@ -22,6 +22,8 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { cleanApprovalReason } from "@/lib/qard";
 import { approvalKindLabel } from "@/lib/labels";
 import { getBalanceSummary } from "@/lib/finance";
+import { useLang } from "@/lib/theme";
+import { getParentCopy } from "@/lib/i18n";
 
 import { BalanceCard } from "@/components/banking";
 import { Money, useMoney } from "@/features/privacy";
@@ -33,6 +35,8 @@ export const Route = createFileRoute("/parent/")({
 
 function ParentHome() {
   const { user } = useAuth();
+  const [lang] = useLang();
+  const parentCopy = getParentCopy(lang);
   const needsComfortName = !(user?.user_metadata as { comfort_name?: string } | undefined)?.comfort_name;
   const { isMasked, locked, toggleHidden, openUnlockSheet } = useMoney();
   const {
@@ -185,18 +189,18 @@ function ParentHome() {
           lastLoadedAt={lastLoadedAt}
         />
       )}
-      <BalanceCard className="home-balance" title="Family total" balance={familyTotal} confirmed={!loading && !error}
-        subtitle={`${kids.length} ${kids.length === 1 ? "child" : "children"}`}
+      <BalanceCard className="home-balance" title={parentCopy.familyTotal} balance={familyTotal} confirmed={!loading && !error}
+        subtitle={parentCopy.childrenCount(kids.length)}
         hideBalance={isMasked} onToggleHide={() => locked ? openUnlockSheet() : toggleHidden()}
-        tag={pendingCount > 0 ? `${pendingCount} to approve` : undefined} />
+        tag={pendingCount > 0 ? parentCopy.waitingPill(pendingCount) : undefined} />
       <nav
         className="quick-grid"
         aria-label="Shortcuts"
         style={{ "--quick-cols": 3 } as CSSProperties}
       >
-        {[{ to: "/parent/transfer", label: "Send", icon: "send" }, { to: "/parent/reports", label: "Statements", icon: "reports" }].map(item =>
+        {[{ to: "/parent/transfer", label: parentCopy.send, icon: "send" }, { to: "/parent/reports", label: parentCopy.statements, icon: "reports" }].map(item =>
           <Link key={item.label} to={item.to} className="quick-btn" onClick={() => sfx.tap()}><span className="quick-circle"><AppIcon name={item.icon} size={28} /></span><span className="quick-label">{item.label}</span></Link>)}
-        <button type="button" className="quick-btn" onClick={openRecruit}><span className="quick-circle"><AppIcon name="userplus" size={28} /></span><span className="quick-label">Add child</span></button>
+        <button type="button" className="quick-btn" onClick={openRecruit}><span className="quick-circle"><AppIcon name="userplus" size={28} /></span><span className="quick-label">{parentCopy.addChild}</span></button>
       </nav>
       </div>
       <div className="page-split__details">
@@ -208,12 +212,12 @@ function ParentHome() {
             action={
               pendingCount > 0 ? (
                 <Link to="/parent/approvals" onClick={() => sfx.tap()}>
-                  See all
+                  {parentCopy.seeAll}
                 </Link>
               ) : undefined
             }
           >
-            Needs you
+            {parentCopy.needsYou}
           </SectionTitle>
           <div className="list-panel">
             {approvals.slice(0, 3).map((a) => (
@@ -268,15 +272,8 @@ function ParentHome() {
       </div>
 
       <div className="parent-home__children space-y-3">
-        <SectionTitle
-          className="mb-0"
-          action={
-            <Button type="button" variant="ghost" size="sm" onClick={openRecruit}>
-              <AppIcon name="plus" size={16} /> Add child
-            </Button>
-          }
-        >
-          Children
+        <SectionTitle className="mb-0">
+          {parentCopy.children}
         </SectionTitle>
 
         {hasLoaded && !error && kids.length === 0 ? (

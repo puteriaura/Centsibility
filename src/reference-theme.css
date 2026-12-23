@@ -14,10 +14,10 @@
   --feature-navy: #243a68; --feature-rose: #b42c50; --feature-violet: #6841ba;
   --feature-slate: #52627c; --feature-amber: #986005;
 }
-:root:not([data-theme="dark"]) { --gray-100: #F5F6FA; --gray-900: #151E31; --gray-800: #253652; --gray-600: #52627c; --gray-500: #58677E; --gray-200: #E4E7F1; --blue-50: #F1F3FB; --blue-100: #E2E7F4; }
-:root[data-theme="dark"] { --paper-shadow: 0 4px 0 var(--edge); --feature-blue: var(--action-text); --feature-teal: #7bdfcb; --feature-green: #83dcac; --feature-navy: #b1c8f6; --feature-rose: #ffa2bb; --feature-violet: #ceb3ff; --feature-slate: #c1ccdc; --feature-amber: #f4c47b; }
+:root:not([data-theme="dark"]) { --gray-100: #ECEFF6; --gray-900: #151E31; --gray-800: #253652; --gray-600: #465772; --gray-500: #51617A; --gray-200: #D2DAE9; --blue-50: #E6ECF6; --blue-100: #D9E2F3; }
+:root[data-theme="dark"] { --paper-shadow: 0 3px 0 var(--edge), 0 8px 20px rgb(0 0 0 / 0.28); --feature-blue: var(--action-text); --feature-teal: #7bdfcb; --feature-green: #83dcac; --feature-navy: #b1c8f6; --feature-rose: #ffa2bb; --feature-violet: #ceb3ff; --feature-slate: #c1ccdc; --feature-amber: #f4c47b; }
 .ui-card, .list-panel, .settings-list, .month-panel { box-shadow: var(--paper-shadow); border-radius: var(--r-panel); }
-.ui-card:not(.card-brand):not(.card-navy):not(.card-soft) { border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
+.ui-card:not(.card-brand):not(.card-navy):not(.card-soft) { border: 1px solid var(--line); }
 .ui-card.card-brand, .card-brand { box-shadow: var(--paper-shadow); }
 .card-brand::before { display: none; }
 .balance-hero__amount { font-size: clamp(1.5rem, 11vw, 2.75rem); font-weight: 800; white-space: nowrap; overflow-wrap: normal; line-height: 1.2; }
@@ -26,7 +26,7 @@ button[data-variant] { border-radius: 14px; min-height: 48px; min-width: 48px; w
 .app-shell button, .app-dialog button, .auth-page button, .pin-screen button { min-height: 48px; min-width: 48px; }
 .shell-icon-btn, .kid-chip, .tab-pill, .segment-tab { min-height: 48px; min-width: 48px; }
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select { min-height: 48px; border-radius: 14px; }
-.tab-pills-container { background: var(--action-tint); border-radius: 16px; padding: 4px; }
+.tab-pills-container { background: var(--surface-subtle); border: 1px solid var(--line); border-radius: 16px; padding: 4px; }
 .tab-pill { border-radius: 12px; }
 #wallet-actions { flex-wrap: wrap; overflow-x: visible; align-items: stretch; }
 #wallet-actions .tab-pill { flex: 1 0 5em; white-space: normal; overflow-wrap: normal; }
@@ -59,11 +59,11 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select { m
 .app-dialog__header, .app-dialog__body { padding-inline: 22px; }
 :is(button, a, input, textarea, select):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .pin-screen .pin-box { width: min(48px, calc((100vw - 88px) / 6)) !important; }
-.paper-guidance { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 18px; background: var(--action-tint); }
+.paper-guidance { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--paper-shadow); }
 .paper-guidance__body { min-width: 0; flex: 1; }
-.paper-guidance h3 { margin: 0 0 6px; font-size: 16px; }
+.paper-guidance h3 { margin: 0 0 6px; font-size: 16px; color: var(--ink); }
 .paper-guidance p { margin: 0 0 12px; font-size: 14px; color: var(--text-2); }
-.paper-guidance a { display: inline-flex; align-items: center; min-height: 48px; color: var(--action-text); font-weight: 600; }
+.paper-guidance a { display: inline-flex; align-items: center; min-height: 44px; color: var(--action-text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .app-shell .truncate, .app-dialog .truncate { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
 /* Block margins stay free so a parent's space-y-* gap reaches the card below; margin: 0 here wiped it (FC-40). */
 .deposit-hero { border-radius: 20px; margin-inline: 0; padding: 22px; box-shadow: var(--paper-shadow); }
@@ -319,11 +319,11 @@ button[data-variant="selected"], .tab-pill.is-active, .tab-pill[aria-selected="t
 }
 .penny-chat__privacy { display: flex; justify-content: center; align-items: center; min-height: 44px; padding-inline: var(--page-pad); font-size: var(--fs-caption); text-decoration: underline; color: var(--ink); }
 
-/* App icon: the artwork carries its own rounded shape and ring. */
-.app-icon-img { display: block; margin-inline: auto; border-radius: 22.5%; }
-.shell-topbar__logo { border-radius: 22.5%; }
+/* App icon: transparent Penny coin standing cleanly on both light and dark surfaces. */
+.app-icon-img { display: block; margin-inline: auto; }
+.shell-topbar__logo { display: block; }
 button.shell-topbar__logo-btn { bottom: 10px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 14px; -webkit-tap-highlight-color: transparent; transition: transform var(--motion-fast) var(--ease-standard); }
-button.shell-topbar__logo-btn img { display: block; width: 36px; height: 36px; border-radius: 22.5%; }
+button.shell-topbar__logo-btn img { display: block; width: 36px; height: 36px; }
 button.shell-topbar__logo-btn:active { transform: translateX(-50%) scale(.96); }
 :root[data-motion="reduced"] button.shell-topbar__logo-btn:active { transform: translateX(-50%); }
 

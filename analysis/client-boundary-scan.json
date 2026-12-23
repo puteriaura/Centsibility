@@ -1,7 +1,7 @@
 {
   "label": "CONFIRMED",
   "scope": "Local vite build output only; no deployed bundle checked",
-  "files_scanned": 90,
+  "files_scanned": 139,
   "hits": {
     "centsibility:admin-bypass-parent": [],
     "centsibility:admin-bypass-kid": [],
