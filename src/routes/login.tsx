@@ -101,6 +101,12 @@ function Login() {
         </header>
 
         <section className="auth-panel">
+          <div className="auth-mobile-emblem" aria-hidden="true">
+            <span className="auth-mobile-emblem__ring">
+              <img src="/icons/centsibility-app.svg" alt="" width={38} height={38} />
+            </span>
+          </div>
+
           <nav className="auth-role-switch" aria-label="Account type">
             <Link to="/login" aria-current="page">
               {copy.parentRole}

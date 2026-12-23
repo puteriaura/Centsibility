@@ -1,10 +1,11 @@
 import * as React from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { NumericKeypad, PIN_KEYPAD_KEYS } from "@/components/ui/numeric-keypad";
+import { AppIcon } from "@/components/ui/app-icon";
 import { sfx } from "@/lib/sounds";
+import { useLang } from "@/lib/theme";
 import { edgeKidUnlock, edgeParentVerifyPin } from "@/lib/edge";
 import { getKidSession } from "@/lib/kid-session";
-import { toast } from "sonner";
 import { usePinStatus } from "@/hooks/use-pin-status";
 
 export interface PrivacyUnlockSheetProps {
@@ -24,8 +25,11 @@ export function PrivacyUnlockSheet({
   title,
   description,
 }: PrivacyUnlockSheetProps) {
+  const [lang] = useLang();
+  const isMs = lang === "ms";
   const [pin, setPin] = React.useState("");
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const [shake, setShake] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const attemptStatus = usePinStatus(mode, isOpen);
 
@@ -33,11 +37,20 @@ export function PrivacyUnlockSheet({
     if (isOpen) {
       setPin("");
       setErrorMsg(null);
+      setShake(false);
       setBusy(false);
     }
   }, [isOpen]);
 
-  const handleKeyPress = async (key: string) => {
+  const triggerError = React.useCallback((message: string) => {
+    setErrorMsg(message);
+    setShake(true);
+    window.setTimeout(() => setShake(false), 320);
+    sfx.error();
+    setPin("");
+  }, []);
+
+  const handleKeyPress = React.useCallback(async (key: string) => {
     if (busy || attemptStatus.locked) return;
     setErrorMsg(null);
 
@@ -58,9 +71,7 @@ export function PrivacyUnlockSheet({
           if (mode === "kid") {
             const session = getKidSession();
             if (!session?.code) {
-              setErrorMsg("Session missing. Please log in again.");
-              sfx.error();
-              setBusy(false);
+              triggerError(isMs ? "Sesi tamat. Sila log masuk semula." : "Session missing. Please log in again.");
               return;
             }
 
@@ -73,90 +84,126 @@ export function PrivacyUnlockSheet({
               onSuccess();
               onClose();
             } else {
-              setErrorMsg("PIN verification failed");
-              sfx.error();
-              setPin("");
+              triggerError(isMs ? "Pengesahan PIN gagal." : "PIN verification failed");
             }
           } else {
-            // Parent mode
             const res = await edgeParentVerifyPin({ pin: nextPin });
             if (res.valid) {
               sfx.success();
               onSuccess();
               onClose();
             } else {
-              setErrorMsg("That PIN isn't right.");
-              sfx.error();
-              setPin("");
+              triggerError(isMs ? "PIN itu tidak tepat." : "That PIN isn't right.");
             }
           }
         } catch (err: unknown) {
           const msg =
-            err instanceof Error ? err.message : "PIN verification failed";
-          setErrorMsg(msg.replace(/\s*\d+ (?:tries|try|attempts?) (?:left|remaining)\.?/gi, ""));
-          sfx.error();
-          setPin("");
+            err instanceof Error ? err.message : (isMs ? "Pengesahan PIN gagal." : "PIN verification failed");
+          triggerError(msg.replace(/\s*\d+ (?:tries|try|attempts?) (?:left|remaining)\.?/gi, ""));
         } finally {
           setBusy(false);
         }
       }
     }
-  };
+  }, [busy, attemptStatus.locked, pin, mode, isMs, onSuccess, onClose, triggerError]);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (busy || attemptStatus.locked) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (document.activeElement as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (/^\d$/.test(e.key)) {
+        e.preventDefault();
+        void handleKeyPress(e.key);
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        void handleKeyPress("delete");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, busy, attemptStatus.locked, handleKeyPress]);
+
+  const badgeLabel =
+    mode === "parent"
+      ? (isMs ? "PIN Ibu Bapa" : "Parent PIN")
+      : (isMs ? "PIN Anak" : "Young saver PIN");
 
   return (
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={title ?? (mode === "parent" ? "Enter parent PIN" : "Enter your PIN to see your money")}
-      description={description ?? (mode === "parent" ? "Confirm your PIN to proceed." : "Keep your balance and figures private.")}
+      title={
+        title ??
+        (mode === "parent"
+          ? (isMs ? "Masukkan PIN ibu bapa" : "Enter parent PIN")
+          : (isMs ? "Masukkan PIN untuk lihat wang anda" : "Enter your PIN to see your money"))
+      }
+      description={
+        description ??
+        (mode === "parent"
+          ? (isMs ? "Sahkan PIN anda untuk meneruskan." : "Confirm your PIN to proceed.")
+          : (isMs ? "Pastikan baki dan jumlah anda kekal peribadi." : "Keep your balance and figures private."))
+      }
     >
-      <div className="flex flex-col items-center py-4 px-2 space-y-4">
-        {/* 6 PIN dots */}
+      <div className="pin-sheet space-y-3">
+        <div className="auth-pin-badge mb-0 mt-1">
+          <AppIcon name="lock" size={14} aria-hidden="true" />
+          <span>{badgeLabel}</span>
+        </div>
+
+        {/* 6 tactile PIN boxes */}
         <div
-          className="flex justify-center items-center gap-3 my-2"
+          className={`auth-pin-boxes${shake ? " pin-dots--shake" : ""}`}
           role="status"
-          aria-label={`${pin.length} of 6 digits entered`}
+          aria-label={isMs ? `${pin.length} daripada 6 digit dimasukkan` : `${pin.length} of 6 digits entered`}
         >
           {Array.from({ length: 6 }).map((_, i) => {
             const filled = i < pin.length;
+            const active = i === pin.length && !busy && !attemptStatus.locked;
             return (
               <span
                 key={i}
-                className={`w-3.5 h-3.5 rounded-full transition-colors duration-150 ${
-                  filled
-                    ? "bg-[var(--primary)] scale-110 shadow-xs"
-                    : "bg-[var(--border)]"
-                }`}
-              />
+                className={`pin-box${filled ? " is-filled pin-dot--filled" : ""}${active ? " is-active" : ""}`}
+                aria-hidden="true"
+              >
+                {filled ? "●" : ""}
+              </span>
             );
           })}
         </div>
 
         {errorMsg && (
           <p
-            className="text-xs font-semibold text-[var(--error-text)] text-center max-w-xs animate-shake"
+            className="m-0 rounded-full bg-[var(--error-bg)] px-3.5 py-1.5 text-xs font-semibold text-[var(--error-text)] text-center max-w-xs"
             role="alert"
           >
             {errorMsg}
           </p>
         )}
 
-        <p role="status" className="text-xs text-[var(--text-secondary)] text-center">{attemptStatus.message}</p>
-        <div className="w-full max-w-xs mx-auto">
+        <p role="status" className="m-0 text-xs font-medium text-[var(--text-secondary)] text-center">
+          {attemptStatus.message}
+        </p>
+
+        <div className="w-full max-w-[300px] mx-auto">
           <NumericKeypad
             variant="pin"
             keys={PIN_KEYPAD_KEYS}
             disabled={busy || attemptStatus.locked}
             onKeyPress={handleKeyPress}
+            className="auth-pin-keypad"
           />
         </div>
 
         <button
           type="button"
           onClick={onClose}
-          className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--ink)] py-2 min-h-[44px]"
+          className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-6 text-sm font-semibold text-[var(--action-text)] shadow-[0_2px_0_var(--edge)] hover:bg-[var(--surface-hover)]"
         >
-          Cancel
+          {isMs ? "Batal" : "Cancel"}
         </button>
       </div>
     </BottomSheet>

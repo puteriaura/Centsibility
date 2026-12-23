@@ -196,30 +196,37 @@ export function PennyChat({ inDrawer = false, mode }: PennyChatProps) {
           </p>
 
           <div
-            className="flex justify-center gap-2 my-2"
+            className="auth-pin-boxes my-2"
             aria-label="PIN entry"
           >
             {[0, 1, 2, 3, 4, 5].map((idx) => (
               <span
                 key={idx}
-                className={cn("w-3.5 h-3.5 rounded-full border border-[var(--primary)] transition-colors", idx < pinInput.length ? "bg-[var(--primary)] scale-110" : "bg-transparent")}
-              />
+                className={cn(
+                  "pin-box",
+                  idx < pinInput.length ? "is-filled pin-dot--filled" : idx === pinInput.length ? "is-active" : "",
+                )}
+                aria-hidden="true"
+              >
+                {idx < pinInput.length ? "●" : ""}
+              </span>
             ))}
           </div>
 
-          <div className="w-full max-w-xs">
+          <div className="w-full max-w-[300px]">
             <p role="status" className="text-xs text-[var(--text-secondary)]">{attemptStatus.message}</p>
             <NumericKeypad
               keys={PIN_KEYPAD_KEYS}
               onKeyPress={handlePinKeyPress}
               disabled={pinProcessing || attemptStatus.locked}
               variant="pin"
+              className="auth-pin-keypad"
             />
           </div>
 
           <button
             type="button"
-            className="text-xs text-[var(--text-muted)] hover:underline pt-2"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-6 text-sm font-semibold text-[var(--action-text)] shadow-[0_2px_0_var(--edge)]"
             onClick={() => {
               setParentPinRequired(false);
               setPinInput("");

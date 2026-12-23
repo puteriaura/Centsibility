@@ -730,6 +730,7 @@ export function TransferFlow({
             onKeyPress={handlePinPress}
             disabled={busy || attemptStatus.locked}
             variant="pin"
+            className="auth-pin-keypad"
           />
 
           <Button
