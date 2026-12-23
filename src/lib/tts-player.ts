@@ -43,6 +43,51 @@ export function cleanClientTtsText(text: string): string {
     .slice(0, MAX_TTS_CHARS);
 }
 
+export interface SanitizeTtsOptions {
+  isMasked?: boolean;
+  lang?: "en" | "ms";
+  allowPublicAmounts?: boolean;
+}
+
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const BEARER_RE = /\bBearer\s+[A-Za-z0-9._~+/=-]+/gi;
+const JWT_RE = /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g;
+const SECRET_VALUE_RE =
+  /\b(?:pin|passcode|access\s*code|password|kod\s*akses|kata\s*laluan)(?:\s+(?:is|adalah|code|kod))?\s*[:=-]?\s*[A-Za-z0-9]{4,}\b/gi;
+const CARD_OR_ACCOUNT_RE = /\b(?:\d[ -]?){12,19}\b/g;
+const MY_PHONE_RE = /(?:\+?60|0)1[0-9][ -]?\d{3,4}[ -]?\d{4}\b/g;
+const MASKED_TOKEN_RE = /(?:RM\s*\*+|\*{4,}|•{4,})/gi;
+const RM_AMOUNT_RE = /[+-]?RM\s?[\d,]+(?:\.\d{1,2})?/gi;
+
+export function sanitizeForTts(
+  text: string,
+  options: SanitizeTtsOptions = {},
+): string {
+  const isMs = options.lang === "ms";
+  const hiddenAmount = isMs ? "jumlah tersembunyi" : "a hidden amount";
+  const hiddenDetail = isMs
+    ? "maklumat keselamatan tersembunyi"
+    : "hidden security detail";
+  const hiddenNumber = isMs ? "nombor tersembunyi" : "hidden number";
+
+  // Pre-pass before stripping markdown asterisks so RM***** is caught cleanly
+  let safe = (text || "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+  safe = safe
+    .replace(MASKED_TOKEN_RE, hiddenAmount)
+    .replace(BEARER_RE, hiddenDetail)
+    .replace(JWT_RE, hiddenDetail)
+    .replace(EMAIL_RE, hiddenDetail)
+    .replace(SECRET_VALUE_RE, hiddenDetail)
+    .replace(CARD_OR_ACCOUNT_RE, hiddenNumber)
+    .replace(MY_PHONE_RE, hiddenNumber);
+
+  if (options.isMasked && !options.allowPublicAmounts) {
+    safe = safe.replace(RM_AMOUNT_RE, hiddenAmount);
+  }
+
+  return cleanClientTtsText(safe);
+}
+
 /** Deterministic FNV-1a 64-bit-ish hex hash for synchronous cache keys. */
 function hashString(input: string): string {
   let h1 = 0x811c9dc5;
@@ -194,18 +239,28 @@ class TtsPlayer {
     window.speechSynthesis.speak(utter);
   }
 
-  async toggle(params: { id: string; text: string; tone?: TtsTone; lang?: "en" | "ms" }) {
+  async toggle(params: {
+    id: string;
+    text: string;
+    tone?: TtsTone;
+    lang?: "en" | "ms";
+    isMasked?: boolean;
+    allowPublicAmounts?: boolean;
+  }) {
     const { id } = params;
     if (this.activeId === id && (this.activeState === "loading" || this.activeState === "playing")) {
       this.stop(id);
       return;
     }
 
-    const cleaned = cleanClientTtsText(params.text);
-    if (!cleaned) return;
-
     const tone = normalizeClientTtsTone(params.tone);
     const lang = params.lang === "ms" ? "ms" : "en";
+    const cleaned = sanitizeForTts(params.text, {
+      isMasked: params.isMasked,
+      lang,
+      allowPublicAmounts: params.allowPublicAmounts,
+    });
+    if (!cleaned) return;
 
     // Stop any previous clip before starting the new one
     this.stop();

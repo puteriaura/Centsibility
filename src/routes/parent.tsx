@@ -16,6 +16,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { endParentUnlock, isParentBypassed } from "@/lib/admin-bypass";
 import { usePinStatus } from "@/hooks/use-pin-status";
+import { useLang } from "@/lib/theme";
+import { getParentPinCopy } from "@/lib/i18n";
+import { AuthBrandPanel } from "@/features/auth/AuthBrandPanel";
 
 export const Route = createFileRoute("/parent")({
   component: ParentLayout,
@@ -40,7 +43,7 @@ const SESSION_DURATION_MS = 30 * 60 * 1000; // 30 minutes
 
 export function ParentLoadingState() {
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center p-6 text-center">
+    <div className="min-h-[100dvh] w-full flex flex-col items-center justify-center p-6 text-center bg-[var(--canvas)]">
       <div className="inline-block h-8 w-8 animate-spin rounded-full border-3 border-[var(--primary)] border-t-transparent mb-3" />
       <p className="text-sm font-medium text-[var(--ink-muted)]">Loading…</p>
     </div>
@@ -49,6 +52,8 @@ export function ParentLoadingState() {
 
 function ParentLayout() {
   const { user, loading: authLoading } = useAuth();
+  const [lang, setLang] = useLang();
+  const pinCopy = getParentPinCopy(lang);
 
   // --- UI state ---
   const [initialising, setInitialising] = useState(true);
@@ -226,6 +231,33 @@ function ParentLayout() {
     if (next.length === 6) void submitPin(next);
   }, [pinInput, pinProcessing, submitPin]);
 
+  // Allow physical keyboard entry (0-9, Backspace) on desktop PIN gate & onboarding step 2
+  const pinEntryVisible =
+    !authLoading &&
+    !initialising &&
+    Boolean(user) &&
+    !pinVerified &&
+    (!isSettingPin || onboardingStep === 2);
+
+  useEffect(() => {
+    if (!pinEntryVisible) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (attemptStatus.locked) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (document.activeElement as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (/^\d$/.test(e.key)) {
+        e.preventDefault();
+        handleKeyPress(e.key);
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        handleKeyPress("delete");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [pinEntryVisible, attemptStatus.locked, handleKeyPress]);
+
   // -----------------------------------------------------------------------
   // 4️⃣  Render
   // -----------------------------------------------------------------------
@@ -240,280 +272,324 @@ function ParentLayout() {
 
   // PIN not yet verified: show Onboarding (if setting PIN) or PIN unlock screen
   if (!pinVerified) {
+    const langToggle = (
+      <div className="auth-lang-toggle" role="group" aria-label="Language">
+        <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
+          EN
+        </button>
+        <button type="button" aria-pressed={lang === "ms"} onClick={() => setLang("ms")}>
+          BM
+        </button>
+      </div>
+    );
+
     if (isSettingPin) {
       return (
-        <div className="pin-screen">
-          {/* Top Progress Header */}
-          <div>
-            <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-2)] mb-2">
-              <span>Step {onboardingStep} of 3</span>
-              <span>
-                {onboardingStep === 1
-                  ? "Your name"
-                  : onboardingStep === 2
-                  ? "6-digit PIN"
-                  : "All set"}
-              </span>
-            </div>
-            <div className="w-full bg-[var(--surface-sunken)] h-1.5 rounded-full overflow-hidden">
-              <div
-                className="bg-[var(--primary)] h-full transition-colors duration-300"
-                style={{
-                  width: onboardingStep === 1 ? "33%" : onboardingStep === 2 ? "66%" : "100%",
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Step 1: Comfort Name */}
-          {onboardingStep === 1 && (
-            <div className="my-auto py-6 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-[var(--action-tint)] flex items-center justify-center mx-auto">
-                <AppIcon name="penny" size={32} color="var(--action)" />
-              </div>
-              <div className="text-center">
-                <h1 className="text-2xl font-extrabold text-[var(--ink)] tracking-tight">
-                  Salam, welcome to Centsibility
-                </h1>
-                <p className="text-xs text-[var(--text-secondary)] mt-1.5">
-                  What should your children and Penny call you?
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-sm font-semibold text-[var(--ink)] m-0">
-                  Pick one or type your own
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {["Mama", "Papa", "Ummi", "Baba", "Abi", "Coach Dan"].map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() => {
-                        setComfortNameInput(suggestion);
-                        sfx.pop();
-                      }}
-                      aria-pressed={comfortNameInput === suggestion}
-                      className={`kid-chip px-3.5 ${comfortNameInput === suggestion ? "is-active" : ""}`}
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <Input
-                label="Your Comfort Name"
-                value={comfortNameInput}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setComfortNameInput(e.target.value)}
-                placeholder="e.g. Mama, Papa, Ummi"
-                maxLength={30}
-              />
-
-              <p className="m-0 text-sm text-[var(--text-2)] text-center">
-                The app and Penny will call you{" "}
-                <strong className="text-[var(--ink)]">{comfortNameInput.trim() || "Parent"}</strong>
-              </p>
-
-              <Button
-                variant="primary"
-                disabled={!comfortNameInput.trim()}
-                onClick={() => {
-                  sfx.tap();
-                  setOnboardingStep(2);
-                }}
-                size="lg"
-                className="w-full mt-4"
-              >
-                Next: set your PIN
-              </Button>
-            </div>
-          )}
-
-          {/* Step 2: 6-Digit PIN */}
-          {onboardingStep === 2 && (
-            <div className="my-auto py-6 text-center">
-              <h1 className="text-2xl font-extrabold text-[var(--ink)] tracking-tight">
-                Create your 6-digit PIN
-              </h1>
-              <p className="text-sm text-[var(--text-2)] mt-1.5">
-                It protects parent settings and loan approvals.
-              </p>
-
-              {/* 6 Rounded Square Boxes */}
-              <div className="flex items-center justify-center gap-2.5 sm:gap-3 my-6">
-                {Array.from({ length: 6 }).map((_, i) => {
-                  const filled = i < pinInput.length;
-                  return (
-                    <div
-                      key={i}
-                      className={`pin-box ${filled ? "is-filled" : ""}`}
-                      style={{
-                        width: "48px",
-                        height: "56px",
-                        borderRadius: "14px",
-                        fontSize: "24px",
-                      }}
-                      aria-hidden="true"
-                    >
-                      {filled ? "●" : ""}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <NumericKeypad
-                keys={PIN_KEYPAD_KEYS}
-                onKeyPress={handleKeyPress}
-                disabled={pinProcessing}
-                variant="pin"
-              />
-
+        <div className="auth-shell">
+          <AuthBrandPanel lang={lang} />
+          <main className="auth-main">
+            <div className="auth-pin-topbar">
               <button
                 type="button"
-                onClick={() => setOnboardingStep(1)}
-                className="text-sm font-semibold text-[var(--action-text)] mt-4 min-h-[44px] inline-flex"
-              >
-                Back to name
-              </button>
-            </div>
-          )}
-
-          {/* Step 3: All Set Celebration */}
-          {onboardingStep === 3 && (
-            <div className="my-auto py-6 space-y-5 text-center">
-              <div className="w-16 h-16 rounded-full bg-[var(--pos-bg)] flex items-center justify-center mx-auto">
-                <AppIcon name="check" size={32} color="var(--pos)" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-extrabold text-[var(--ink)] tracking-tight">
-                  You're all set, {comfortNameInput.trim() || "Parent"}
-                </h1>
-                <p className="text-xs text-[var(--text-secondary)] mt-1.5">
-                  Your family dashboard is ready.
-                </p>
-              </div>
-
-              <div className="p-4 bg-[var(--surface)] border border-[var(--line)] rounded-2xl text-left space-y-3">
-                <div className="flex items-center gap-2.5 text-xs text-[var(--ink)]">
-                  <AppIcon name="check" size={20} color="var(--pos)" className="shrink-0" />
-                  <span><strong>6-digit PIN</strong> is on</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-xs text-[var(--ink)]">
-                  <AppIcon name="check" size={20} color="var(--pos)" className="shrink-0" />
-                  <span><strong>Savings and Hibah</strong> rewards are on</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-xs text-[var(--ink)]">
-                  <AppIcon name="check" size={20} color="var(--pos)" className="shrink-0" />
-                  <span><strong>Penny</strong> is ready to help your family</span>
-                </div>
-              </div>
-
-              <Button
-                variant="primary"
                 onClick={() => {
-                  sfx.coin();
-                  setPinVerified(true);
-                  setIsSettingPin(false);
-                  toast.success("Welcome to your dashboard!");
+                  endParentUnlock();
+                  supabase.auth.signOut().then(() => {
+                    window.location.href = "/login";
+                  });
                 }}
-                size="lg"
-                className="w-full mt-4"
+                className="auth-pin-icon-btn"
+                aria-label={pinCopy.cancelAria}
               >
-                Open my family dashboard
-              </Button>
+                <AppIcon name="close" size={20} />
+              </button>
+              {langToggle}
             </div>
-          )}
+
+            <section className="auth-pin-panel">
+              {/* Top Progress Header */}
+              <div className="mb-4">
+                <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-2)] mb-2">
+                  <span>{pinCopy.stepLabel(onboardingStep)}</span>
+                  <span>
+                    {onboardingStep === 1
+                      ? pinCopy.stepName
+                      : onboardingStep === 2
+                        ? pinCopy.stepPin
+                        : pinCopy.stepDone}
+                  </span>
+                </div>
+                <div className="w-full bg-[var(--surface-subtle)] h-2 rounded-full overflow-hidden">
+                  <div
+                    className="bg-[var(--action)] h-full rounded-full transition-colors duration-300"
+                    style={{
+                      width: onboardingStep === 1 ? "33%" : onboardingStep === 2 ? "66%" : "100%",
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Step 1: Comfort Name */}
+              {onboardingStep === 1 && (
+                <div className="py-4 space-y-4">
+                  <div className="w-16 h-16 rounded-full bg-[var(--action-tint)] flex items-center justify-center mx-auto">
+                    <AppIcon name="penny" size={32} color="var(--action)" />
+                  </div>
+                  <div className="text-center">
+                    <h1 className="m-0 font-display text-2xl font-extrabold text-[var(--ink)] tracking-tight">
+                      {pinCopy.onboardTitle}
+                    </h1>
+                    <p className="m-0 text-sm text-[var(--text-2)] mt-1.5">
+                      {pinCopy.onboardSub}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-sm font-semibold text-[var(--ink)] m-0">
+                      {pinCopy.pickOrType}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {["Mama", "Papa", "Ummi", "Baba", "Abi", "Coach Dan"].map((suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          onClick={() => {
+                            setComfortNameInput(suggestion);
+                            sfx.pop();
+                          }}
+                          aria-pressed={comfortNameInput === suggestion}
+                          className={`kid-chip px-3.5 ${comfortNameInput === suggestion ? "is-active" : ""}`}
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Input
+                    label={pinCopy.comfortLabel}
+                    value={comfortNameInput}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setComfortNameInput(e.target.value)}
+                    placeholder={pinCopy.comfortPlaceholder}
+                    maxLength={30}
+                  />
+
+                  <p className="m-0 text-sm text-[var(--text-2)] text-center">
+                    {pinCopy.previewCall}{" "}
+                    <strong className="text-[var(--ink)]">{comfortNameInput.trim() || "Parent"}</strong>
+                  </p>
+
+                  <Button
+                    variant="primary"
+                    disabled={!comfortNameInput.trim()}
+                    onClick={() => {
+                      sfx.tap();
+                      setOnboardingStep(2);
+                    }}
+                    size="lg"
+                    className="w-full mt-2"
+                  >
+                    {pinCopy.nextSetPin}
+                  </Button>
+                </div>
+              )}
+
+              {/* Step 2: 6-Digit PIN */}
+              {onboardingStep === 2 && (
+                <div className="py-4 text-center">
+                  <div className="auth-pin-badge">
+                    <AppIcon name="lock" size={14} />
+                    <span>{pinCopy.badge}</span>
+                  </div>
+                  <h1 className="m-0 font-display text-2xl font-extrabold text-[var(--ink)] tracking-tight">
+                    {pinCopy.createPinTitle}
+                  </h1>
+                  <p className="m-0 text-sm text-[var(--text-2)] mt-1.5">
+                    {pinCopy.createPinSub}
+                  </p>
+
+                  <div className="auth-pin-boxes">
+                    {Array.from({ length: 6 }).map((_, i) => {
+                      const filled = i < pinInput.length;
+                      const active = i === pinInput.length;
+                      return (
+                        <div
+                          key={i}
+                          className={`pin-box${filled ? " is-filled" : ""}${active ? " is-active" : ""}`}
+                          aria-hidden="true"
+                        >
+                          {filled ? "●" : ""}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <p className="m-0 text-xs text-[var(--text-3)] hidden sm:block">
+                    {pinCopy.keyboardHint}
+                  </p>
+
+                  <NumericKeypad
+                    keys={PIN_KEYPAD_KEYS}
+                    onKeyPress={handleKeyPress}
+                    disabled={pinProcessing}
+                    variant="pin"
+                    className="auth-pin-keypad"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setOnboardingStep(1)}
+                    className="text-sm font-semibold text-[var(--action-text)] mt-4 min-h-[44px] inline-flex items-center"
+                  >
+                    {pinCopy.backToName}
+                  </button>
+                </div>
+              )}
+
+              {/* Step 3: All Set Celebration */}
+              {onboardingStep === 3 && (
+                <div className="py-4 space-y-5 text-center">
+                  <div className="w-16 h-16 rounded-full bg-[var(--pos-bg)] flex items-center justify-center mx-auto">
+                    <AppIcon name="check" size={32} color="var(--pos)" />
+                  </div>
+                  <div>
+                    <h1 className="m-0 font-display text-2xl font-extrabold text-[var(--ink)] tracking-tight">
+                      {pinCopy.allSetTitle(comfortNameInput.trim() || "Parent")}
+                    </h1>
+                    <p className="m-0 text-sm text-[var(--text-2)] mt-1.5">
+                      {pinCopy.allSetSub}
+                    </p>
+                  </div>
+
+                  <div className="p-4 bg-[var(--surface)] border border-[var(--line)] rounded-2xl text-left space-y-3 shadow-[var(--paper-shadow)]">
+                    <div className="flex items-center gap-2.5 text-sm text-[var(--ink)]">
+                      <AppIcon name="check" size={20} color="var(--pos)" className="shrink-0" />
+                      <span><strong>6-digit PIN</strong> {pinCopy.checkPin}</span>
+                    </div>
+                    <div className="flex items-center gap-2.5 text-sm text-[var(--ink)]">
+                      <AppIcon name="check" size={20} color="var(--pos)" className="shrink-0" />
+                      <span><strong>Savings and Hibah</strong> {pinCopy.checkSavings}</span>
+                    </div>
+                    <div className="flex items-center gap-2.5 text-sm text-[var(--ink)]">
+                      <AppIcon name="check" size={20} color="var(--pos)" className="shrink-0" />
+                      <span><strong>Penny</strong> {pinCopy.checkPenny}</span>
+                    </div>
+                  </div>
+
+                  <Button
+                    variant="primary"
+                    onClick={() => {
+                      sfx.coin();
+                      setPinVerified(true);
+                      setIsSettingPin(false);
+                      toast.success("Welcome to your dashboard!");
+                    }}
+                    size="lg"
+                    className="w-full"
+                  >
+                    {pinCopy.openDashboard}
+                  </Button>
+                </div>
+              )}
+            </section>
+          </main>
         </div>
       );
     }
 
     // Returning parent PIN unlock screen
     return (
-      <div className="pin-screen">
-        {/* Quiet outline controls: close on the left, help on the right */}
-        <div className="flex items-center justify-between pt-2">
-          <button
-            type="button"
-            onClick={() => {
-              endParentUnlock();
-              supabase.auth.signOut().then(() => {
-                window.location.href = "/kid-login";
-              });
-            }}
-            className="w-11 h-11 rounded-full hover:bg-black/5 text-[var(--ink)] transition-colors"
-            aria-label="Cancel and exit"
-          >
-            <AppIcon name="close" size={24} />
-          </button>
+      <div className="auth-shell">
+        <AuthBrandPanel lang={lang} />
+        <main className="auth-main">
+          <div className="auth-pin-topbar">
+            <button
+              type="button"
+              onClick={() => {
+                endParentUnlock();
+                supabase.auth.signOut().then(() => {
+                  window.location.href = "/kid-login";
+                });
+              }}
+              className="auth-pin-icon-btn"
+              aria-label={pinCopy.cancelAria}
+            >
+              <AppIcon name="close" size={20} />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              toast("Security PIN prevents children from accessing parent controls.");
-            }}
-            className="w-11 h-11 rounded-full hover:bg-black/5 text-[var(--ink)] transition-colors"
-            aria-label="Help information"
-          >
-            <AppIcon name="messagecircle" size={22} />
-          </button>
-        </div>
-
-        {/* PIN Title & Digit Boxes */}
-        <div className="text-center my-auto py-6">
-          <h1 className="text-2xl font-bold text-[var(--ink)]">
-            Enter your 6-digit PIN
-          </h1>
-          <p className="text-sm text-[var(--text-2)] mt-2">
-            Enter your PIN to manage your family banking
-          </p>
-
-          {/* 6 Rounded Square Boxes */}
-          <div className="flex items-center justify-center gap-2.5 sm:gap-3 my-8">
-            {Array.from({ length: 6 }).map((_, i) => {
-              const filled = i < pinInput.length;
-              return (
-                <div
-                  key={i}
-                  className={`pin-box ${filled ? "is-filled" : ""}`}
-                  style={{
-                    width: "48px",
-                    height: "56px",
-                    borderRadius: "14px",
-                    fontSize: "24px",
-                  }}
-                  aria-hidden="true"
-                >
-                  {filled ? "●" : ""}
-                </div>
-              );
-            })}
+            <div className="flex items-center gap-2">
+              {langToggle}
+              <button
+                type="button"
+                onClick={() => {
+                  toast(pinCopy.helpToast);
+                }}
+                className="auth-pin-icon-btn"
+                aria-label={pinCopy.helpAria}
+              >
+                <AppIcon name="messagecircle" size={20} />
+              </button>
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              endParentUnlock();
-              supabase.auth.signOut().then(() => {
-                window.location.href = "/login";
-              });
-            }}
-            className="text-sm font-semibold text-[var(--action-text)] min-h-[44px] inline-flex items-center"
-          >
-            <span>Sign in with Google instead</span>
-          </button>
-        </div>
+          <section className="auth-pin-panel text-center">
+            <div className="auth-pin-badge">
+              <AppIcon name="lock" size={14} />
+              <span>{pinCopy.badge}</span>
+            </div>
 
-        {/* Keypad & Submit Action */}
-        <div className="pb-4">
-          <NumericKeypad
-            keys={PIN_KEYPAD_KEYS}
-            onKeyPress={handleKeyPress}
-            disabled={pinProcessing || attemptStatus.locked}
-            variant="pin"
-          />
-          <p role="status" className="text-xs text-[var(--text-secondary)] text-center">{attemptStatus.message}</p>
-        </div>
+            <h1 className="m-0 font-display text-[28px] sm:text-[32px] font-extrabold leading-tight tracking-tight text-[var(--ink)]">
+              {pinCopy.unlockTitle}
+            </h1>
+            <p className="m-0 text-[15px] text-[var(--text-2)] mt-1.5">
+              {pinCopy.unlockSub}
+            </p>
+
+            <div className="auth-pin-boxes">
+              {Array.from({ length: 6 }).map((_, i) => {
+                const filled = i < pinInput.length;
+                const active = i === pinInput.length && !attemptStatus.locked;
+                return (
+                  <div
+                    key={i}
+                    className={`pin-box${filled ? " is-filled" : ""}${active ? " is-active" : ""}`}
+                    aria-hidden="true"
+                  >
+                    {filled ? "●" : ""}
+                  </div>
+                );
+              })}
+            </div>
+
+            <p role="status" className="m-0 min-h-[20px] text-xs font-semibold text-[var(--text-2)]">
+              {attemptStatus.message}
+            </p>
+
+            <NumericKeypad
+              keys={PIN_KEYPAD_KEYS}
+              onKeyPress={handleKeyPress}
+              disabled={pinProcessing || attemptStatus.locked}
+              variant="pin"
+              className="auth-pin-keypad"
+            />
+
+            <p className="m-0 mt-3 text-xs text-[var(--text-3)] hidden sm:block">
+              {pinCopy.keyboardHint}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                endParentUnlock();
+                supabase.auth.signOut().then(() => {
+                  window.location.href = "/login";
+                });
+              }}
+              className="mt-3 text-sm font-semibold text-[var(--action-text)] min-h-[44px] inline-flex items-center justify-center rounded-xl px-3 hover:bg-[var(--surface-subtle)]"
+            >
+              <span>{pinCopy.googleInstead}</span>
+            </button>
+          </section>
+        </main>
       </div>
     );
   }

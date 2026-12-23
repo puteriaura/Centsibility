@@ -92,9 +92,25 @@ export function normalizeTtsLang(lang?: unknown): TtsLang {
   return lang === "ms" ? "ms" : "en";
 }
 
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const BEARER_RE = /\bBearer\s+[A-Za-z0-9._~+/=-]+/gi;
+const JWT_RE = /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g;
+const SECRET_VALUE_RE =
+  /\b(?:pin|passcode|access\s*code|password|kod\s*akses|kata\s*laluan)(?:\s+(?:is|adalah|code|kod))?\s*[:=-]?\s*[A-Za-z0-9]{4,}\b/gi;
+const CARD_OR_ACCOUNT_RE = /\b(?:\d[ -]?){12,19}\b/g;
+const MY_PHONE_RE = /(?:\+?60|0)1[0-9][ -]?\d{3,4}[ -]?\d{4}\b/g;
+const MASKED_TOKEN_RE = /(?:RM\s*\*+|\*{4,}|•{4,})/gi;
+
 export function cleanTtsText(text: string): string {
   return (text || "")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(MASKED_TOKEN_RE, "a hidden amount")
+    .replace(BEARER_RE, "hidden security detail")
+    .replace(JWT_RE, "hidden security detail")
+    .replace(EMAIL_RE, "hidden security detail")
+    .replace(SECRET_VALUE_RE, "hidden security detail")
+    .replace(CARD_OR_ACCOUNT_RE, "hidden number")
+    .replace(MY_PHONE_RE, "hidden number")
     .replace(/[*_`#]+/g, "")
     .replace(/\s+/g, " ")
     .trim()

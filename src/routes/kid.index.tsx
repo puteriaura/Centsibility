@@ -184,7 +184,16 @@ function KidHome() {
           <PennyBuddy state={pennyMood} size={42} ageGroup={ageGroup} />
           <SpeakButton
             tone="penny"
-            text={`${copy.myBalance} RM${(summary.total ?? 0).toFixed(2)}. ${copy.spendLabel} RM${summary.spending.toFixed(2)}.`}
+            text={
+              isMasked
+                ? ""
+                : `${copy.myBalance} RM${(summary.total ?? 0).toFixed(2)}. ${copy.spendLabel} RM${summary.spending.toFixed(2)}.`
+            }
+            maskedText={
+              lang === "ms"
+                ? "Jumlah anda disembunyikan. Buka kunci atau tekan ikon mata untuk mendengar baki."
+                : "Your amounts are hidden. Unlock or tap the eye icon to hear your balance."
+            }
           />
         </div>
       </div>

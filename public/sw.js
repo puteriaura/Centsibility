@@ -1,4 +1,4 @@
-const SHELL_CACHE = "centsibility-shell-v4";
+const SHELL_CACHE = "centsibility-shell-v5";
 const SHELL_URLS = [
   "/",
   "/index.html",

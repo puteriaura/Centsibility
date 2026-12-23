@@ -4000,6 +4000,127 @@ input[type="range"]:disabled {
   }
 }
 
+/* Redesigned Parent PIN Gate & Onboarding (inside full-bleed .auth-shell) */
+.auth-pin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.auth-pin-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgb(21 30 49 / 0.06);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-standard), border-color 140ms var(--ease-standard);
+}
+.auth-pin-icon-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
+.auth-pin-panel {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  padding: 20px 0 12px;
+  display: flex;
+  flex-direction: column;
+}
+.auth-pin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--brand-card-tint, var(--blue-100));
+  border: 1px solid var(--brand-card-border, var(--line));
+  color: var(--action-text);
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.auth-pin-boxes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 24px 0 14px;
+}
+.auth-pin-boxes .pin-box {
+  width: 48px;
+  height: 56px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--edge);
+  font-size: 24px;
+  display: grid;
+  place-items: center;
+  transition: border-color 140ms var(--ease-standard), background-color 140ms var(--ease-standard), box-shadow 140ms var(--ease-standard);
+}
+.auth-pin-boxes .pin-box.is-active {
+  border-color: var(--action);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 20%, transparent), 0 3px 0 var(--edge);
+}
+.auth-pin-boxes .pin-box.is-filled {
+  border-color: var(--action-text);
+  background: var(--brand-card-tint, var(--blue-100));
+}
+.auth-pin-keypad.pin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 312px;
+  width: 100%;
+  margin: 18px auto 0;
+}
+.auth-pin-keypad .pin-btn {
+  min-height: 58px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--edge);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 100ms var(--ease-standard), background-color 120ms var(--ease-standard), border-color 120ms var(--ease-standard), box-shadow 100ms var(--ease-standard);
+}
+.auth-pin-keypad .pin-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
+.auth-pin-keypad .pin-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--edge);
+}
+.auth-pin-keypad .pin-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-pin-keypad .pin-btn:active:not(:disabled) {
+    transform: none;
+  }
+}
+:root[data-motion="reduced"] .auth-pin-keypad .pin-btn:active:not(:disabled) {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .app-shell__main > *, .app-shell__main > :only-child > :nth-child(-n+6) { animation: page-fade-in 120ms ease-out; }
   .motion-fill, .motion-bar, .motion-ring, input.toggle-switch::before { transition: none !important; }

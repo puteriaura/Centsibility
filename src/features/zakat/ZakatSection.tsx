@@ -147,6 +147,7 @@ export function ZakatSection() {
         <SpeakButton
           compact
           tone="serious"
+          allowPublicAmounts
           ariaLabel="Listen to Zakat explanation"
           text={`How Zakat on wealth works. Due each lunar year, at 2.5 percent, above Nisab. Nisab is approximately 85 grams of gold, about RM${NISAB_RM.toLocaleString()}.`}
         />
